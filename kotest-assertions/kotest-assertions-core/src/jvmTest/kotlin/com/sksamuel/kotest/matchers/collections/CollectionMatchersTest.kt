@@ -102,7 +102,7 @@ class CollectionMatchersTest : WordSpec() {
                listOf("a", "b", "c").shouldHaveElementAt(2, "d")
             }.message shouldBe """
             |Collection ["a", "b", "c"] should contain "d" at index 2
-            |Expected: <"c">, but was <"d">
+            |Expected: <"d">, but was <"c">
             """.trimMargin()
          }
          "print if element found at another index" {
@@ -110,7 +110,7 @@ class CollectionMatchersTest : WordSpec() {
                listOf("a", "b", "c").shouldHaveElementAt(2, "b")
             }.message shouldBe """
             |Collection ["a", "b", "c"] should contain "b" at index 2
-            |Expected: <"c">, but was <"b">
+            |Expected: <"b">, but was <"c">
             |Element was found at index(es): [1]
             """.trimMargin()
          }
@@ -119,8 +119,17 @@ class CollectionMatchersTest : WordSpec() {
                listOf("a", "b", "c", "b").shouldHaveElementAt(2, "b")
             }.message shouldBe """
             |Collection ["a", "b", "c", "b"] should contain "b" at index 2
-            |Expected: <"c">, but was <"b">
+            |Expected: <"b">, but was <"c">
             |Element was found at index(es): [1, 3]
+            """.trimMargin()
+         }
+         "fail with an assertion error for a negative index" {
+            shouldThrow<AssertionError> {
+               listOf("a", "b", "c").shouldHaveElementAt(-1, "a")
+            }.message shouldBe """
+            |Collection ["a", "b", "c"] should contain "a" at index -1
+            |But index -1 is negative
+            |Element was found at index(es): [0]
             """.trimMargin()
          }
       }
@@ -419,6 +428,45 @@ expected:<1> but was:<4>"""
          }
       }
 
+      "should be singleton with infix block" should {
+         "pass for collection with a single element" {
+            listOf(1) shouldBeSingleton { it shouldBe 1 }
+         }
+
+         "pass for iterable with a single element" {
+            val iterable = Iterable { listOf(1).iterator() }
+            iterable shouldBeSingleton { it shouldBe 1 }
+         }
+
+         "pass for array with a single element" {
+            arrayOf(1) shouldBeSingleton { it shouldBe 1 }
+         }
+
+         "fail for collection with 0 elements" {
+            shouldThrow<AssertionError> {
+               listOf<Int>() shouldBeSingleton { it shouldBe 1 }
+            }.shouldHaveMessage(
+               """Collection should have size 1 but has size 0. Values: []
+expected:<1> but was:<0>"""
+            )
+         }
+
+         "fail for collection with a single incorrect element" {
+            shouldThrow<AssertionError> {
+               listOf(2) shouldBeSingleton { it shouldBe 1 }
+            }.shouldHaveMessage("expected:<1> but was:<2>")
+         }
+
+         "fail for collection with 2+ elements" {
+            shouldThrow<AssertionError> {
+               listOf(1, 2) shouldBeSingleton { it shouldBe 1 }
+            }.shouldHaveMessage(
+               """Collection should have size 1 but has size 2. Values: [1, 2]
+expected:<1> but was:<2>"""
+            )
+         }
+      }
+
       "should not be singleton" should {
          "pass for collection with 0 elements" {
             listOf<Int>().shouldNotBeSingleton()
@@ -691,6 +739,30 @@ expected:<2> but was:<3>""")
             """.trimIndent()
          }
 
+         "collection shorter than the assertions list reports a clear failure" {
+            shouldFail {
+               listOf(1, 2) should matchInOrder(
+                  { it shouldBe 1 },
+                  { it shouldBe 2 },
+                  { it shouldBe 3 }
+               )
+            }.message shouldBe """
+               Expected a sequence of elements to pass the assertions, but failed to match all assertions
+
+               The collection has fewer elements (2) than the number of assertions (3), so the assertions cannot all match.
+            """.trimIndent()
+         }
+
+         "empty assertions are rejected like in containsInOrder / existInOrder" {
+            shouldThrow<IllegalArgumentException> {
+               listOf(1, 2, 3) should matchInOrder<Int>()
+            }.message shouldBe "assertions must not be empty"
+
+            shouldThrow<IllegalArgumentException> {
+               listOf(1, 2, 3) should matchInOrderSubset<Int>()
+            }.message shouldBe "assertions must not be empty"
+         }
+
 
          "Non existing element causes error" {
             shouldThrow<AssertionError> {
@@ -786,6 +858,18 @@ expected:<2> but was:<3>""")
                3 => expected:<6> but was:<2>
                4 => expected:<6> but was:<3>
                5 => expected:<6> but was:<3>
+            """.trimIndent()
+         }
+
+         "empty collection with assertions reports a clear failure" {
+            shouldFail {
+               emptyList<Int>() should matchInOrderSubset(
+                  { it shouldBe 1 }
+               )
+            }.message shouldBe """
+               Expected a sequence of elements to pass the assertions, possibly with gaps between but failed to match all assertions
+
+               The collection has fewer elements (0) than the number of assertions (1), so the assertions cannot all match.
             """.trimIndent()
          }
 

@@ -1,6 +1,8 @@
 package io.kotest.engine.extensions
 
 import io.kotest.core.extensions.Extension
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.reflect.KClass
 
 /**
@@ -39,38 +41,66 @@ interface ExtensionRegistry {
    fun isNotEmpty(): Boolean
 }
 
+@OptIn(ExperimentalAtomicApi::class)
 class DefaultExtensionRegistry : ExtensionRegistry {
 
-   private val extensions = mutableListOf<Pair<Extension, KClass<*>?>>()
+   // get(kClass) is invoked twice per spec instantiation (once for constructor extensions, once
+   // for post-instantiation extensions), which was previously an O(n) filter/allocation over every
+   // registered extension on each call. Under IsolationMode.SingleInstance each spec class is only
+   // instantiated once, so this doesn't matter there, but under InstancePerTest/InstancePerLeaf/
+   // InstancePerRoot the same spec class is instantiated fresh per test/leaf/root, so without this
+   // cache the same class's extension list would be re-filtered from scratch on every single test.
+   //
+   // add()/remove()/clear() can run concurrently with each other. Specs are inflated, and so
+   // register their annotation-driven extensions, on their own coroutine, so under
+   // SpecExecutionMode.Concurrent or TestExecutionMode.Concurrent, multiple calls can land on
+   // different real threads at once. Rather than mutating a shared list in place, both the list
+   // and its derived by-class index are held together in one immutable Snapshot and swapped
+   // atomically via compare-and-set, so a mutation either fully applies or is retried. There is
+   // no window where one thread can observe or corrupt a partially-updated list. get()/all() then
+   // read the current snapshot directly, with no locking needed.
+   private data class Snapshot(
+      val extensions: List<Pair<Extension, KClass<*>?>>,
+      val byClass: Map<KClass<*>?, List<Extension>>,
+   )
 
-   override fun all(): List<Extension> = extensions.map { it.first }
+   private val snapshot = AtomicReference(Snapshot(emptyList(), emptyMap()))
 
-   override fun get(kClass: KClass<*>): List<Extension> {
-      return extensions.filter { it.second == kClass }.map { it.first }
-   }
+   override fun all(): List<Extension> = snapshot.load().extensions.map { it.first }
+
+   override fun get(kClass: KClass<*>): List<Extension> = snapshot.load().byClass[kClass] ?: emptyList()
 
    override fun add(extension: Extension) {
-      extensions.add(Pair(extension, null))
+      update { it + Pair(extension, null) }
    }
 
    override fun add(extension: Extension, kclass: KClass<*>) {
-      extensions.add(Pair(extension, kclass))
+      update { it + Pair(extension, kclass) }
    }
 
    override fun remove(extension: Extension) {
-      extensions.remove(Pair(extension, null))
+      update { it - Pair(extension, null) }
    }
 
    override fun remove(extension: Extension, kclass: KClass<*>) {
-      extensions.remove(Pair(extension, kclass))
+      update { it - Pair(extension, kclass) }
    }
 
    override fun clear() {
-      extensions.clear()
+      update { emptyList() }
    }
 
-   override fun isEmpty(): Boolean = extensions.isEmpty()
-   override fun isNotEmpty(): Boolean = extensions.isNotEmpty()
+   private tailrec fun update(transform: (List<Pair<Extension, KClass<*>?>>) -> List<Pair<Extension, KClass<*>?>>) {
+      val current = snapshot.load()
+      val extensions = transform(current.extensions)
+      val updated = Snapshot(extensions, extensions.groupBy({ it.second }, { it.first }))
+      if (!snapshot.compareAndSet(current, updated)) {
+         update(transform)
+      }
+   }
+
+   override fun isEmpty(): Boolean = snapshot.load().extensions.isEmpty()
+   override fun isNotEmpty(): Boolean = snapshot.load().extensions.isNotEmpty()
 }
 
 object EmptyExtensionRegistry : ExtensionRegistry {

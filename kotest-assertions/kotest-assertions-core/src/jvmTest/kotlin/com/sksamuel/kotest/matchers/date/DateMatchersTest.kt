@@ -6,9 +6,11 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.date.after
 import io.kotest.matchers.date.atSameZone
 import io.kotest.matchers.date.before
+import io.kotest.matchers.date.between
 import io.kotest.matchers.date.haveSameDay
 import io.kotest.matchers.date.haveSameHours
 import io.kotest.matchers.date.haveSameInstantAs
+import io.kotest.matchers.date.haveSameInstantAsOffsetDateTime
 import io.kotest.matchers.date.haveSameMinutes
 import io.kotest.matchers.date.haveSameMonth
 import io.kotest.matchers.date.haveSameNanos
@@ -49,6 +51,7 @@ import io.kotest.matchers.date.shouldNotHaveSameNanosAs
 import io.kotest.matchers.date.shouldNotHaveSameSecondsAs
 import io.kotest.matchers.date.shouldNotHaveSameYearAs
 import io.kotest.matchers.date.within
+import io.kotest.matchers.date.haveSameInstantAsZonedDateTime
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldNot
@@ -346,6 +349,30 @@ class DateMatchersTest : StringSpec() {
       OffsetDateTime.of(2019, 2, 15, 12, 0, 0, 0, ZoneOffset.ofHours(-3)).shouldNotBeBetween(OffsetDateTime.of(2019, 2, 16, 12, 0, 0, 0, ZoneOffset.ofHours(-3)), OffsetDateTime.of(2019, 2, 17, 12, 0, 0, 0, ZoneOffset.ofHours(-3)))
     }
 
+    "between() matcher should pass for in-range values and fail otherwise (pins the corrected KDoc examples)" {
+      LocalDate.of(2019, 2, 16) shouldBe between(LocalDate.of(2019, 2, 15), LocalDate.of(2019, 2, 17))
+      LocalDateTime.of(2019, 2, 16, 12, 0, 0) shouldBe between(LocalDateTime.of(2019, 2, 15, 12, 0, 0), LocalDateTime.of(2019, 2, 17, 12, 0, 0))
+      ZonedDateTime.of(2019, 2, 16, 12, 0, 0, 0, ZoneId.of("America/Sao_Paulo")) shouldBe between(ZonedDateTime.of(2019, 2, 15, 12, 0, 0, 0, ZoneId.of("America/Sao_Paulo")), ZonedDateTime.of(2019, 2, 17, 12, 0, 0, 0, ZoneId.of("America/Sao_Paulo")))
+      OffsetDateTime.of(2019, 2, 16, 12, 0, 0, 0, ZoneOffset.ofHours(-3)) shouldBe between(OffsetDateTime.of(2019, 2, 15, 12, 0, 0, 0, ZoneOffset.ofHours(-3)), OffsetDateTime.of(2019, 2, 17, 12, 0, 0, 0, ZoneOffset.ofHours(-3)))
+      shouldFail {
+        LocalDate.of(2019, 2, 15) shouldBe between(LocalDate.of(2019, 2, 16), LocalDate.of(2019, 2, 17))
+      }
+    }
+
+    "between() matcher should compare instants when the value and the range bounds are in different timezones" {
+      ZonedDateTime.of(2019, 2, 16, 12, 0, 0, 0, ZoneId.of("America/Sao_Paulo")) shouldBe between(ZonedDateTime.of(2019, 2, 15, 12, 0, 0, 0, ZoneId.of("UTC")), ZonedDateTime.of(2019, 2, 17, 12, 0, 0, 0, ZoneId.of("Asia/Kolkata")))
+      OffsetDateTime.of(2019, 2, 16, 12, 0, 0, 0, ZoneOffset.ofHours(-3)) shouldBe between(OffsetDateTime.of(2019, 2, 15, 12, 0, 0, 0, ZoneOffset.UTC), OffsetDateTime.of(2019, 2, 17, 12, 0, 0, 0, ZoneOffset.ofHours(5)))
+      shouldFail {
+        // the value's instant is equal to the start of the range, so it is not between
+        ZonedDateTime.of(2019, 2, 15, 9, 0, 0, 0, ZoneId.of("America/Sao_Paulo")) shouldBe between(ZonedDateTime.of(2019, 2, 15, 12, 0, 0, 0, ZoneId.of("UTC")), ZonedDateTime.of(2019, 2, 17, 12, 0, 0, 0, ZoneId.of("Asia/Kolkata")))
+      }
+    }
+
+    "ZonedDateTime and OffsetDateTime shouldNotBeToday with explicit zones (pins the corrected KDoc examples)" {
+      ZonedDateTime.of(2009, 4, 2, 2, 2, 0, 0, ZoneId.of("America/Sao_Paulo")).shouldNotBeToday()
+      OffsetDateTime.of(2009, 4, 2, 2, 2, 0, 0, ZoneOffset.ofHours(-3)).shouldNotBeToday()
+    }
+
     "LocalDate.shouldBeToday() should match today" {
       LocalDate.now().shouldBeToday()
     }
@@ -412,6 +439,12 @@ class DateMatchersTest : StringSpec() {
     "LocalDateTime should have nano" {
       LocalDateTime.of(2019, 2, 16, 12, 10, 0, 14) shouldHaveNano  14
     }
+    "LocalDateTime shouldHaveNano should fail on a different nano (pins the corrected KDoc example)" {
+      LocalDateTime.of(2019, 2, 15, 12, 10, 0, 12) shouldHaveNano 12
+      shouldFail {
+        LocalDateTime.of(2019, 2, 15, 12, 10, 0, 12).shouldHaveNano(10)
+      }
+    }
 
     "ZonedDateTime should be have same instant of the given ZonedDateTime irrespective of their timezone" {
        ZonedDateTime.of(2019, 2, 16, 11, 0, 0, 0, ZoneOffset.ofHours(-1)) should haveSameInstantAs(ZonedDateTime.of(2019, 2, 16, 9, 0, 0, 0, ZoneOffset.ofHours(-3)))
@@ -425,6 +458,32 @@ class DateMatchersTest : StringSpec() {
         OffsetDateTime.of(2019, 2, 16, 11, 0, 0, 0, ZoneOffset.ofHours(-1)) shouldHaveSameInstantAs OffsetDateTime.of(2019, 2, 16, 9, 0, 0, 0, ZoneOffset.ofHours(-3))
         OffsetDateTime.of(2019, 2, 16, 11, 0, 0, 0, ZoneOffset.ofHours(-1)) shouldNot haveSameInstantAs(OffsetDateTime.of(2019, 2, 16, 9, 0, 0, 0, ZoneOffset.ofHours(-2)))
         OffsetDateTime.of(2019, 2, 16, 11, 0, 0, 0, ZoneOffset.ofHours(-1)) shouldNotHaveSameInstantAs OffsetDateTime.of(2019, 2, 16, 9, 0, 0, 0, ZoneOffset.ofHours(-2))
+     }
+
+     "haveSameInstantAsZonedDateTime should match OffsetDateTime and ZonedDateTime" {
+        val date = OffsetDateTime.of(2026, 7, 14, 11, 0, 0, 0, ZoneOffset.ofHours(-1))
+        val other = ZonedDateTime.of(2026, 7, 14, 8, 0, 0, 0, ZoneId.of("America/New_York"))
+        date should haveSameInstantAsZonedDateTime(other)
+        shouldThrow<AssertionError> {
+           date shouldNot haveSameInstantAsZonedDateTime(other)
+        }
+        date.plusSeconds(1L) shouldNot haveSameInstantAsZonedDateTime(other)
+        shouldThrow<AssertionError> {
+           date.plusSeconds(1L) should haveSameInstantAsZonedDateTime(other)
+        }
+     }
+
+     "haveSameInstantAsOffsetDateTime should match OffsetDateTime and ZonedDateTime" {
+        val date = ZonedDateTime.of(2026, 7, 14, 8, 0, 0, 0, ZoneId.of("America/New_York"))
+        val other = OffsetDateTime.of(2026, 7, 14, 11, 0, 0, 0, ZoneOffset.ofHours(-1))
+        date should haveSameInstantAsOffsetDateTime(other)
+        shouldThrow<AssertionError> {
+           date shouldNot haveSameInstantAsOffsetDateTime(other)
+        }
+        date.plusSeconds(1L) shouldNot haveSameInstantAsOffsetDateTime(other)
+        shouldThrow<AssertionError> {
+           date.plusSeconds(1L) should haveSameInstantAsOffsetDateTime(other)
+        }
      }
   }
 }

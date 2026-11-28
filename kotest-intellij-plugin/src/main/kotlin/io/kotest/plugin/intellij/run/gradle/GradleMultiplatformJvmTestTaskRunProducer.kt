@@ -74,7 +74,10 @@ class GradleMultiplatformJvmTestTaskRunProducer : GradleTestRunConfigurationProd
          .withSpec(testref.spec)
          .withTest(testref.test)
          .build()
-      configuration.settings.externalProjectPath = ExternalSystemApiUtil.getExternalProjectPath(element.module)
+      // the chooser's tasks are full paths that IntelliJ runs from this directory: the root of the build, or of the
+      // composite build for an included build, so the root wrapper and settings are used
+      configuration.settings.externalProjectPath = element.module?.let { resolveProjectPath(it) }
+         ?: ExternalSystemApiUtil.getExternalProjectPath(element.module)
       configuration.settings.scriptParameters = ""
       // if we are running a single test, we want to ignore any disabled flags because we're explicitly running the single test
       if (testref.test != null) EnvVarUtil.setKotestTestEnabledOverride(configuration.settings)
@@ -120,12 +123,17 @@ class GradleMultiplatformJvmTestTaskRunProducer : GradleTestRunConfigurationProd
       val filter = GradleTestFilterBuilder.builder()
          .withSpec(testref.spec)
          .withTest(testref.test)
+         .withDataTestAncestorPath(testref.test?.dataTestInfoMaybe()?.ancestorTestPath)
          .build(false)
 
+      // onFirstRun stores the filter as a single combined task element, e.g. "--tests 'Foo.bar'",
+      // not as two separate elements ("--tests", "'Foo.bar'"). Find that element and strip the
+      // "--tests" prefix to recover the raw filter value for comparison.
       val existingFilter = configuration.settings.taskNames
-         .dropWhile { !it.startsWith("--tests") } // find the --tests filter, drop it, take whatever is after it
-         .drop(1)
-         .take(1).joinToString(" ")
+         .firstOrNull { it.startsWith("--tests") }
+         ?.removePrefix("--tests")
+         ?.trim()
+         ?: ""
       logger.info("Checking config filter [${existingFilter}] against selected test [${filter}]")
 
       return existingFilter == filter
@@ -135,6 +143,10 @@ class GradleMultiplatformJvmTestTaskRunProducer : GradleTestRunConfigurationProd
       // if the other configuration is a Kotest Android instrumented test, that takes priority over running via Gradle
       return other.configuration::class.java.name != "com.android.tools.idea.testartifacts.instrumented.AndroidTestRunConfiguration"
    }
+
+   // the inherited implementation replaces everything when Gradle is the test runner, including Android instrumented tests
+   override fun shouldReplace(self: ConfigurationFromContext, other: ConfigurationFromContext): Boolean =
+      isPreferredConfiguration(self, other)
 
    /**
     * This executes the first time the configuration is created/executed and is used to populate extra

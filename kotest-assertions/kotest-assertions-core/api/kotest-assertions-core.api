@@ -469,6 +469,13 @@ public final class io/kotest/assertions/nondeterministic/ExponentialIntervalFnKt
 	public static synthetic fun exponential-4_FzEXg$default (JDLkotlin/time/Duration;ILjava/lang/Object;)Lio/kotest/assertions/nondeterministic/ExponentialIntervalFn;
 }
 
+public final class io/kotest/assertions/nondeterministic/FibonacciIntervalFn : io/kotest/assertions/nondeterministic/DurationFn {
+	public static final field Companion Lio/kotest/assertions/nondeterministic/FibonacciIntervalFn$Companion;
+	public synthetic fun <init> (JILkotlin/time/Duration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun next-5sfh64U (I)J
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/kotest/assertions/nondeterministic/FibonacciIntervalFn$Companion {
 	public final fun getDefaultMax-UwyO8pc ()J
 }
@@ -2326,11 +2333,14 @@ public final class io/kotest/matchers/date/OffsetDateTimeToleranceMatcher : io/k
 public final class io/kotest/matchers/date/OffsetdatetimeKt {
 	public static final fun beInTodayODT ()Lio/kotest/matchers/Matcher;
 	public static final fun haveSameInstantAs (Ljava/time/OffsetDateTime;)Lio/kotest/matchers/Matcher;
+	public static final fun haveSameInstantAsZonedDateTime (Ljava/time/ZonedDateTime;)Lio/kotest/matchers/Matcher;
 	public static final fun plusOrMinus-HG0u8IE (Ljava/time/OffsetDateTime;J)Lio/kotest/matchers/date/OffsetDateTimeToleranceMatcher;
 	public static final fun shouldBeToday (Ljava/time/OffsetDateTime;)V
 	public static final fun shouldHaveSameInstantAs (Ljava/time/OffsetDateTime;Ljava/time/OffsetDateTime;)V
+	public static final fun shouldHaveSameInstantAsZonedDateTime (Ljava/time/OffsetDateTime;Ljava/time/ZonedDateTime;)V
 	public static final fun shouldNotBeToday (Ljava/time/OffsetDateTime;)V
 	public static final fun shouldNotHaveSameInstantAs (Ljava/time/OffsetDateTime;Ljava/time/OffsetDateTime;)V
+	public static final fun shouldNotHaveSameInstantAsZonedDateTime (Ljava/time/OffsetDateTime;Ljava/time/ZonedDateTime;)V
 }
 
 public final class io/kotest/matchers/date/TimestampKt {
@@ -2358,9 +2368,12 @@ public final class io/kotest/matchers/date/ZonedDateTimeToleranceMatcher : io/ko
 public final class io/kotest/matchers/date/ZoneddatetimeKt {
 	public static final fun atSameZone (Ljava/time/ZonedDateTime;)Lio/kotest/matchers/Matcher;
 	public static final fun beInTodayZDT ()Lio/kotest/matchers/Matcher;
+	public static final fun haveSameInstantAsOffsetDateTime (Ljava/time/OffsetDateTime;)Lio/kotest/matchers/Matcher;
 	public static final fun plusOrMinus-HG0u8IE (Ljava/time/ZonedDateTime;J)Lio/kotest/matchers/date/ZonedDateTimeToleranceMatcher;
 	public static final fun shouldBeToday (Ljava/time/ZonedDateTime;)V
+	public static final fun shouldHaveSameInstantAsOffsetDateTime (Ljava/time/ZonedDateTime;Ljava/time/OffsetDateTime;)V
 	public static final fun shouldNotBeToday (Ljava/time/ZonedDateTime;)V
+	public static final fun shouldNotHaveSameInstantAsOffsetDateTime (Ljava/time/ZonedDateTime;Ljava/time/OffsetDateTime;)V
 }
 
 public final class io/kotest/matchers/doubles/BetweenKt {
@@ -2410,9 +2423,12 @@ public final class io/kotest/matchers/doubles/LessThanKt {
 }
 
 public final class io/kotest/matchers/doubles/LessThanOrEqualKt {
+	public static final fun beAtMost (D)Lio/kotest/matchers/Matcher;
 	public static final fun beLessThanOrEqualTo (D)Lio/kotest/matchers/Matcher;
 	public static final fun lte (D)Lio/kotest/matchers/Matcher;
+	public static final fun shouldBeAtMost (DD)D
 	public static final fun shouldBeLessThanOrEqual (DD)D
+	public static final fun shouldNotBeAtMost (DD)D
 	public static final fun shouldNotBeLessThanOrEqual (DD)D
 }
 
@@ -3202,6 +3218,16 @@ public final class io/kotest/matchers/ranges/IntersectKt {
 	public static final fun shouldNotIntersect (Lkotlin/ranges/OpenEndRange;Lkotlin/ranges/OpenEndRange;)Lkotlin/ranges/OpenEndRange;
 }
 
+public final class io/kotest/matchers/ranges/IntersectResult : java/lang/Enum {
+	public static final field GREATER_THAN_OTHER Lio/kotest/matchers/ranges/IntersectResult;
+	public static final field INTERSECT Lio/kotest/matchers/ranges/IntersectResult;
+	public static final field LESS_THAN_OTHER Lio/kotest/matchers/ranges/IntersectResult;
+	public final fun getDescription ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/kotest/matchers/ranges/IntersectResult;
+	public static fun values ()[Lio/kotest/matchers/ranges/IntersectResult;
+}
+
 public final class io/kotest/matchers/ranges/RangeKt {
 	public static final fun closedClosed (Lio/kotest/matchers/ranges/Range$Companion;Ljava/lang/Comparable;Ljava/lang/Comparable;)Lio/kotest/matchers/ranges/Range;
 	public static final fun closedOpen (Lio/kotest/matchers/ranges/Range$Companion;Ljava/lang/Comparable;Ljava/lang/Comparable;)Lio/kotest/matchers/ranges/Range;
@@ -3858,8 +3884,17 @@ public final class io/kotest/matchers/types/HashKt {
 }
 
 public final class io/kotest/matchers/types/MatchersKt {
+	public static final fun shouldBeInstanceOf (Ljava/lang/Object;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public static final fun shouldBeInstanceOf (Ljava/lang/Object;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public static final fun shouldBeSameInstanceAs (Ljava/lang/Object;Ljava/lang/Object;)V
+	public static final fun shouldBeTypeOf (Ljava/lang/Object;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public static final fun shouldBeTypeOf (Ljava/lang/Object;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun shouldHaveConcreteType (Ljava/lang/Object;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public static final fun shouldHaveConcreteType (Ljava/lang/Object;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun shouldNotBeInstanceOf (Ljava/lang/Object;Lkotlin/reflect/KClass;)V
 	public static final fun shouldNotBeSameInstanceAs (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static final fun shouldNotBeTypeOf (Ljava/lang/Object;Lkotlin/reflect/KClass;)V
+	public static final fun shouldNotHaveConcreteType (Ljava/lang/Object;Lkotlin/reflect/KClass;)V
 }
 
 public final class io/kotest/matchers/types/TypeMatchersKt {

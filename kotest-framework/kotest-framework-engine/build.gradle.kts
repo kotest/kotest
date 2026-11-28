@@ -1,5 +1,6 @@
 plugins {
    id("kotest-jvm-conventions")
+   id("kotest-android-conventions")
    id("kotest-js-conventions")
    id("kotest-wasi-conventions")
    id("kotest-native-conventions")
@@ -13,6 +14,13 @@ plugins {
 }
 
 kotlin {
+
+   androidLibrary {
+      namespace = "io.kotest.framework.engine"
+      compileSdk = 34
+      minSdk = 24
+   }
+
    sourceSets {
 
       commonMain {
@@ -26,14 +34,11 @@ kotlin {
 
             api(libs.kotlinx.coroutines.core)
 
-            // used for the test scheduler
-            implementation(libs.kotlinx.coroutines.test)
+            // api because TestScope.testCoroutineScheduler exposes TestCoroutineScheduler to users
+            api(libs.kotlinx.coroutines.test)
 
             // used to generate the junit-format XML reports
             implementation(libs.xmlutil)
-
-            // used to write the XML reports to the file system
-            implementation(libs.kotlinx.io.core)
          }
       }
 
@@ -51,7 +56,8 @@ kotlin {
          }
       }
 
-      jvmMain {
+      val jvmCommonMain by creating {
+         dependsOn(commonMain.get())
          dependencies {
 
             // we use AssertionFailedError from OpenTest4J
@@ -59,7 +65,18 @@ kotlin {
 
             // used to install the debug probes for coroutines
             api(libs.kotlinx.coroutines.debug)
+
+            // used by the launcher to scan the classpath for Spec subclasses
+            implementation(libs.classgraph)
          }
+      }
+
+      androidMain {
+         dependsOn(jvmCommonMain)
+      }
+
+      jvmMain {
+         dependsOn(jvmCommonMain)
       }
 
       commonTest {

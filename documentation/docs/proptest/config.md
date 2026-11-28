@@ -30,7 +30,7 @@ test.
 
 For full details on how the seed is used [click here](seed.md).
 
-### Min Failure
+### Max Failure
 
 By default, Kotest tolerates no failure. Perhaps you want to run some non-deterministic test a bunch of times, and you're happy
 to accept some small number of failures. You can specify that in config.
@@ -49,6 +49,8 @@ class PropertyExample: FreeSpec({
 
 Sometimes in property test it is required to perform some setup and tear down in each iteration of test.
 For this purpose you can register a ```PropTestListener``` with ```PropTestConfig```.
+`beforeTest` and `afterTest` are called around every invocation of the property, including the invocations made while
+shrinking a failed input, and `afterTest` is called even when the property fails.
 ```kotlin
 class PropertyExample: FreeSpec({
    "some property test which require setup and tear down in each iteration" {

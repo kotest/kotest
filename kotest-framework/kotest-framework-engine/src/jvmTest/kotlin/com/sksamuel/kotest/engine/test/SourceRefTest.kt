@@ -10,8 +10,10 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.Materializer
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 @EnabledIf(LinuxOnlyGithubCondition::class)
 class SourceRefTest : FunSpec() {
@@ -26,11 +28,31 @@ class SourceRefTest : FunSpec() {
          )
       }
 
+      // sourceRef() computes a stack-based lookup (needed for "jump to source" and failure reporting)
+      // once per registered test. It must remain cheap.
+
+      // before PR https://github.com/kotest/kotest/pull/6203:
+      // it walked the *entire* call stack via Thread.currentThread().stackTrace and resolved the enclosing Spec
+      // with kotlin-reflect's isSubclassOf, which loads/exercises kotlin-reflect's metadata deserialization on every call.
+
+      // after PR https://github.com/kotest/kotest/pull/6203:
+      // StackWalker + plain java.lang.Class based implementation
+
+      // retune if flaky on CI - history:
+      // - before 13/11/26 it was set to 600ms and flaky
+      // - as of 13/11/2026 it was raised to 1000ms
+      // - after that, measured as best of 3 rounds after a warm-up, so one-off JIT/GC/CPU-contention stalls
+      //   on shared runners don't fail it, while a real regression (every round slow) still does
       test("source ref should be performant").config(timeout = 20.seconds) {
-         repeat(5_000) {
-            val spec = MySpecForTestCaseSourceRefTest()
-            Materializer().materialize(spec, Reference(spec::class, spec::class.bestName())).first().source
+         fun round() = measureTime {
+            repeat(5_000) {
+               val spec = MySpecForTestCaseSourceRefTest()
+               Materializer().materialize(spec, Reference(spec::class, spec::class.bestName())).first().source
+            }
          }
+         round() // warm-up
+         val best = List(3) { round() }.min()
+         best.inWholeMilliseconds shouldBeLessThan 1000L
       }
    }
 }
