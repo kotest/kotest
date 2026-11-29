@@ -58,18 +58,22 @@ class Counter {
  * makes it possible for a follow-up to replay a known failure directly — see issue
  * [#3076](https://github.com/kotest/kotest/issues/3076).
  */
-data class ShrinkResult<out A> @JvmOverloads constructor(
+data class ShrinkResult<out A>(
    val initial: A,
    val shrink: A,
    val cause: Throwable?,
    val path: List<Int> = emptyList(),
-)
+) {
+   constructor(initial: A, shrink: A, cause: Throwable?) : this(initial, shrink, cause, emptyList())
+}
 
-data class StepResult<A> @JvmOverloads constructor(
+data class StepResult<A>(
    val failed: A,
    val cause: Throwable,
    val path: List<Int> = emptyList(),
-)
+) {
+   constructor(failed: A, cause: Throwable) : this(failed, cause, emptyList())
+}
 
 /**
  * Performs shrinking on the given RTree. Recurses into the tree for failing cases.
