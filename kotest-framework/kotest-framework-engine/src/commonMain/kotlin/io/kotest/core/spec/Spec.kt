@@ -5,6 +5,7 @@ import io.kotest.common.KotestInternal
 import io.kotest.core.Tag
 import io.kotest.core.TestConfiguration
 import io.kotest.core.Tuple2
+import io.kotest.core.config.OutputCapture
 import io.kotest.core.extensions.Extension
 import io.kotest.core.factory.FactoryId
 import io.kotest.core.listeners.AfterProjectListener
@@ -282,6 +283,14 @@ abstract class Spec : TestConfiguration() {
     * This value overrides the global configuration value.
     */
    var coroutineDebugProbes: Boolean? = null
+
+   /**
+    * Controls whether the output of this spec's tests to the standard streams is captured, and when it is
+    * reported. See [OutputCapture]. JVM only.
+    *
+    * This value overrides the global configuration value.
+    */
+   var outputCapture: OutputCapture? = null
 
    /**
     * Controls what to do when a duplicated test name is discovered.
