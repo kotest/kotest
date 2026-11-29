@@ -94,7 +94,7 @@ data class TestEngineLauncher(
    /**
     * Sets a [AbstractProjectConfig] that was detected by the compiler plugin or loaded programmatically.
     *
-    * This will override any existing project config.
+    * This will override any existing project config, including one found on the classpath.
     */
    fun withProjectConfig(config: AbstractProjectConfig?): TestEngineLauncher {
       return copy(config = config)
