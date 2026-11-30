@@ -181,8 +181,8 @@ class TestEngine(private val config: TestEngineConfig) {
 }
 
 /**
- * Loads ProjectConfig from the class and overrides the default, or returns
- * the given config if no other project is located.
+ * Returns the given config, or loads a config from the classpath if none was given,
+ * as [TestEngineLauncher.withProjectConfig] overrides any existing project config.
  */
 @JVMOnly
 internal expect fun resolveProjectConfig(

@@ -46,5 +46,5 @@ internal actual fun resolveProjectConfig(
    projectConfig: AbstractProjectConfig?,
    specFqns: Set<String>,
 ): AbstractProjectConfig? {
-   return ProjectConfigLoader.load(specFqns) ?: projectConfig
+   return projectConfig ?: ProjectConfigLoader.load(specFqns)
 }
