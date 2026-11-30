@@ -20,11 +20,9 @@ kotlin {
             implementation(projects.kotestAssertions.kotestAssertionsCore)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.mockk)
+            implementation(libs.burningwave.reflection)
+            implementation(libs.toolfactory.jvm.driver)
          }
       }
    }
-}
-
-tasks.withType<Test>().configureEach {
-   jvmArgs("--add-opens=java.base/java.util=ALL-UNNAMED")
 }
