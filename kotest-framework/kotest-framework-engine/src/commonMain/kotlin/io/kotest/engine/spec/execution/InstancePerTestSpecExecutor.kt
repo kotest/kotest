@@ -230,6 +230,7 @@ internal class InstancePerTestSpecExecutor(
                test = test.test,
                source = test.source,
                xmethod = test.xmethod,
+               factoryId = test.factoryId,
             )
          )
       }

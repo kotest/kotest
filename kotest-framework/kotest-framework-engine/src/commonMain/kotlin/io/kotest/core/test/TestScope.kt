@@ -54,6 +54,7 @@ interface TestScope : CoroutineScope {
             test = test.test,
             source = test.source,
             xmethod = test.xmethod,
+            factoryId = test.factoryId,
          )
       )
    }
@@ -80,6 +81,7 @@ class DefaultTestScope(
             test = test.test,
             source = test.source,
             xmethod = test.xmethod,
+            factoryId = test.factoryId,
          )
       )
    }
