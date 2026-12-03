@@ -176,6 +176,16 @@ abstract class AbstractProjectConfig {
 
    /**
     * Sets the seed used when randomizing specs and tests.
+    *
+    * This seed is used both by [io.kotest.core.spec.SpecExecutionOrder.Random] to order specs, and by
+    * [TestCaseOrder.Random] to order the root tests within each spec. The order of each spec's root tests
+    * is derived from this seed and the spec's fully qualified name, so it does not depend on which other
+    * specs run, or whether specs run concurrently.
+    *
+    * If null, a seed is chosen at random for each run, and the seed used for test ordering is printed
+    * at the end of the run so a failing order can be repeated.
+    *
+    * Can also be set with the `kotest.framework.random.order.seed` system property or environment variable.
     */
    open val randomOrderSeed: Long? = null
 

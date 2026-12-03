@@ -138,6 +138,12 @@ object KotestEngineProperties {
    internal const val SPEC_EXECUTION_ORDER = "kotest.framework.spec.execution.order"
 
    /**
+    * Sets [io.kotest.core.config.AbstractProjectConfig.randomOrderSeed], the seed used when
+    * randomizing the order of specs and of the root tests within a spec.
+    */
+   internal const val RANDOM_ORDER_SEED = "kotest.framework.random.order.seed"
+
+   /**
     * Controls the [io.kotest.engine.concurrency.ConcurrencyOrder] mode.
     */
    internal const val CONCURRENCY_ORDER = "kotest.framework.concurrency.order"

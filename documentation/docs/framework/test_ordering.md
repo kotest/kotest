@@ -63,6 +63,41 @@ class RandomSpec : FreeSpec() {
 }
 ```
 
+#### Repeating a random order
+
+Since Kotest 6.3, the random order is derived from a seed. At the end of a run in which any spec used random ordering,
+Kotest prints the seed it used:
+
+```
+Kotest: root tests of specs using TestCaseOrder.Random were shuffled using seed 8073472385310485221. ...
+```
+
+To repeat that order, for example to reproduce a failure that only happens when tests run in a particular order, set
+`randomOrderSeed` in [project config](project_config.md):
+
+```kotlin
+class MyConfig : AbstractProjectConfig() {
+  override val randomOrderSeed = 8073472385310485221L
+}
+```
+
+On the JVM you can also set the `kotest.framework.random.order.seed` system property on the test task, or the
+`kotest_framework_random_order_seed` environment variable, without changing project config:
+
+```kotlin
+tasks.withType<Test>().configureEach {
+  systemProperty("kotest.framework.random.order.seed", "8073472385310485221")
+}
+```
+
+If no seed is set, a new seed is chosen for each run.
+
+Each spec's order is derived from the seed and the spec's fully qualified class name, so the order of one spec does not
+change when other specs are added or removed, or when specs run [concurrently](concurrency6.0.md). The same seed is also
+used to order specs when `specExecutionOrder` is `Random` (see [spec ordering](spec_ordering.md#random-seed)).
+
+Before 6.3, `randomOrderSeed` only affected spec ordering, and random test ordering could not be repeated.
+
 
 ### Lexicographic Ordering
 

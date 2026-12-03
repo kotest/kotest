@@ -61,6 +61,10 @@ class MyConfig : AbstractProjectConfig() {
 }
 ```
 
+Since Kotest 6.3, the same seed also controls the order of root tests in specs that use `TestCaseOrder.Random`
+(see [test ordering](test_ordering.md#repeating-a-random-order)), and it can also be set with the
+`kotest.framework.random.order.seed` system property on the JVM.
+
 ### Custom Ordering
 
 You can also order specs yourself by implementing the `SpecExecutionOrderExtension` interface and registering it with
