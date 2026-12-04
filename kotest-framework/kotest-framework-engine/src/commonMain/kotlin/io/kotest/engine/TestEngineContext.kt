@@ -14,6 +14,7 @@ import io.kotest.engine.listener.CollectingTestEngineListener
 import io.kotest.engine.listener.CompositeTestEngineListener
 import io.kotest.engine.listener.NoopTestEngineListener
 import io.kotest.engine.listener.TestEngineListener
+import io.kotest.engine.spec.RandomTestCaseOrder
 import io.kotest.engine.spec.SpecExtensions
 import io.kotest.engine.tags.TagExpression
 import io.kotest.engine.test.TestExtensions
@@ -29,10 +30,12 @@ internal data class TestEngineContext internal constructor(
    val projectConfig: AbstractProjectConfig?,
    val listener: CompositeTestEngineListener, // the combined listener
    val collector: CollectingTestEngineListener, // used to collect failures during execution
+   // shared by every context in one engine run, so all specs shuffle root tests from the same seed
+   val randomTestCaseOrder: RandomTestCaseOrder = RandomTestCaseOrder(),
 ) {
 
    internal val projectConfigResolver: ProjectConfigResolver = ProjectConfigResolver(projectConfig, registry)
-   internal val specConfigResolver: SpecConfigResolver = SpecConfigResolver(projectConfig, registry)
+   internal val specConfigResolver: SpecConfigResolver = SpecConfigResolver(projectConfig, registry, randomTestCaseOrder)
    internal val testConfigResolver: TestConfigResolver = TestConfigResolver(projectConfig, registry)
 
    internal fun specExtensions() = SpecExtensions(specConfigResolver, projectConfigResolver)
@@ -108,6 +111,7 @@ internal fun ProjectContext.toEngineContext(
       listener = context.listener,
       collector = context.collector,
       registry = context.registry,
+      randomTestCaseOrder = context.randomTestCaseOrder,
    )
 }
 

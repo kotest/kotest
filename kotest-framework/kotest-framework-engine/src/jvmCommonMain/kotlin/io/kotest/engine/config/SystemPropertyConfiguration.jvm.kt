@@ -61,6 +61,9 @@ internal object JvmSystemPropertyConfiguration : SystemPropertyConfiguration {
    override fun specExecutionOrder(): SpecExecutionOrder? =
       sysprop(KotestEngineProperties.SPEC_EXECUTION_ORDER)?.let { SpecExecutionOrder.valueOf(it) }
 
+   override fun randomOrderSeed(): Long? =
+      syspropOrEnv(KotestEngineProperties.RANDOM_ORDER_SEED)?.trim()?.toLong()
+
    override fun projectTimeout(): Duration? {
       val d = sysprop(KotestEngineProperties.PROJECT_TIMEOUT)?.toLong() ?: return null
       return d.milliseconds

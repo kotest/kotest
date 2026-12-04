@@ -12,6 +12,7 @@ import io.kotest.engine.concurrency.TestExecutionMode
 import io.kotest.engine.coroutines.CoroutineDispatcherFactory
 import io.kotest.engine.extensions.EmptyExtensionRegistry
 import io.kotest.engine.extensions.ExtensionRegistry
+import io.kotest.engine.spec.RandomTestCaseOrder
 
 /**
  * The [SpecConfigResolver] is responsible for returning the runtime value to use for a given
@@ -33,10 +34,16 @@ import io.kotest.engine.extensions.ExtensionRegistry
  * - kotest defaults
  */
 @OptIn(ExperimentalKotest::class)
-class SpecConfigResolver(
+class SpecConfigResolver internal constructor(
    private val projectConfig: AbstractProjectConfig?,
    private val registry: ExtensionRegistry,
+   internal val randomTestCaseOrder: RandomTestCaseOrder,
 ) {
+
+   constructor(
+      projectConfig: AbstractProjectConfig?,
+      registry: ExtensionRegistry,
+   ) : this(projectConfig, registry, RandomTestCaseOrder())
 
    constructor() : this(null)
    constructor(config: AbstractProjectConfig?) : this(config, EmptyExtensionRegistry)
@@ -79,6 +86,18 @@ class SpecConfigResolver(
          ?: loadPackageConfigs(spec).firstNotNullOfOrNull { it.testCaseOrder }
          ?: projectConfig?.testCaseOrder
          ?: Defaults.TEST_CASE_ORDER
+   }
+
+   /**
+    * Returns the seed used to shuffle root tests when the [TestCaseOrder] is [TestCaseOrder.Random].
+    *
+    * This is the project's `randomOrderSeed` if set (in project config, or by system property or
+    * environment variable), otherwise a seed chosen once for this engine run.
+    */
+   internal fun randomTestCaseOrderSeed(): Long {
+      return randomTestCaseOrder.seed(
+         projectConfig?.randomOrderSeed ?: systemPropertyConfiguration?.randomOrderSeed()
+      )
    }
 
    /**
