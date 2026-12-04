@@ -33,7 +33,7 @@ class TestContainerProjectExtension<T : GenericContainer<*>>(
             configure(container)
             container.start()
             onStart(container)
-            container.followOutput(config.logConsumer)
+            container.followOutputUnowned(config.logConsumer)
             ref.set(container)
          }
       } finally {

@@ -128,6 +128,52 @@ add the thread. Connection pools and HTTP clients that accept a `ThreadFactory` 
 A shared pool that you can't give a thread factory can still be misattributed while this setting is on, which is
 why it is opt-in.
 
+#### Spring and Testcontainers
+
+Spring caches application contexts and shares one between every spec with the same configuration, so the threads a
+context creates, such as an embedded server's or a scheduler's, are shared across specs too. The
+[Spring extension](../extensions/spring.md) therefore loads application contexts on a thread that belongs to no
+spec, so output from the context's own threads is written straight through instead of being attributed to whichever
+spec loaded the context first. A server handling a request can't tell which test sent it, so with a real server
+(`webEnvironment = RANDOM_PORT`) its request logs are written through. With `MockMvc`, requests run on the test's own
+thread and are captured as usual.
+
+Work handed to an executor can be attributed precisely, since the test that submits it is known. The Spring extension
+adds a `TaskDecorator` that carries the current test onto each task, so the output of `@Async` methods and other
+tasks run by Spring Boot's auto-configured executor goes to the test that submitted them. Spring Boot 4 applies every
+`TaskDecorator` bean, but earlier versions apply one only if it is the only one, so on those versions Kotest adds its
+decorator only when the application defines none. If yours does, carry the current test in it:
+
+```kotlin
+import io.kotest.common.ExperimentalKotest
+import io.kotest.engine.test.CurrentTestCase
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.core.task.TaskDecorator
+
+@Configuration
+class TaskConfiguration {
+
+   @OptIn(ExperimentalKotest::class)
+   @Bean
+   fun taskDecorator(): TaskDecorator = TaskDecorator { runnable ->
+      val withCurrentTest = CurrentTestCase.wrap(runnable)
+      Runnable {
+         // ... your own decoration
+         withCurrentTest.run()
+      }
+   }
+}
+```
+
+An executor you define yourself doesn't use these beans, so give it the decorator, or a thread factory from
+`CurrentTestCase.unownedThreadFactory()`, directly.
+
+The [Testcontainers extension](../extensions/test_containers.md)'s project-scoped extensions are shared across specs
+in the same way. The HikariCP pools they create use `CurrentTestCase.unownedThreadFactory()`, and they follow a
+container's logs from a thread that belongs to no spec. Testcontainers' own internal pools, such as the ones that
+run wait strategies, can't be configured yet.
+
 ### Limitations
 
 * Output from a thread that is not running one of the test's coroutines is written straight through to the

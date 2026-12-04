@@ -89,7 +89,10 @@ class JdbcDatabaseContainerExtension(
       if (!container.isRunning) {
          beforeStart()
          container.start()
-         dataSource = container.toDataSource()
+         // in Project mode the pool is shared across specs, so its threads must not belong to the spec that started it
+         dataSource = container.toDataSource {
+            if (mode == ContainerLifecycleMode.Project) useUnownedPoolThreads()
+         }
          afterStart()
       }
       dataSource?.configure()

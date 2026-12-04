@@ -41,11 +41,12 @@ class JdbcDatabaseContainerProjectExtension(
          val t = ref.get()
          if (t == null) {
             container.start()
-            container.followOutput(config.logConsumer)
+            container.followOutputUnowned(config.logConsumer)
             val config = HikariConfig()
             config.jdbcUrl = container.jdbcUrl
             config.username = container.username
             config.password = container.password
+            config.useUnownedPoolThreads()
             config.configure()
             val ds = HikariDataSource(config)
             onStart(ds)

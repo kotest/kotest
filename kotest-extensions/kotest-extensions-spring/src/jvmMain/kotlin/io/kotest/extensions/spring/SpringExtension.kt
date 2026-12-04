@@ -124,6 +124,6 @@ open class SpringExtension(
    private fun getTestContextManager(kclass: KClass<*>): TestContextManager {
       return managers.getOrPut(kclass) {
          TestContextManager(kclass.java)
-      }
+      }.also { it.loadApplicationContextUnowned() }
    }
 }

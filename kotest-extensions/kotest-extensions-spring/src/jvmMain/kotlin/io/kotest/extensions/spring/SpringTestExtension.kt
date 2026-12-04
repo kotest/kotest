@@ -39,6 +39,9 @@ class SpringTestExtension(private val mode: SpringTestLifecycleMode = SpringTest
       val context = TestContextManager(spec::class.java)
       withContext(SpringTestContextCoroutineContextElement(context)) {
          testContextManager().beforeTestClass()
+         // after beforeTestClass, so that its listeners, such as @DirtiesContext(classMode = BEFORE_CLASS), still run
+         // before the context is loaded
+         testContextManager().loadApplicationContextUnowned()
          testContextManager().prepareTestInstance(spec)
          execute(spec)
          testContextManager().afterTestClass()
