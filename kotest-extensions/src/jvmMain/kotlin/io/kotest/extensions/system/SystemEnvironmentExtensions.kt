@@ -5,7 +5,9 @@ import io.kotest.core.listeners.ProjectListener
 import io.kotest.core.listeners.TestListener
 import io.kotest.engine.test.TestResult
 import io.kotest.extensions.system.OverrideMode.SetOrError
+import java.lang.reflect.AccessibleObject
 import java.lang.reflect.Field
+import java.lang.reflect.Method
 
 /**
  * Modifies System Environment with a chosen key and value
@@ -111,7 +113,58 @@ private fun getCaseInsensitiveEnvironment(): MutableMap<String, String>? {
 }
 
 private fun Field.asAccessible(): Field {
-   return apply { isAccessible = true }
+   return apply {
+      try {
+         isAccessible = true
+      } catch (e: RuntimeException) {
+         // On Java 16 and later java.base does not open java.util and java.lang unless the JVM is started with
+         // --add-opens: Burningwave Reflection, when it is in the class path, makes the field accessible instead.
+         if (!BurningwaveReflection.setAccessible(this)) throw e
+      }
+   }
+}
+
+/**
+ * Makes a member accessible through Burningwave Reflection (`org.burningwave:reflection`) when it is in the class
+ * path together with ToolFactory JVM Driver (`io.github.toolfactory:jvm-driver`). Both are accessed through
+ * reflection, so Kotest does not depend on them.
+ */
+private object BurningwaveReflection {
+   private val facade: Any?
+   private val setAccessible: Method?
+
+   init {
+      var instance: Any? = null
+      var method: Method? = null
+      try {
+         val facadeClass = Class.forName(
+            "org.burningwave.reflection.Facade", true, BurningwaveReflection::class.java.classLoader
+         )
+         val candidate = facadeClass.getField("INSTANCE").get(null)
+         // the driver is null when ToolFactory JVM Driver is not available
+         if (facadeClass.getMethod("getDriver").invoke(candidate) != null) {
+            method = facadeClass.getMethod(
+               "setAccessible", AccessibleObject::class.java, Boolean::class.javaPrimitiveType
+            )
+            instance = candidate
+         }
+      } catch (_: Throwable) {
+         // Burningwave Reflection is not available
+      }
+      facade = instance
+      setAccessible = method
+   }
+
+   fun setAccessible(member: AccessibleObject): Boolean {
+      val target = facade ?: return false
+      val method = setAccessible ?: return false
+      return try {
+         method.invoke(target, member, true)
+         true
+      } catch (_: Throwable) {
+         false
+      }
+   }
 }
 
 

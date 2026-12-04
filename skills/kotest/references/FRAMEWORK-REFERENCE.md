@@ -122,6 +122,11 @@ class ProjectConfig : AbstractProjectConfig() {
   `CurrentTestCase.unownedThreadFactory()` as the `ThreadFactory` (e.g.
   `Executors.newCachedThreadPool(CurrentTestCase.unownedThreadFactory())`, or any library option taking a
   `ThreadFactory`); its threads never belong to a spec.
+- The Spring extension loads application contexts on threads that belong to no spec, since Spring shares cached
+  contexts across specs, and adds a `TaskDecorator` so `@Async` tasks run as the test that submitted them (on Spring
+  Boot before 4, only when the application defines no `TaskDecorator` of its own; otherwise wrap tasks in
+  `CurrentTestCase.wrap` in that decorator). The Testcontainers project-scoped extensions keep their shared
+  HikariCP pool threads and container log threads unowned too.
 - System property / env var: `kotest.framework.output.capture` / `KOTEST_FRAMEWORK_OUTPUT_CAPTURE`.
 
 ### Package Config (JVM)

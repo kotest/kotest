@@ -56,6 +56,7 @@ class ProjectConfigResolver(
 
    fun randomOrderSeed(): Long? {
       return config?.randomOrderSeed
+         ?: systemPropertyConfiguration?.randomOrderSeed()
    }
 
    fun tagInheritance(): Boolean {

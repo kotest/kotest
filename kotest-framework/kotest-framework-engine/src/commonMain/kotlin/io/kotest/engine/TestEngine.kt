@@ -76,6 +76,7 @@ class TestEngine(private val config: TestEngineConfig) {
       val result = withOutputCapture {
          executeWithProjectTimeout(context)
       }
+      reportRandomTestCaseOrderSeed(context)
       result.errors.forEach {
          logger.log { "Error during test engine run: $it" }
          it.printStackTrace()
@@ -83,6 +84,17 @@ class TestEngine(private val config: TestEngineConfig) {
 
       context.listener.engineFinished(result.errors)
       return result
+   }
+
+   /**
+    * If any spec's root tests were shuffled by [io.kotest.core.test.TestCaseOrder.Random], prints the seed used,
+    * so a run that failed because of its test order can be repeated.
+    *
+    * Printed before the engine finishes, so that runners still attribute the output to this run.
+    */
+   private fun reportRandomTestCaseOrderSeed(context: TestEngineContext) {
+      val seed = context.randomTestCaseOrder.usedSeed ?: return
+      println(randomTestCaseOrderSeedMessage(seed))
    }
 
    internal suspend fun executeWithProjectTimeout(context: TestEngineContext): EngineResult {
@@ -198,3 +210,8 @@ internal expect fun writeFailuresIfEnabled(context: TestEngineContext)
  */
 @JVMOnly
 internal expect fun loadSystemProperties()
+
+internal fun randomTestCaseOrderSeedMessage(seed: Long): String =
+   "Kotest: root tests of specs using TestCaseOrder.Random were shuffled using seed $seed. " +
+      "To repeat this order, set randomOrderSeed = $seed in project config, " +
+      "or the kotest.framework.random.order.seed system property or environment variable."
