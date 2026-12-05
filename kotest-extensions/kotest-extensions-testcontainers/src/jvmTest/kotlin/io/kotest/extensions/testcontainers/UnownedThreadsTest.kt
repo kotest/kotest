@@ -2,6 +2,7 @@ package io.kotest.extensions.testcontainers
 
 import com.zaxxer.hikari.HikariConfig
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.core.config.AbstractProjectConfig
 import io.kotest.core.config.OutputCapture
 import io.kotest.core.spec.SpecRef
 import io.kotest.core.spec.style.FunSpec
@@ -37,25 +38,20 @@ class UnownedThreadsTest : FunSpec({
 
    test("a thread started from runOnUnownedThread does not belong to the running spec") {
       val listener = OutputListener()
-      // this module's ProjectConfig takes precedence over one given to the launcher, so spec threads are enabled
-      // through the system property, and the capture mode is set on the spec
-      System.setProperty(SPEC_THREADS_PROPERTY, "true")
-      try {
-         TestEngineLauncher()
-            .withListener(listener)
-            .withSpecRefs(SpecRef.Reference(StartsLongLivedThreadsSpec::class))
-            .execute()
-      } finally {
-         System.clearProperty(SPEC_THREADS_PROPERTY)
-      }
+      TestEngineLauncher()
+         .withListener(listener)
+         .withProjectConfig(object : AbstractProjectConfig() {
+            override val outputCapture = OutputCapture.OnFailure
+            override val outputCaptureSpecThreads = true
+         })
+         .withSpecRefs(SpecRef.Reference(StartsLongLivedThreadsSpec::class))
+         .execute()
 
       // the owned thread is attributed to the spec's running test, as a control; the unowned one is written through
       listener.outputs.getValue("starts long-lived threads").stdout.replace(System.lineSeparator(), "\n") shouldBe
          "own line\nfrom the owned thread\n"
    }
 })
-
-private const val SPEC_THREADS_PROPERTY = "kotest.framework.output.capture.spec.threads"
 
 private class OutputListener : AbstractTestEngineListener() {
    val outputs = ConcurrentHashMap<String, CapturedOutput>()
@@ -66,7 +62,6 @@ private class OutputListener : AbstractTestEngineListener() {
 
 private class StartsLongLivedThreadsSpec : FunSpec() {
    init {
-      outputCapture = OutputCapture.OnFailure
       test("starts long-lived threads") {
          println("own line")
          // like the thread Testcontainers starts to follow a container's output: started where the container is
