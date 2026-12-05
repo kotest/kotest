@@ -217,8 +217,6 @@ Collections: also see [inspectors](inspectors.md) which are useful ways to test 
 
 | Channels                                          |                                                                           |
 |---------------------------------------------------|---------------------------------------------------------------------------|
-| `channel.shouldReceiveWithin(duration)`           | Asserts that the channel should receive within duration                   |
-| `channel.shouldReceiveNoElementsWithin(duration)` | Asserts that the channel should not receive any elements within duration  |
 | `channel.shouldHaveSize(n)`                       | Asserts that the channel should receive exactly n elements before closing |
 | `channel.shouldReceiveAtLeast(n)`                 | Asserts that the channel should receive >= n elements                     |
 | `channel.shouldReceiveAtMost(n)`                  | Asserts that the channel should receive <=n elements before closing       |
@@ -251,7 +249,7 @@ Collections: also see [inspectors](inspectors.md) which are useful ways to test 
 | `file.shouldBeSmaller(file)`                       | Asserts that this file is smaller than the given file.                                                |
 | `file.shouldBeLarger(file)`                        | Asserts that this file is larger than the given file.                                                 |
 | `file.shouldBeWriteable()`                         | Asserts that the file is writeable by the current process.                                            |
-| `dir.shouldBeNonEmptyDirectory()`                  | Asserts that the file is a directory and is non empty.                                                |
+| `dir.shouldNotBeEmptyDirectory()`                  | Asserts that the file is not an empty directory.                                                      |
 | `dir.shouldContainFile(name)`                      | Asserts that the file is a directory and that it contains a file with the given name.                 |
 | `dir.shouldContainNFiles(name)`                    | Asserts that the file is a directory and that it contains exactly n files.                            |
 | `file.shouldExist()`                               | Asserts that the file exists on disk, either a directory or as a file.                                |
@@ -360,7 +358,7 @@ Collections: also see [inspectors](inspectors.md) which are useful ways to test 
 | `result.shouldBeSuccess(value)`                    | Asserts that the result is a success and the value is the same of the given one.                  |
 | `result.shouldBeSuccess(block)`                    | Asserts that the result is success and then, runs the block with the result value.                |
 | `result.shouldBeFailure()`                         | Asserts that the result is failure                                                                |
-| `result.shouldBeFailureOfType<Type : Throwable>()` | Asserts that the result is a failure and the exception class is equals the same of the given one. |
+| `result.shouldBeFailure<Type : Throwable>()`       | Asserts that the result is a failure and the exception class is equals the same of the given one. |
 | `result.shouldBeFailure(block)`                    | Asserts that the result is failure and then, runs the block with the exception.                   |
 
 | Optional                                   |                                                                           |
