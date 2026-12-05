@@ -2,6 +2,7 @@ package io.kotest.core.spec.style.scopes
 
 import io.kotest.core.Tuple2
 import io.kotest.core.extensions.Extension
+import io.kotest.core.factory.TestFactory
 import io.kotest.core.listeners.AfterContainerListener
 import io.kotest.core.listeners.AfterTestListener
 import io.kotest.core.listeners.BeforeContainerListener
@@ -28,6 +29,7 @@ import io.kotest.core.test.TestType
 import io.kotest.core.test.config.TestConfig
 import io.kotest.engine.config.projectConfigResolver
 import io.kotest.engine.test.TestResult
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.CoroutineContext
 
 private val outOfOrderCallbacksException =
@@ -235,6 +237,38 @@ interface ContainerScope : TestScope {
             .withConfig(config)
             .build(test)
       )
+   }
+
+   /**
+    * Includes the tests and extensions from the given [TestFactory] in this container.
+    * Tests are registered in order as children of this container.
+    */
+   suspend fun include(factory: TestFactory) {
+      factory.configuration.setParentConfiguration(testCase.spec)
+      // Spec construction is single threaded, but this method runs at execution time, where
+      // sibling containers can execute concurrently (for example, under a concurrent
+      // TestExecutionMode). The mutex keeps the read-filter-write cycle below atomic so
+      // concurrently included factories cannot lose each other's extensions.
+      testCase.spec.extensionsMutex.withLock {
+         val existing = testCase.spec.extensions()
+         val newExtensions = factory.extensions.filter { ext -> existing.none { it === ext } }
+         if (newExtensions.isNotEmpty()) {
+            testCase.spec.extensions(newExtensions)
+         }
+      }
+      factory.tests.forEach { registerTest(it.copy(factoryId = factory.factoryId)) }
+   }
+
+   /**
+    * Includes the tests and extensions from the given [TestFactory] in this container,
+    * with the given [prefix] added to each of the factory's top-level test names.
+    */
+   suspend fun include(prefix: String, factory: TestFactory) {
+      val renamed = factory.tests.map { test ->
+         val name = test.name.copy(name = "$prefix ${test.name.name}")
+         test.copy(name = name)
+      }
+      include(factory.copy(tests = renamed))
    }
 }
 
