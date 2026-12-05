@@ -189,7 +189,7 @@ An alternative way to enable this is by setting system property `kotest.framewor
 
 ```kotlin
 object KotestProjectConfig : AbstractProjectConfig() {
-    override val testNameRemoveWhitespace = true
+    override val removeTestNameWhitespace = true
 }
 ```
 

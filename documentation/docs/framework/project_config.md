@@ -196,7 +196,7 @@ will always (if defined) take priority over the value here.
 
 ```kotlin
 object KotestProjectConfig : AbstractProjectConfig() {
-  override val testNameRemoveWhitespace = true
+  override val removeTestNameWhitespace = true
 }
 ```
 
