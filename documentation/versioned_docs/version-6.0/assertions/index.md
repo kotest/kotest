@@ -34,7 +34,7 @@ name shouldBe "sam"
 ```
 
 There are general purpose matchers, such as `shouldBe` as well as matchers for many other specific scenarios,
-such as `str.shouldHaveLength(10)` for testing the length of a string, and `file.shouldBeDirectory()` which test
+such as `str.shouldHaveLength(10)` for testing the length of a string, and `file.shouldBeADirectory()` which test
 that a particular file points to a directory. They come in both infix and regular variants.
 
 Assertions can generally be chained, for example:
