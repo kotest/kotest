@@ -119,11 +119,11 @@ infix fun Float.shouldNotBeExactly(x: Float): Float {
 }
 
 fun Float.shouldBeZero(): Float {
-   this shouldBeExactly 0f
+   this shouldBe exactly(0f)
    return this
 }
 fun Float.shouldNotBeZero(): Float {
-   this shouldNotBeExactly 0f
+   this shouldNotBe exactly(0f)
    return this
 }
 

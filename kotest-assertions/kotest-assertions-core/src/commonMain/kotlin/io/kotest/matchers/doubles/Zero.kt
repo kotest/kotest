@@ -1,5 +1,8 @@
 package io.kotest.matchers.doubles
 
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
+
 /**
  * Asserts that this [Double] is exactly zero (0.0).
  *
@@ -9,12 +12,13 @@ package io.kotest.matchers.doubles
  *
  * ```
  * 0.0 shouldBeZero()   // Assertion passes
+ * -0.0 shouldBeZero()   // Assertion passes
  * 0.1 shouldBeZero()   // Assertion fails
  * -0.1 shouldBeZero()   // Assertion fails
  * ```
  */
 fun Double.shouldBeZero(): Double {
-   this shouldBeExactly 0.0
+   this shouldBe exactly(0.0)
    return this
 }
 
@@ -29,9 +33,10 @@ fun Double.shouldBeZero(): Double {
  * 0.1 shouldNotBeZero()   // Assertion passes
  * -0.1 shouldNotBeZero()   // Assertion passes
  * 0.0 shouldNotBeZero()   // Assertion fails
+ * -0.0 shouldNotBeZero()   // Assertion fails
  * ```
  */
 fun Double.shouldNotBeZero(): Double {
-   this shouldNotBeExactly 0.0
+   this shouldNotBe exactly(0.0)
    return this
 }
