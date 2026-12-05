@@ -53,6 +53,9 @@ jobs:
 
          - name: Setup Gradle
            uses: gradle/actions/setup-gradle@v6
+           with:
+              # only master validate-api writes the Gradle cache, see master.yml
+              cache-read-only: true
 
          - name: Publish KMP and JVM to Maven Local
            run: >
@@ -104,6 +107,9 @@ jobs:
 
          - name: Setup Gradle
            uses: gradle/actions/setup-gradle@v6
+           with:
+              # only master validate-api writes the Gradle cache, see master.yml
+              cache-read-only: true
 
          - name: Publish macOS to Maven Local
            run: >
@@ -160,6 +166,9 @@ jobs:
 
          - name: Setup Gradle
            uses: gradle/actions/setup-gradle@v6
+           with:
+              # only master validate-api writes the Gradle cache, see master.yml
+              cache-read-only: true
 
          - name: Publish mingw to Maven Local
            run: >
@@ -218,6 +227,9 @@ jobs:
 
          - name: Setup Gradle
            uses: gradle/actions/setup-gradle@v6
+           with:
+              # only master validate-api writes the Gradle cache, see master.yml
+              cache-read-only: true
 
          - name: Run tests
            if: matrix.project != 'kotest-maven'
@@ -280,6 +292,9 @@ jobs:
 
          - name: Setup Gradle
            uses: gradle/actions/setup-gradle@v6
+           with:
+              # only master validate-api writes the Gradle cache, see master.yml
+              cache-read-only: true
 
          - name: Run tests
            working-directory: kotest-examples/${{ matrix.project }}
@@ -336,6 +351,9 @@ jobs:
 
          - name: Setup Gradle
            uses: gradle/actions/setup-gradle@v6
+           with:
+              # only master validate-api writes the Gradle cache, see master.yml
+              cache-read-only: true
 
          - name: Run tests
            working-directory: kotest-examples/${{ matrix.project }}
