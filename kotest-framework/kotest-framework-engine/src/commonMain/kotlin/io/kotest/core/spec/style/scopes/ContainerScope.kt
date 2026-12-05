@@ -29,6 +29,7 @@ import io.kotest.core.test.TestType
 import io.kotest.core.test.config.TestConfig
 import io.kotest.engine.config.projectConfigResolver
 import io.kotest.engine.test.TestResult
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.CoroutineContext
 
 private val outOfOrderCallbacksException =
@@ -244,10 +245,16 @@ interface ContainerScope : TestScope {
     */
    suspend fun include(factory: TestFactory) {
       factory.configuration.setParentConfiguration(testCase.spec)
-      val existing = testCase.spec.extensions()
-      val newExtensions = factory.extensions.filter { ext -> existing.none { it === ext } }
-      if (newExtensions.isNotEmpty()) {
-         testCase.spec.extensions(newExtensions)
+      // Spec construction is single threaded, but this method runs at execution time, where
+      // sibling containers can execute concurrently (for example, under a concurrent
+      // TestExecutionMode). The mutex keeps the read-filter-write cycle below atomic so
+      // concurrently included factories cannot lose each other's extensions.
+      testCase.spec.extensionsMutex.withLock {
+         val existing = testCase.spec.extensions()
+         val newExtensions = factory.extensions.filter { ext -> existing.none { it === ext } }
+         if (newExtensions.isNotEmpty()) {
+            testCase.spec.extensions(newExtensions)
+         }
       }
       factory.tests.forEach { registerTest(it.copy(factoryId = factory.factoryId)) }
    }

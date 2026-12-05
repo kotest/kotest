@@ -13,6 +13,7 @@ import io.kotest.core.spec.style.funSpec
 import io.kotest.core.test.AssertionMode
 import io.kotest.core.test.config.TestConfig
 import io.kotest.engine.TestEngineLauncher
+import io.kotest.engine.concurrency.TestExecutionMode
 import io.kotest.engine.listener.CollectingTestEngineListener
 import io.kotest.engine.tags.TagExpression
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -20,6 +21,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import java.util.Collections
 
 class IncludeFactoryInContainerTest : FunSpec({
 
@@ -218,6 +220,29 @@ class IncludeFactoryInContainerTest : FunSpec({
          collector.tests.values.all { it.isSuccess }.shouldBeTrue()
          isolationEvents shouldContainExactly listOf("before:t1", "t1", "before:t2", "t2")
       }
+   }
+
+   test("sibling containers including factories concurrently do not lose the factory extensions") {
+      concurrentIncludeEvents.clear()
+      val collector = CollectingTestEngineListener()
+
+      TestEngineLauncher()
+         .withoutEnvFilters()
+         .withListener(collector)
+         .withSpecRefs(SpecRef.Reference(ConcurrentContainersIncludeSpec::class))
+         .execute()
+
+      collector.tests.values.all { it.isSuccess }.shouldBeTrue()
+      concurrentIncludeEvents.sorted() shouldContainExactly listOf(
+         "f1:t1",
+         "f2:t2",
+         "f3:t3",
+         "f4:t4",
+         "f5:t5",
+         "f6:t6",
+         "f7:t7",
+         "f8:t8",
+      )
    }
 
    test("calling include inside a leaf test still throws InvalidDslException") {
@@ -444,5 +469,21 @@ private class CallbackAfterIncludeInContainerSpec : FunSpec({
    context("outer") {
       include(singleTestFactory)
       beforeEach { }
+   }
+})
+
+private val concurrentIncludeEvents = Collections.synchronizedList(mutableListOf<String>())!!
+
+private class ConcurrentContainersIncludeSpec : FunSpec({
+   testExecutionMode = TestExecutionMode.Concurrent
+   (1..8).forEach { i ->
+      context("container$i") {
+         include(
+            funSpec {
+               beforeTest { concurrentIncludeEvents.add("f$i:${it.name.name}") }
+               test("t$i") { }
+            }
+         )
+      }
    }
 })
