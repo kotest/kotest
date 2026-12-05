@@ -44,6 +44,9 @@ jobs:
           java-version-file: .github/.java-version
 
       - uses: gradle/actions/setup-gradle@v6
+        with:
+           # only master validate-api writes the Gradle cache, see master.yml
+           cache-read-only: true
 
       - name: deploy to gradle
         run: ./gradlew :kotest-framework:kotest-framework-plugin-gradle:publishPlugins
