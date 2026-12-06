@@ -80,6 +80,8 @@ class FloatMatchersTest : StringSpec() {
          Float.MAX_VALUE shouldBeExactly Float.MAX_VALUE
          Float.POSITIVE_INFINITY shouldBeExactly Float.POSITIVE_INFINITY
          Float.NEGATIVE_INFINITY shouldBeExactly Float.NEGATIVE_INFINITY
+         -0f shouldBeExactly 0f
+         0f shouldBeExactly -0f
       }
       "shouldNotBeExactly" {
          1f shouldNotBeExactly -1f
