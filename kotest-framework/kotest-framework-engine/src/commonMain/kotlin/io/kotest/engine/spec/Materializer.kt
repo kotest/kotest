@@ -99,7 +99,7 @@ class Materializer(
          source = nested.source,
          type = nested.type,
          config = config,
-         factoryId = parent.factoryId,
+         factoryId = nested.factoryId ?: parent.factoryId,
          parent = parent,
          xmethod = nested.xmethod,
       )

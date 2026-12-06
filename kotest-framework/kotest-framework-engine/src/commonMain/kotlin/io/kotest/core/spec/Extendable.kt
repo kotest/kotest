@@ -1,6 +1,7 @@
 package io.kotest.core.spec
 
 import io.kotest.core.extensions.Extension
+import kotlinx.coroutines.sync.Mutex
 import kotlin.js.JsName
 
 abstract class Extendable {
@@ -8,6 +9,12 @@ abstract class Extendable {
    // the registered extensions
    @JsName("_extensions_js")
    private var _extensions = emptyList<Extension>()
+
+   // Guards read-modify-write cycles over [_extensions] performed at execution time, where
+   // registrations can happen concurrently (for example, ContainerScope.include when tests
+   // run under a concurrent TestExecutionMode). Extension registrations that happen while a
+   // spec is constructed remain single-threaded and do not need this lock.
+   internal val extensionsMutex = Mutex()
 
    /**
     * Register one or more [Extension]s directly on this class.
