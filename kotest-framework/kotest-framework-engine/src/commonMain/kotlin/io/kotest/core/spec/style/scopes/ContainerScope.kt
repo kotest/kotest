@@ -2,10 +2,12 @@ package io.kotest.core.spec.style.scopes
 
 import io.kotest.core.Tuple2
 import io.kotest.core.extensions.Extension
+import io.kotest.core.extensions.SpecExtension
 import io.kotest.core.factory.TestFactory
 import io.kotest.core.listeners.AfterContainerListener
 import io.kotest.core.listeners.AfterTestListener
 import io.kotest.core.listeners.BeforeContainerListener
+import io.kotest.core.listeners.BeforeSpecListener
 import io.kotest.core.listeners.BeforeEachListener
 import io.kotest.core.listeners.TestListener
 import io.kotest.core.names.TestName
@@ -242,9 +244,22 @@ interface ContainerScope : TestScope {
    /**
     * Includes the tests and extensions from the given [TestFactory] in this container.
     * Tests are registered in order as children of this container.
+    *
+    * This runs at execution time, when the spec has already started, so a factory that registers
+    * spec level callbacks or extensions (a [BeforeSpecListener] or a [SpecExtension]) cannot be
+    * included here: those would never run. Including such a factory throws [InvalidDslException].
+    * Note that an `afterSpec` callback from the factory still runs, when the spec completes.
     */
    suspend fun include(factory: TestFactory) {
       factory.configuration.setParentConfiguration(testCase.spec)
+      val neverRunExtensions = factory.extensions.filter { it is BeforeSpecListener || it is SpecExtension }
+      if (neverRunExtensions.isNotEmpty()) {
+         throw InvalidDslException(
+            "Cannot include a factory that registers beforeSpec or a SpecExtension inside a container: " +
+               "the spec has already started so these would never run. Include the factory at the root " +
+               "of the spec instead, or register the spec level callbacks on the spec itself."
+         )
+      }
       // Spec construction is single threaded, but this method runs at execution time, where
       // sibling containers can execute concurrently (for example, under a concurrent
       // TestExecutionMode). The mutex keeps the read-filter-write cycle below atomic so

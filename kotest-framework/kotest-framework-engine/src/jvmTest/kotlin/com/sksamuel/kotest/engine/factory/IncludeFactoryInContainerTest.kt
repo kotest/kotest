@@ -2,6 +2,7 @@ package com.sksamuel.kotest.engine.factory
 
 import io.kotest.core.NamedTag
 import io.kotest.core.config.AbstractProjectConfig
+import io.kotest.core.extensions.SpecExtension
 import io.kotest.core.extensions.TagExtension
 import io.kotest.core.spec.InvalidDslException
 import io.kotest.core.spec.IsolationMode
@@ -273,6 +274,50 @@ class IncludeFactoryInContainerTest : FunSpec({
       val error = result.errorOrNull.shouldBeInstanceOf<InvalidDslException>()
       error.message shouldContain "Cannot register callbacks after a test has been defined"
    }
+
+   test("including a factory that registers beforeSpec in a container throws InvalidDslException") {
+      val collector = CollectingTestEngineListener()
+
+      TestEngineLauncher()
+         .withoutEnvFilters()
+         .withListener(collector)
+         .withSpecRefs(SpecRef.Reference(BeforeSpecFactoryInContainerSpec::class))
+         .execute()
+
+      val result = collector.result("outer")!!
+      result.isErrorOrFailure.shouldBeTrue()
+      val error = result.errorOrNull.shouldBeInstanceOf<InvalidDslException>()
+      error.message shouldContain "beforeSpec"
+   }
+
+   test("including a factory that registers a SpecExtension in a container throws InvalidDslException") {
+      val collector = CollectingTestEngineListener()
+
+      TestEngineLauncher()
+         .withoutEnvFilters()
+         .withListener(collector)
+         .withSpecRefs(SpecRef.Reference(SpecExtensionFactoryInContainerSpec::class))
+         .execute()
+
+      val result = collector.result("outer")!!
+      result.isErrorOrFailure.shouldBeTrue()
+      val error = result.errorOrNull.shouldBeInstanceOf<InvalidDslException>()
+      error.message shouldContain "SpecExtension"
+   }
+
+   test("including a factory that registers afterSpec in a container still runs the callback at spec end") {
+      afterSpecEvents.clear()
+      val collector = CollectingTestEngineListener()
+
+      TestEngineLauncher()
+         .withoutEnvFilters()
+         .withListener(collector)
+         .withSpecRefs(SpecRef.Reference(AfterSpecFactoryInContainerSpec::class))
+         .execute()
+
+      collector.tests.values.all { it.isSuccess }.shouldBeTrue()
+      afterSpecEvents shouldContainExactly listOf("afterSpec ran")
+   }
 })
 
 private val ContainerIncludeTag = NamedTag("ContainerIncludeTag")
@@ -485,5 +530,40 @@ private class ConcurrentContainersIncludeSpec : FunSpec({
             }
          )
       }
+   }
+})
+
+private class BeforeSpecFactoryInContainerSpec : FunSpec({
+   context("outer") {
+      include(
+         funSpec {
+            beforeSpec { }
+            test("t") { 1 shouldBe 1 }
+         }
+      )
+   }
+})
+
+private class SpecExtensionFactoryInContainerSpec : FunSpec({
+   context("outer") {
+      include(
+         funSpec {
+            extension(object : SpecExtension {})
+            test("t") { 1 shouldBe 1 }
+         }
+      )
+   }
+})
+
+private val afterSpecEvents = Collections.synchronizedList(mutableListOf<String>())!!
+
+private class AfterSpecFactoryInContainerSpec : FunSpec({
+   context("outer") {
+      include(
+         funSpec {
+            afterSpec { afterSpecEvents.add("afterSpec ran") }
+            test("t") { 1 shouldBe 1 }
+         }
+      )
    }
 })
