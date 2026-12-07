@@ -139,6 +139,7 @@ internal class SpecRefExecutor(
       try {
          context.listener.specStarted(ref)
          val (duration, _, err) = invokeUserListeners(ref)
+         err?.let { context.specConfigResolver.randomTestCaseOrder.attachSeedToSpecError(it, ref.fqn) }
          context.listener.specFinished(ref, TestResultBuilder.builder().withDuration(duration).withError(err).build())
       } catch (t: Throwable) {
          // means an error in our internal listeners notifying junit etc

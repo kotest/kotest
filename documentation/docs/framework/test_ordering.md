@@ -92,6 +92,22 @@ tasks.withType<Test>().configureEach {
 
 If no seed is set, a new seed is chosen for each run.
 
+The line printed at the end of the run is not part of any test, so build tools such as Gradle drop it unless test
+standard output is shown. So that the seed is not lost, Kotest also attaches it to every failure in a spec whose root
+tests were shuffled (a failed test, or a failed spec callback such as `afterSpec`), as a suppressed exception:
+
+```
+java.lang.AssertionError: expected:<1> but was:<2>
+	at ...
+	Suppressed: io.kotest.engine.spec.RandomTestCaseOrderSeed: Root tests of com.example.MySpec were shuffled by TestCaseOrder.Random using seed 8073472385310485221. ...
+```
+
+The failure itself is left unchanged. The seed shows wherever the failure's full stack trace is shown, such as the
+JUnit XML and HTML test reports and IntelliJ. Gradle's `test` task does not print suppressed exceptions on the console,
+even with `testLogging.exceptionFormat = FULL`, so look in the test report, or set
+`testLogging.showStandardStreams = true` to also see the line printed at the end of the run. The `kotest` task of the
+Kotest Gradle plugin prints that line on the console.
+
 Each spec's order is derived from the seed and the spec's fully qualified class name, so the order of one spec does not
 change when other specs are added or removed, or when specs run [concurrently](concurrency6.0.md). The same seed is also
 used to order specs when `specExecutionOrder` is `Random` (see [spec ordering](spec_ordering.md#random-seed)).
