@@ -1,6 +1,8 @@
 package io.kotest.permutations.errors
 
+import io.kotest.common.KotestInternal
 import io.kotest.permutations.Input
+import io.kotest.property.seed.PropertySeeds
 
 data class PropertyErrorMessageBuilder(
    private val attempts: Int,
@@ -8,6 +10,7 @@ data class PropertyErrorMessageBuilder(
    private val maxFailures: Int,
    private val cause: Throwable,
    private val inputs: List<Input>,
+   private val globalSeed: Long? = null,
 ) {
 
    companion object {
@@ -26,6 +29,14 @@ data class PropertyErrorMessageBuilder(
       return copy(seed = seed)
    }
 
+   /**
+    * Sets the seed and the global seed it was derived from, so the message also tells how to repeat the run.
+    */
+   @KotestInternal
+   fun withSeeds(seeds: PropertySeeds): PropertyErrorMessageBuilder {
+      return copy(seed = seeds.derivedSeed, globalSeed = seeds.globalSeed)
+   }
+
    fun build(): String {
 
       val sb = StringBuilder()
@@ -36,7 +47,7 @@ data class PropertyErrorMessageBuilder(
       }
 
       if (seed != null) {
-         sb.appendLine("Repeat this test by using seed $seed")
+         sb.append(PropertySeeds(seed, globalSeed).repeatInstructions())
       }
 
       val finalCause = cause

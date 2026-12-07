@@ -9,7 +9,7 @@ import io.kotest.property.PropertyContext
 import io.kotest.property.PropertyTesting
 import io.kotest.property.RandomSource
 import io.kotest.property.arbitrary.removeEdgecases
-import io.kotest.property.seed.createRandom
+import io.kotest.property.seed.createSeeds
 
 suspend fun <A> proptest(
    genA: Gen<A>,
@@ -24,7 +24,8 @@ suspend fun <A> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    when (genA) {
@@ -40,7 +41,7 @@ suspend fun <A> proptest(
                   shrinkfn,
                   listOf(a.value),
                   listOf(genA.classifier),
-                  random.seed,
+                  seeds,
                   contextualSeed
                ) {
                   context.property(a.value)
@@ -56,7 +57,7 @@ suspend fun <A> proptest(
                { emptyList() },
                listOf(a),
                listOf(genA.classifier),
-               random.seed,
+               seeds,
                contextRandom.random.nextLong()
             ) {
                context.property(a)
@@ -64,7 +65,7 @@ suspend fun <A> proptest(
          }
       }
    }
-   context.onSuccess(1, random)
+   context.onSuccess(1, seeds)
    return context
 }
 
@@ -82,7 +83,8 @@ suspend fun <A, B> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive) {
@@ -94,7 +96,7 @@ suspend fun <A, B> proptest(
                { emptyList() },
                listOf(a, b),
                listOf(genA.classifier, genB.classifier),
-               random.seed,
+               seeds,
                contextRandom.random.nextLong()
             ) {
                context.property(a, b)
@@ -114,14 +116,14 @@ suspend fun <A, B> proptest(
                shrinkfn,
                listOf(a.value, b.value),
                listOf(genA.classifier, genB.classifier),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value)
             }
          }
    }
-   context.onSuccess(2, random)
+   context.onSuccess(2, seeds)
    return context
 }
 
@@ -140,7 +142,8 @@ suspend fun <A, B, C> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive) {
@@ -153,7 +156,7 @@ suspend fun <A, B, C> proptest(
                   { emptyList() },
                   listOf(a, b, c),
                   listOf(genA.classifier, genB.classifier, genC.classifier),
-                  random.seed,
+                  seeds,
                   contextRandom.random.nextLong()
                ) {
                   context.property(a, b, c)
@@ -176,14 +179,14 @@ suspend fun <A, B, C> proptest(
                shrinkfn,
                listOf(a.value, b.value, c.value),
                listOf(genA.classifier, genB.classifier, genC.classifier),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value, c.value)
             }
          }
    }
-   context.onSuccess(3, random)
+   context.onSuccess(3, seeds)
    return context
 }
 
@@ -203,7 +206,8 @@ suspend fun <A, B, C, D> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive) {
@@ -213,7 +217,7 @@ suspend fun <A, B, C, D> proptest(
                genD.values.forEach { d ->
                   test(
                      context, config, { emptyList() }, listOf(a, b, c, d),
-                     listOf(genA.classifier, genB.classifier, genC.classifier, genD.classifier), random.seed,
+                     listOf(genA.classifier, genB.classifier, genC.classifier, genD.classifier), seeds,
                      contextRandom.random.nextLong()
                   ) {
                      context.property(a, b, c, d)
@@ -238,14 +242,14 @@ suspend fun <A, B, C, D> proptest(
                context, config, shrinkfn,
                listOf(a.value, b.value, c.value, d.value),
                listOf(genA.classifier, genB.classifier, genC.classifier, genD.classifier),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value, c.value, d.value)
             }
          }
    }
-   context.onSuccess(4, random)
+   context.onSuccess(4, seeds)
    return context
 }
 
@@ -266,7 +270,8 @@ suspend fun <A, B, C, D, E> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive) {
@@ -287,7 +292,7 @@ suspend fun <A, B, C, D, E> proptest(
                            genD.classifier,
                            genE.classifier,
                         ),
-                        random.seed,
+                        seeds,
                         contextRandom.random.nextLong()
                      ) {
                         context.property(a, b, c, d, e)
@@ -322,14 +327,14 @@ suspend fun <A, B, C, D, E> proptest(
                   genD.classifier,
                   genE.classifier,
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value, c.value, d.value, e.value)
             }
          }
    }
-   context.onSuccess(5, random)
+   context.onSuccess(5, seeds)
    return context
 }
 
@@ -351,7 +356,8 @@ suspend fun <A, B, C, D, E, F> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive) {
@@ -374,7 +380,7 @@ suspend fun <A, B, C, D, E, F> proptest(
                               genE.classifier,
                               genF.classifier,
                            ),
-                           random.seed,
+                           seeds,
                            contextRandom.random.nextLong()
                         ) {
                            context.property(a, b, c, d, e, f)
@@ -413,14 +419,14 @@ suspend fun <A, B, C, D, E, F> proptest(
                   genE.classifier,
                   genF.classifier,
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value, c.value, d.value, e.value, f.value)
             }
          }
    }
-   context.onSuccess(6, random)
+   context.onSuccess(6, seeds)
    return context
 }
 
@@ -443,7 +449,8 @@ suspend fun <A, B, C, D, E, F, G> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive) {
@@ -468,7 +475,7 @@ suspend fun <A, B, C, D, E, F, G> proptest(
                                  genF.classifier,
                                  genG.classifier,
                               ),
-                              random.seed,
+                              seeds,
                               contextRandom.random.nextLong()
                            ) {
                               context.property(a, b, c, d, e, f, g)
@@ -511,14 +518,14 @@ suspend fun <A, B, C, D, E, F, G> proptest(
                   genF.classifier,
                   genG.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value, c.value, d.value, e.value, f.value, g.value)
             }
          }
    }
-   context.onSuccess(7, random)
+   context.onSuccess(7, seeds)
    return context
 }
 
@@ -542,7 +549,8 @@ suspend fun <A, B, C, D, E, F, G, H> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive) {
@@ -569,7 +577,7 @@ suspend fun <A, B, C, D, E, F, G, H> proptest(
                                     genG.classifier,
                                     genH.classifier,
                                  ),
-                                 random.seed,
+                                 seeds,
                                  contextRandom.random.nextLong()
                               ) {
                                  context.property(a, b, c, d, e, f, g, h)
@@ -616,14 +624,14 @@ suspend fun <A, B, C, D, E, F, G, H> proptest(
                   genG.classifier,
                   genH.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value, c.value, d.value, e.value, f.value, g.value, h.value)
             }
          }
    }
-   context.onSuccess(8, random)
+   context.onSuccess(8, seeds)
    return context
 }
 
@@ -648,7 +656,8 @@ suspend fun <A, B, C, D, E, F, G, H, I> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive) {
@@ -677,7 +686,7 @@ suspend fun <A, B, C, D, E, F, G, H, I> proptest(
                                        genH.classifier,
                                        genI.classifier,
                                     ),
-                                    random.seed,
+                                    seeds,
                                     contextRandom.random.nextLong()
                                  ) {
                                     context.property(a, b, c, d, e, f, g, h, i)
@@ -728,14 +737,14 @@ suspend fun <A, B, C, D, E, F, G, H, I> proptest(
                   genH.classifier,
                   genI.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(a.value, b.value, c.value, d.value, e.value, f.value, g.value, h.value, i.value)
             }
          }
    }
-   context.onSuccess(9, random)
+   context.onSuccess(9, seeds)
    return context
 }
 
@@ -761,7 +770,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive) {
@@ -792,7 +802,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J> proptest(
                                           genI.classifier,
                                           genJ.classifier,
                                        ),
-                                       random.seed,
+                                       seeds,
                                        contextRandom.random.nextLong()
                                     ) {
                                        context.property(a, b, c, d, e, f, g, h, i, j)
@@ -847,7 +857,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J> proptest(
                   genI.classifier,
                   genJ.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -865,7 +875,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J> proptest(
             }
          }
    }
-   context.onSuccess(10, random)
+   context.onSuccess(10, seeds)
    return context
 }
 
@@ -892,7 +902,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive) {
@@ -925,7 +936,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K> proptest(
                                              genJ.classifier,
                                              genK.classifier,
                                           ),
-                                          random.seed,
+                                          seeds,
                                           contextRandom.random.nextLong()
                                        ) {
                                           context.property(a, b, c, d, e, f, g, h, i, j, k)
@@ -996,7 +1007,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K> proptest(
                   genJ.classifier,
                   genK.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -1015,7 +1026,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K> proptest(
             }
          }
    }
-   context.onSuccess(11, random)
+   context.onSuccess(11, seeds)
    return context
 }
 
@@ -1043,7 +1054,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive) {
@@ -1078,7 +1090,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L> proptest(
                                                 genK.classifier,
                                                 genL.classifier,
                                              ),
-                                             random.seed,
+                                             seeds,
                                              contextRandom.random.nextLong()
                                           ) {
                                              context.property(a, b, c, d, e, f, g, h, i, j, k, l)
@@ -1154,7 +1166,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L> proptest(
                   genK.classifier,
                   genL.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -1174,7 +1186,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L> proptest(
             }
          }
    }
-   context.onSuccess(12, random)
+   context.onSuccess(12, seeds)
    return context
 }
 
@@ -1203,7 +1215,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive) {
@@ -1240,7 +1253,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M> proptest(
                                                    genL.classifier,
                                                    genM.classifier,
                                                 ),
-                                                random.seed,
+                                                seeds,
                                                 contextRandom.random.nextLong()
                                              ) {
                                                 context.property(a, b, c, d, e, f, g, h, i, j, k, l, m)
@@ -1321,7 +1334,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M> proptest(
                   genL.classifier,
                   genM.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -1342,7 +1355,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M> proptest(
             }
          }
    }
-   context.onSuccess(13, random)
+   context.onSuccess(13, seeds)
    return context
 }
 
@@ -1372,7 +1385,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive) {
@@ -1411,7 +1425,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N> proptest(
                                                       genM.classifier,
                                                       genN.classifier,
                                                    ),
-                                                   random.seed,
+                                                   seeds,
                                                    contextRandom.random.nextLong()
                                                 ) {
                                                    context.property(a, b, c, d, e, f, g, h, i, j, k, l, m, n)
@@ -1497,7 +1511,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N> proptest(
                   genM.classifier,
                   genN.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -1519,7 +1533,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N> proptest(
             }
          }
    }
-   context.onSuccess(14, random)
+   context.onSuccess(14, seeds)
    return context
 }
 
@@ -1550,7 +1564,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive) {
@@ -1591,7 +1606,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O> proptest(
                                                          genN.classifier,
                                                          genO.classifier,
                                                       ),
-                                                      random.seed,
+                                                      seeds,
                                                       contextRandom.random.nextLong()
                                                    ) {
                                                       context.property(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o)
@@ -1682,7 +1697,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O> proptest(
                   genN.classifier,
                   genO.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -1705,7 +1720,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O> proptest(
             }
          }
    }
-   context.onSuccess(15, random)
+   context.onSuccess(15, seeds)
    return context
 }
 
@@ -1737,7 +1752,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive && genP is Exhaustive) {
@@ -1780,7 +1796,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P> proptest(
                                                             genO.classifier,
                                                             genP.classifier,
                                                          ),
-                                                         random.seed,
+                                                         seeds,
                                                          contextRandom.random.nextLong()
                                                       ) {
                                                          context.property(
@@ -1893,7 +1909,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P> proptest(
                   genO.classifier,
                   genP.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -1917,7 +1933,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P> proptest(
             }
          }
    }
-   context.onSuccess(16, random)
+   context.onSuccess(16, seeds)
    return context
 }
 
@@ -1950,7 +1966,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive && genP is Exhaustive && genQ is Exhaustive) {
@@ -1995,7 +2012,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q> proptest(
                                                                genP.classifier,
                                                                genQ.classifier,
                                                             ),
-                                                            random.seed,
+                                                            seeds,
                                                             contextRandom.random.nextLong()
                                                          ) {
                                                             context.property(
@@ -2114,7 +2131,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q> proptest(
                   genP.classifier,
                   genQ.classifier
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -2139,7 +2156,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q> proptest(
             }
          }
    }
-   context.onSuccess(17, random)
+   context.onSuccess(17, seeds)
    return context
 }
 
@@ -2173,7 +2190,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive && genP is Exhaustive && genQ is Exhaustive && genR is Exhaustive) {
@@ -2239,7 +2257,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R> proptest(
                                                                   genQ.classifier,
                                                                   genR.classifier,
                                                                ),
-                                                               random.seed,
+                                                               seeds,
                                                                contextRandom.random.nextLong()
                                                             ) {
                                                                context.property(
@@ -2364,7 +2382,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R> proptest(
                   genQ.classifier,
                   genR.classifier,
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -2390,7 +2408,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R> proptest(
             }
          }
    }
-   context.onSuccess(18, random)
+   context.onSuccess(18, seeds)
    return context
 }
 
@@ -2425,7 +2443,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S> proptest(
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive && genP is Exhaustive && genQ is Exhaustive && genR is Exhaustive && genS is Exhaustive) {
@@ -2494,7 +2513,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S> proptest(
                                                                      genR.classifier,
                                                                      genS.classifier,
                                                                   ),
-                                                                  random.seed,
+                                                                  seeds,
                                                                   contextRandom.random.nextLong()
                                                                ) {
                                                                   context.property(
@@ -2625,7 +2644,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S> proptest(
                   genR.classifier,
                   genS.classifier,
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -2652,7 +2671,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S> proptest(
             }
          }
    }
-   context.onSuccess(19, random)
+   context.onSuccess(19, seeds)
    return context
 }
 
@@ -2688,7 +2707,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T> proptes
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive && genP is Exhaustive && genQ is Exhaustive && genR is Exhaustive && genS is Exhaustive && genT is Exhaustive) {
@@ -2760,7 +2780,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T> proptes
                                                                         genS.classifier,
                                                                         genT.classifier,
                                                                      ),
-                                                                     random.seed,
+                                                                     seeds,
                                                                      contextRandom.random.nextLong()
                                                                   ) {
                                                                      context.property(
@@ -2897,7 +2917,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T> proptes
                   genS.classifier,
                   genT.classifier,
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -2925,7 +2945,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T> proptes
             }
          }
    }
-   context.onSuccess(20, random)
+   context.onSuccess(20, seeds)
    return context
 }
 
@@ -2962,7 +2982,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U> prop
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive && genP is Exhaustive && genQ is Exhaustive && genR is Exhaustive && genS is Exhaustive && genT is Exhaustive && genU is Exhaustive) {
@@ -3037,7 +3058,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U> prop
                                                                            genT.classifier,
                                                                            genU.classifier,
                                                                         ),
-                                                                        random.seed,
+                                                                        seeds,
                                                                         contextRandom.random.nextLong()
                                                                      ) {
                                                                         context.property(
@@ -3180,7 +3201,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U> prop
                   genT.classifier,
                   genU.classifier,
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -3209,7 +3230,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U> prop
             }
          }
    }
-   context.onSuccess(21, random)
+   context.onSuccess(21, seeds)
    return context
 }
 
@@ -3247,7 +3268,8 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V> p
       ?: Constraints.iterations(PropertyTesting.defaultIterationCount)
 
    val context = PropertyContext(config)
-   val random = createRandom(config)
+   val seeds = createSeeds(config)
+   val random = RandomSource.seeded(seeds.derivedSeed)
    val contextRandom = RandomSource.seeded(random.seed)
 
    if (genA is Exhaustive && genB is Exhaustive && genC is Exhaustive && genD is Exhaustive && genE is Exhaustive && genF is Exhaustive && genG is Exhaustive && genH is Exhaustive && genI is Exhaustive && genJ is Exhaustive && genK is Exhaustive && genL is Exhaustive && genM is Exhaustive && genN is Exhaustive && genO is Exhaustive && genP is Exhaustive && genQ is Exhaustive && genR is Exhaustive && genS is Exhaustive && genT is Exhaustive && genU is Exhaustive && genV is Exhaustive) {
@@ -3325,7 +3347,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V> p
                                                                               genU.classifier,
                                                                               genV.classifier,
                                                                            ),
-                                                                           random.seed,
+                                                                           seeds,
                                                                            contextRandom.random.nextLong()
                                                                         ) {
                                                                            context.property(
@@ -3474,7 +3496,7 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V> p
                   genU.classifier,
                   genV.classifier,
                ),
-               random.seed,
+               seeds,
                contextualSeed
             ) {
                context.property(
@@ -3504,6 +3526,6 @@ suspend fun <A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V> p
             }
          }
    }
-   context.onSuccess(22, random)
+   context.onSuccess(22, seeds)
    return context
 }

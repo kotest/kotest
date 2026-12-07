@@ -84,9 +84,12 @@ Property test failures print:
 Property test failed for inputs
 ...
 Repeat this test by using seed 8168214184
+Repeat every property test in this run by using global seed 5512347 (kotest.proptest.default.seed = 5512347)
 ```
 
-Replay with `checkAll<Int>(PropTestConfig(seed = 8168214184)) { ... }` (match the original generators).
+Replay one test with `checkAll<Int>(PropTestConfig(seed = 8168214184)) { ... }` (match the original generators).
+Replay every property test of the run (6.3+) by supplying the global seed on the test task:
+`systemProperty("kotest.proptest.default.seed", "5512347")` (`-D` on the Gradle command line does not reach tests).
 
 ## Step 7: Minimal Reproduction
 

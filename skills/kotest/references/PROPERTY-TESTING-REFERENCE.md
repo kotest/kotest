@@ -143,6 +143,12 @@ checkAll(
 On failure Kotest prints `Repeat this test by using seed <n>`; replay with
 `checkAll<Int>(PropTestConfig(seed = <n>)) { ... }`. Failed seeds are also written to disk and reused on the next run.
 
+Since 6.3 each property test derives its seed from one global seed per run (`kotest.proptest.default.seed` /
+`PropertyTesting.defaultSeed`, else generated) and its identity (test path + position of the `checkAll` in the test).
+A failure also prints the global seed; supplying it (`systemProperty(...)` on the test task) replays every property
+test of the run. A `PropTestConfig(seed = ...)` is used as-is, not derived. Renaming or moving a test changes its values. The `permutations { }` DSL
+derives its seed the same way (6.3+; before, `PermutationTesting.defaultSeed` was ignored).
+
 ---
 
 ## Shrinking
