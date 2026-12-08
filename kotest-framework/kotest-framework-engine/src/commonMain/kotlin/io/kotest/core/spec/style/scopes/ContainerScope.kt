@@ -4,6 +4,7 @@ import io.kotest.core.Tuple2
 import io.kotest.core.extensions.Extension
 import io.kotest.core.extensions.SpecExtension
 import io.kotest.core.factory.TestFactory
+import io.kotest.core.factory.withPrefix
 import io.kotest.core.listeners.AfterContainerListener
 import io.kotest.core.listeners.AfterTestListener
 import io.kotest.core.listeners.BeforeContainerListener
@@ -251,15 +252,14 @@ interface ContainerScope : TestScope {
     * Note that an `afterSpec` callback from the factory still runs, when the spec completes.
     */
    suspend fun include(factory: TestFactory) {
-      factory.configuration.setParentConfiguration(testCase.spec)
-      val neverRunExtensions = factory.extensions.filter { it is BeforeSpecListener || it is SpecExtension }
-      if (neverRunExtensions.isNotEmpty()) {
+      if (factory.extensions.any { it is BeforeSpecListener || it is SpecExtension }) {
          throw InvalidDslException(
             "Cannot include a factory that registers beforeSpec or a SpecExtension inside a container: " +
                "the spec has already started so these would never run. Include the factory at the root " +
                "of the spec instead, or register the spec level callbacks on the spec itself."
          )
       }
+      factory.configuration.setParentConfiguration(testCase.spec)
       // Spec construction is single threaded, but this method runs at execution time, where
       // sibling containers can execute concurrently (for example, under a concurrent
       // TestExecutionMode). The mutex keeps the read-filter-write cycle below atomic so
@@ -279,11 +279,7 @@ interface ContainerScope : TestScope {
     * with the given [prefix] added to each of the factory's top-level test names.
     */
    suspend fun include(prefix: String, factory: TestFactory) {
-      val renamed = factory.tests.map { test ->
-         val name = test.name.copy(name = "$prefix ${test.name.name}")
-         test.copy(name = name)
-      }
-      include(factory.copy(tests = renamed))
+      include(factory.withPrefix(prefix))
    }
 }
 
