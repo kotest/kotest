@@ -20,6 +20,7 @@ import io.kotest.engine.test.interceptors.InvocationTimeoutInterceptor
 import io.kotest.engine.test.interceptors.KotlinTestRunTest
 import io.kotest.engine.test.interceptors.LifecycleInterceptor
 import io.kotest.engine.test.interceptors.NextTestExecutionInterceptor
+import io.kotest.engine.test.interceptors.RandomTestCaseOrderSeedInterceptor
 import io.kotest.engine.test.interceptors.SoftAssertInterceptor
 import io.kotest.engine.test.interceptors.SupervisorScopeInterceptor
 import io.kotest.engine.test.interceptors.TestCaseExtensionInterceptor
@@ -73,6 +74,8 @@ internal class TestCaseExecutor(
          TestNameContextInterceptor,
          FailFastInterceptor(context),
          TestFinishedInterceptor(listener, context.testExtensions()),
+         // inside TestFinishedInterceptor, so the reported result carries the seed
+         RandomTestCaseOrderSeedInterceptor(context.specConfigResolver.randomTestCaseOrder),
          // inside TestFinishedInterceptor, so captured output is reported before the test is finished,
          // and outside everything else, so output from callbacks and extensions is attributed to the test
          currentTestCaseInterceptor(listener, context.projectConfigResolver, context.testConfigResolver),

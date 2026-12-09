@@ -106,6 +106,19 @@ class TestCaseOrderTest : FunSpec() {
          RandomTestCaseOrder.fnv1a64("a") shouldBe -0x509c23b379fe1374L // 0xaf63dc4c8601ec8c
          RandomTestCaseOrder.fnv1a64("foobar") shouldBe -0x7a6bbe8e08c69818L // 0x85944171f73967e8
       }
+      test("the seed should be attached once to an error from a shuffled spec, and only from a shuffled spec") {
+         val order = RandomTestCaseOrder()
+         order.shuffle(listOf(1, 2, 3), 42L, "com.example.Shuffled")
+
+         val shuffledError = AssertionError("boom")
+         order.attachSeedTo(shuffledError, "com.example.Shuffled")
+         order.attachSeedTo(shuffledError, "com.example.Shuffled")
+         shuffledError.suppressedExceptions.map { it.message?.contains("using seed 42.") } shouldBe listOf(true)
+
+         val otherError = AssertionError("boom")
+         order.attachSeedTo(otherError, "com.example.NotShuffled")
+         otherError.suppressedExceptions shouldBe emptyList()
+      }
    }
 }
 
