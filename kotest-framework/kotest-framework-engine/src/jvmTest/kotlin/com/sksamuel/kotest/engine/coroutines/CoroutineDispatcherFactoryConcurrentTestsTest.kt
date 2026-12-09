@@ -4,7 +4,7 @@ import io.kotest.core.annotation.Issue
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.SpecRef
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.datatest.withData
+import io.kotest.datatest.withTests
 import io.kotest.engine.TestEngineLauncher
 import io.kotest.engine.concurrency.TestExecutionMode
 import io.kotest.engine.coroutines.FixedCoroutineDispatcherFactory
@@ -46,7 +46,7 @@ private suspend fun runSpec(spec: KClass<out FunSpec>) {
 class CoroutineDispatcherFactoryConcurrentTestsTest : FunSpec({
 
    context("a configured CoroutineDispatcherFactory decides the dispatcher for concurrently launched tests") {
-      withData(
+      withTests(
          nameFn = { it.simpleName!! },
          ThreadPerSpecSingleInstance::class,
          ThreadPerSpecInstancePerRoot::class,
