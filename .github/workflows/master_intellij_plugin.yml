@@ -34,6 +34,11 @@ jobs:
                server-username: GITHUB_ACTOR
                server-password: GITHUB_TOKEN
 
+         -  uses: gradle/actions/setup-gradle@v6
+            with:
+               # only master validate-api writes the Gradle cache, see master.yml
+               cache-read-only: true
+
          -  name: Override Kotlin version for IC-261
             if: matrix.product == 'IC-261'
             run: |
