@@ -108,7 +108,8 @@ The failure itself is left unchanged. The seed shows wherever the failure's full
 JUnit XML and HTML test reports and IntelliJ. Gradle's `test` task does not print suppressed exceptions on the console,
 even with `testLogging.exceptionFormat = FULL`, so look in the test report, or set
 `testLogging.showStandardStreams = true` to also see the line printed at the end of the run. The `kotest` task of the
-Kotest Gradle plugin prints that line on the console.
+Kotest Gradle plugin prints both on the console: the line at the end of the run, and the seed with each failure, along
+with the failure's causes and other suppressed exceptions.
 
 Each spec's order is derived from the seed and the spec's fully qualified class name, so the order of one spec does not
 change when other specs are added or removed, or when specs run [concurrently](concurrency6.0.md). The same seed, whether set or
