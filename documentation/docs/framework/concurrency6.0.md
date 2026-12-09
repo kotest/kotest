@@ -248,6 +248,9 @@ interface CoroutineDispatcherFactory {
 When a `CoroutineDispatcherFactory` is configured, Kotest will use it to determine which dispatcher to use when
 executing specs and tests.
 
+Kotest calls `close()` once, after all specs have completed, on the factory set in the project config. A factory set on
+a spec is not closed by Kotest, since the same instance may be shared by many specs.
+
 ### Configuration Options
 
 You can configure a `CoroutineDispatcherFactory` at different levels:

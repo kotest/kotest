@@ -143,6 +143,15 @@ class TestEngine(private val config: TestEngineConfig) {
       context: TestEngineContext,
       projectConfigResolver: ProjectConfigResolver,
    ): EngineResult {
+      val result = executeProjectListenersAndSuite(context, projectConfigResolver)
+      val closeError = runCatching { context.projectConfig?.coroutineDispatcherFactory?.close() }.exceptionOrNull()
+      return result.addErrors(listOfNotNull(closeError))
+   }
+
+   private suspend fun executeProjectListenersAndSuite(
+      context: TestEngineContext,
+      projectConfigResolver: ProjectConfigResolver,
+   ): EngineResult {
 
       // invalid configuration fails the run up front, rather than in the middle of a test
       val configErrors = listOfNotNull(runCatching { projectConfigResolver.outputCaptureMaxBytes() }.exceptionOrNull())
