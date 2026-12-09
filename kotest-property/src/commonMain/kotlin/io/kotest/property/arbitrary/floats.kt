@@ -37,7 +37,7 @@ fun Arb.Companion.float(min: Float = -Float.MAX_VALUE, max: Float = Float.MAX_VA
 fun Arb.Companion.float(range: ClosedFloatingPointRange<Float> = -Float.MAX_VALUE..Float.MAX_VALUE, includeNaNs: Boolean = true): Arb<Float> =
    arbitrary(
       (numericEdgeCases.filter { it in range } + listOf(range.start, range.endInclusive)).distinct() + getNonFiniteEdgeCases(range, includeNaNs),
-      FloatShrinker
+      floatShrinker(range)
    ) {
       if (range.start == range.endInclusive) range.start
       else it.random.nextDouble(range.start.toDouble(), range.endInclusive.toDouble()).toFloat()
@@ -69,7 +69,7 @@ fun Arb.Companion.negativeFloat(includeNaNs: Boolean = true): Arb<Float> = float
 fun Arb.Companion.numericFloat(
    min: Float = -Float.MAX_VALUE,
    max: Float = Float.MAX_VALUE
-): Arb<Float> = arbitrary((numericEdgeCases.filter { it in min..max } + listOf(min, max)).distinct(), FloatShrinker) {
+): Arb<Float> = arbitrary((numericEdgeCases.filter { it in min..max } + listOf(min, max)).distinct(), floatShrinker(min..max)) {
    if (min == max) min else it.random.nextDouble(min.toDouble(), max.toDouble()).toFloat()
 }
 
@@ -79,6 +79,12 @@ fun Arb.Companion.numericFloat(
  */
 fun Arb.Companion.floatArray(length: Gen<Int>, content: Arb<Float>): Arb<FloatArray> =
    toPrimitiveArray(length, content, Collection<Float>::toFloatArray)
+
+/**
+ * [FloatShrinker] limited to [range], so shrinking never reports a value the generator could not produce.
+ */
+private fun floatShrinker(range: ClosedFloatingPointRange<Float>): Shrinker<Float> =
+   Shrinker { value -> FloatShrinker.shrink(value).filter { it in range } }
 
 private fun getNonFiniteEdgeCases(range: ClosedFloatingPointRange<Float>, includeNaNs: Boolean) : List<Float> {
    return if (includeNaNs) {

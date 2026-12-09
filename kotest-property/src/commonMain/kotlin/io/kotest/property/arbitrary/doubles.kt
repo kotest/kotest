@@ -72,7 +72,7 @@ fun Arb.Companion.double(
       range.start,
       range.endInclusive
    )).distinct() + getNonFiniteEdgeCases(range, includeNaNs),
-   DoubleShrinker
+   doubleShrinker(range)
 ) {
    if (range.start == range.endInclusive) range.start
    else it.random.nextDouble(range.start, range.endInclusive)
@@ -111,7 +111,7 @@ fun Arb.Companion.numericDouble(
    min: Double = -Double.MAX_VALUE,
    max: Double = Double.MAX_VALUE
 ): Arb<Double> = arbitrary(
-   (numericEdgeCases.filter { it in (min..max) } + listOf(min, max)).distinct(), DoubleShrinker
+   (numericEdgeCases.filter { it in (min..max) } + listOf(min, max)).distinct(), doubleShrinker(min..max)
 ) { if (min == max) min else it.random.nextDouble(min, max) }
 
 /**
@@ -120,6 +120,12 @@ fun Arb.Companion.numericDouble(
  */
 fun Arb.Companion.doubleArray(length: Gen<Int>, content: Arb<Double>): Arb<DoubleArray> =
    toPrimitiveArray(length, content, Collection<Double>::toDoubleArray)
+
+/**
+ * [DoubleShrinker] limited to [range], so shrinking never reports a value the generator could not produce.
+ */
+private fun doubleShrinker(range: ClosedFloatingPointRange<Double>): Shrinker<Double> =
+   Shrinker { value -> DoubleShrinker.shrink(value).filter { it in range } }
 
 private fun getNonFiniteEdgeCases(range: ClosedFloatingPointRange<Double>, includeNaNs: Boolean): List<Double> {
    return if (includeNaNs) {
