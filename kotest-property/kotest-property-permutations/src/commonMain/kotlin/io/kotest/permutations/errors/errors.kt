@@ -2,6 +2,7 @@ package io.kotest.permutations.errors
 
 import io.kotest.permutations.PermutationContext
 import io.kotest.permutations.PermutationResult
+import io.kotest.permutations.seeds
 
 internal object ErrorBuilder {
 
@@ -34,7 +35,8 @@ internal object ErrorBuilder {
 //         }
       }
       sb.append("\n")
-      sb.append("Repeat this test by using seed ${context.rs.seed}\n\n")
+      sb.append(context.seeds.repeatInstructions())
+      sb.append("\n")
 
       // the cause we use in the final result is the result of the last shrinking step, otherwise we use the original
       val finalCause = cause // todo result.shrinks.fold(cause) { t, result -> result.cause ?: t }

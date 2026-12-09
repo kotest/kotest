@@ -46,5 +46,6 @@ internal actual fun resolveProjectConfig(
    projectConfig: AbstractProjectConfig?,
    specFqns: Set<String>,
 ): AbstractProjectConfig? {
-   return ProjectConfigLoader.load(specFqns) ?: projectConfig
+   // a config given to the engine, for example through TestEngineLauncher.withProjectConfig, takes precedence
+   return projectConfig ?: ProjectConfigLoader.load(specFqns)
 }

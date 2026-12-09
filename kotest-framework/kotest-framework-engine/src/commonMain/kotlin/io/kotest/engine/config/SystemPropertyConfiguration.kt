@@ -37,6 +37,7 @@ interface SystemPropertyConfiguration {
    fun dumpConfig(): Boolean?
    fun concurrencyOrder(): ConcurrencyOrder?
    fun specExecutionOrder(): SpecExecutionOrder?
+   fun randomOrderSeed(): Long? = null
    fun outputCapture(): OutputCapture? = null
    fun outputCaptureMaxBytes(): Int? = null
    fun outputCaptureSpecThreads(): Boolean? = null

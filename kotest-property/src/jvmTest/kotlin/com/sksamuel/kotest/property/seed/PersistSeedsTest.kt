@@ -7,7 +7,6 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.config.TestConfig
 import io.kotest.matchers.paths.shouldNotExist
 import io.kotest.matchers.shouldBe
-import io.kotest.property.PropTestConfig
 import io.kotest.property.PropertyTesting
 import io.kotest.property.checkAll
 import io.kotest.property.seed.seedDirectory
@@ -25,11 +24,13 @@ class PersistSeedsTest : FunSpec({
 
    afterTest {
       PropertyTesting.writeFailedSeed = true
+      PropertyTesting.defaultSeed = null
    }
 
    test("failed tests should persist seeds") {
+      PropertyTesting.defaultSeed = 2344324
       shouldThrowAny {
-         checkAll<Int, Int>(PropTestConfig(seed = 2344324)) { a, _ ->
+         checkAll<Int, Int> { a, _ ->
             a shouldBe 0
          }
       }
@@ -39,8 +40,9 @@ class PersistSeedsTest : FunSpec({
    }
 
    test("failed tests should persist seeds even for illegal chars ():<>/\\") {
+      PropertyTesting.defaultSeed = 623515
       shouldThrowAny {
-         checkAll<Int, Int>(PropTestConfig(seed = 623515)) { a, _ ->
+         checkAll<Int, Int> { a, _ ->
             a shouldBe 0
          }
       }

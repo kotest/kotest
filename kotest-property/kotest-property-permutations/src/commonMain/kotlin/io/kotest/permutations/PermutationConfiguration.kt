@@ -10,6 +10,7 @@ import io.kotest.permutations.delegates.GenDelegateRegistry
 import io.kotest.permutations.seeds.SeedOperations
 import io.kotest.permutations.statistics.CoverageConfiguration
 import io.kotest.property.Gen
+import io.kotest.property.RandomSource
 import io.kotest.property.ShrinkingMode
 import io.kotest.property.statistics.StatisticsReportMode
 import kotlin.time.Duration
@@ -161,6 +162,7 @@ class PermutationConfiguration {
  * each permutation with the provided configuration.
  */
 suspend fun PermutationConfiguration.toContext(): PermutationContext {
+   val seeds = SeedOperations.createSeeds(this)
    return PermutationContext(
       constraints = ConstraintsBuilder.build(this),
       minSuccess = minSuccess,
@@ -176,12 +178,13 @@ suspend fun PermutationConfiguration.toContext(): PermutationContext {
       customSeed = this.seed != null,
       failOnSeed = failOnSeed,
       writeFailedSeed = writeFailedSeed,
-      rs = SeedOperations.createRandomSource(this),
+      rs = RandomSource.seeded(seeds.derivedSeed),
       registry = registry,
       coverage = coverage?.let { CoverageConfiguration().apply(it) } ?: CoverageConfiguration(),
       classifications = Classifications(),
       beforePermutation = beforePermutation ?: {},
       afterPermutation = afterPermutation ?: {},
       test = test ?: error("test has not been set"),
+      globalSeed = seeds.globalSeed,
    )
 }

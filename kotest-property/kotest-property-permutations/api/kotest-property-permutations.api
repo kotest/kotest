@@ -130,7 +130,8 @@ public final class io/kotest/permutations/PermutationConfigurationKt {
 }
 
 public final class io/kotest/permutations/PermutationContext {
-	public fun <init> (Lio/kotest/permutations/constraints/Constraints;IILio/kotest/property/ShrinkingMode;ZZZZZZLio/kotest/property/RandomSource;IIZLio/kotest/permutations/Classifications;Lio/kotest/permutations/statistics/CoverageConfiguration;Lio/kotest/property/statistics/StatisticsReportMode;Lio/kotest/permutations/delegates/GenDelegateRegistry;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public fun <init> (Lio/kotest/permutations/constraints/Constraints;IILio/kotest/property/ShrinkingMode;ZZZZZZLio/kotest/property/RandomSource;IIZLio/kotest/permutations/Classifications;Lio/kotest/permutations/statistics/CoverageConfiguration;Lio/kotest/property/statistics/StatisticsReportMode;Lio/kotest/permutations/delegates/GenDelegateRegistry;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lio/kotest/permutations/constraints/Constraints;IILio/kotest/property/ShrinkingMode;ZZZZZZLio/kotest/property/RandomSource;IIZLio/kotest/permutations/Classifications;Lio/kotest/permutations/statistics/CoverageConfiguration;Lio/kotest/property/statistics/StatisticsReportMode;Lio/kotest/permutations/delegates/GenDelegateRegistry;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/kotest/permutations/constraints/Constraints;
 	public final fun component10 ()Z
 	public final fun component11 ()Lio/kotest/property/RandomSource;
@@ -145,6 +146,7 @@ public final class io/kotest/permutations/PermutationContext {
 	public final fun component2 ()I
 	public final fun component20 ()Lkotlin/jvm/functions/Function1;
 	public final fun component21 ()Lkotlin/jvm/functions/Function2;
+	public final fun component22 ()Ljava/lang/Long;
 	public final fun component3 ()I
 	public final fun component4 ()Lio/kotest/property/ShrinkingMode;
 	public final fun component5 ()Z
@@ -152,8 +154,8 @@ public final class io/kotest/permutations/PermutationContext {
 	public final fun component7 ()Z
 	public final fun component8 ()Z
 	public final fun component9 ()Z
-	public final fun copy (Lio/kotest/permutations/constraints/Constraints;IILio/kotest/property/ShrinkingMode;ZZZZZZLio/kotest/property/RandomSource;IIZLio/kotest/permutations/Classifications;Lio/kotest/permutations/statistics/CoverageConfiguration;Lio/kotest/property/statistics/StatisticsReportMode;Lio/kotest/permutations/delegates/GenDelegateRegistry;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lio/kotest/permutations/PermutationContext;
-	public static synthetic fun copy$default (Lio/kotest/permutations/PermutationContext;Lio/kotest/permutations/constraints/Constraints;IILio/kotest/property/ShrinkingMode;ZZZZZZLio/kotest/property/RandomSource;IIZLio/kotest/permutations/Classifications;Lio/kotest/permutations/statistics/CoverageConfiguration;Lio/kotest/property/statistics/StatisticsReportMode;Lio/kotest/permutations/delegates/GenDelegateRegistry;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/kotest/permutations/PermutationContext;
+	public final fun copy (Lio/kotest/permutations/constraints/Constraints;IILio/kotest/property/ShrinkingMode;ZZZZZZLio/kotest/property/RandomSource;IIZLio/kotest/permutations/Classifications;Lio/kotest/permutations/statistics/CoverageConfiguration;Lio/kotest/property/statistics/StatisticsReportMode;Lio/kotest/permutations/delegates/GenDelegateRegistry;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/Long;)Lio/kotest/permutations/PermutationContext;
+	public static synthetic fun copy$default (Lio/kotest/permutations/PermutationContext;Lio/kotest/permutations/constraints/Constraints;IILio/kotest/property/ShrinkingMode;ZZZZZZLio/kotest/property/RandomSource;IIZLio/kotest/permutations/Classifications;Lio/kotest/permutations/statistics/CoverageConfiguration;Lio/kotest/property/statistics/StatisticsReportMode;Lio/kotest/permutations/delegates/GenDelegateRegistry;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/Long;ILjava/lang/Object;)Lio/kotest/permutations/PermutationContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAfterPermutation ()Lkotlin/jvm/functions/Function1;
 	public final fun getBeforePermutation ()Lkotlin/jvm/functions/Function1;
@@ -163,6 +165,7 @@ public final class io/kotest/permutations/PermutationContext {
 	public final fun getCustomSeed ()Z
 	public final fun getDiscardCheckThreshold ()I
 	public final fun getFailOnSeed ()Z
+	public final fun getGlobalSeed ()Ljava/lang/Long;
 	public final fun getMaxDiscardPercentage ()I
 	public final fun getMaxFailures ()I
 	public final fun getMinSuccess ()I
@@ -297,10 +300,11 @@ public final class io/kotest/permutations/delegates/GenDelegateRegistry {
 
 public final class io/kotest/permutations/errors/PropertyErrorMessageBuilder {
 	public static final field Companion Lio/kotest/permutations/errors/PropertyErrorMessageBuilder$Companion;
-	public fun <init> (ILjava/lang/Long;ILjava/lang/Throwable;Ljava/util/List;)V
+	public fun <init> (ILjava/lang/Long;ILjava/lang/Throwable;Ljava/util/List;Ljava/lang/Long;)V
+	public synthetic fun <init> (ILjava/lang/Long;ILjava/lang/Throwable;Ljava/util/List;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun build ()Ljava/lang/String;
-	public final fun copy (ILjava/lang/Long;ILjava/lang/Throwable;Ljava/util/List;)Lio/kotest/permutations/errors/PropertyErrorMessageBuilder;
-	public static synthetic fun copy$default (Lio/kotest/permutations/errors/PropertyErrorMessageBuilder;ILjava/lang/Long;ILjava/lang/Throwable;Ljava/util/List;ILjava/lang/Object;)Lio/kotest/permutations/errors/PropertyErrorMessageBuilder;
+	public final fun copy (ILjava/lang/Long;ILjava/lang/Throwable;Ljava/util/List;Ljava/lang/Long;)Lio/kotest/permutations/errors/PropertyErrorMessageBuilder;
+	public static synthetic fun copy$default (Lio/kotest/permutations/errors/PropertyErrorMessageBuilder;ILjava/lang/Long;ILjava/lang/Throwable;Ljava/util/List;Ljava/lang/Long;ILjava/lang/Object;)Lio/kotest/permutations/errors/PropertyErrorMessageBuilder;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

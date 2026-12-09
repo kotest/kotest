@@ -8,6 +8,7 @@ import io.kotest.permutations.delegates.GenDelegateRegistry
 import io.kotest.permutations.statistics.CoverageConfiguration
 import io.kotest.property.RandomSource
 import io.kotest.property.ShrinkingMode
+import io.kotest.property.seed.PropertySeeds
 import io.kotest.property.statistics.StatisticsReportMode
 
 /**
@@ -39,5 +40,12 @@ data class PermutationContext(
    val beforePermutation: suspend () -> Unit,
    val afterPermutation: suspend () -> Unit,
    val test: suspend Permutation.() -> Unit,
+   val globalSeed: Long? = null, // the global seed the seed of [rs] was derived from, or null if the seed was set programmatically
 )
+
+/**
+ * The seeds of this permutation test.
+ */
+internal val PermutationContext.seeds: PropertySeeds
+   get() = PropertySeeds(rs.seed, globalSeed)
 

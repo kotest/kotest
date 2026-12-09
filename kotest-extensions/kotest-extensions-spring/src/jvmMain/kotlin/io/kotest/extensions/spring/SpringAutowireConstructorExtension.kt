@@ -24,6 +24,7 @@ object SpringAutowireConstructorExtension : ConstructorExtension {
          null
       } else {
          val manager = TestContextManager(clazz.java)
+         manager.loadApplicationContextUnowned()
          val context = manager.testContext.applicationContext
          context.autowireCapableBeanFactory.autowire(
             clazz.java,

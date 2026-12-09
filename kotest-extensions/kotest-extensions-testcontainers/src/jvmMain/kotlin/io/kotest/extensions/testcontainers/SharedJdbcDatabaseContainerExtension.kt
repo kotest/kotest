@@ -106,6 +106,7 @@ class SharedJdbcDatabaseContainerExtension(
       config.jdbcUrl = container.jdbcUrl
       config.username = container.username
       config.password = container.password
+      config.useUnownedPoolThreads()
       config.configure()
       val ds = HikariDataSource(config)
       ds.connection.use { connection ->

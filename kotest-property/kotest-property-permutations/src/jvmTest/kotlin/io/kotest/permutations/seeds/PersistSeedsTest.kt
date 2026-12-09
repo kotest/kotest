@@ -7,6 +7,7 @@ import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.paths.shouldNotExist
 import io.kotest.matchers.shouldBe
+import io.kotest.permutations.PermutationTesting
 import io.kotest.permutations.permutations
 import io.kotest.property.PropertyTesting
 import io.kotest.property.seed.seedDirectory
@@ -26,10 +27,14 @@ class PersistSeedsTest : FunSpec({
       PropertyTesting.writeFailedSeed = true
    }
 
+   afterTest {
+      PermutationTesting.defaultSeed = null
+   }
+
    test("failed tests should persist seeds") {
+      PermutationTesting.defaultSeed = 2344324
       shouldThrowAny {
          permutations {
-            seed = 2344324
             check {
                1 shouldBe 0
             }
@@ -41,9 +46,9 @@ class PersistSeedsTest : FunSpec({
    }
 
    test("failed tests should persist seeds even for illegal chars in the test name ():<>/\\") {
+      PermutationTesting.defaultSeed = 623515
       shouldThrowAny {
          permutations {
-            seed = 623515
             check {
                1 shouldBe 0
             }
@@ -59,7 +64,6 @@ class PersistSeedsTest : FunSpec({
       shouldThrowAny {
          permutations {
             writeFailedSeed = false
-            seed = 12345
             check { error("boom") }
          }
       }
@@ -69,7 +73,6 @@ class PersistSeedsTest : FunSpec({
    test("a successful test should not write seed") {
       clearSeedDirectory()
       permutations {
-         seed = 12345
          check { }
       }
       seedDirectory().shouldNotExist()

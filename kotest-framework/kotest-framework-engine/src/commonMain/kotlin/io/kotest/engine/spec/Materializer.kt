@@ -65,15 +65,19 @@ class Materializer(
          )
       }
 
-      return sort(tests, spec)
+      return sort(tests, spec, ref)
    }
 
-   private fun sort(tests: List<TestCase>, spec: Spec): List<TestCase> {
+   private fun sort(tests: List<TestCase>, spec: Spec, ref: SpecRef): List<TestCase> {
       val order = specConfigResolver.testCaseOrder(spec)
       logger.log { LogLine(spec::class, "Sorting root tests by $order") }
       return when (order) {
          TestCaseOrder.Sequential -> tests
-         TestCaseOrder.Random -> tests.shuffled()
+         TestCaseOrder.Random -> specConfigResolver.randomTestCaseOrder.shuffle(
+            tests,
+            specConfigResolver.randomTestCaseOrderSeed(),
+            ref.fqn,
+         )
          TestCaseOrder.Lexicographic -> tests.sortedBy { it.name.name }
       }
    }
