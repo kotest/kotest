@@ -170,6 +170,7 @@ n.shouldBeEven(); n.shouldBeOdd(); n.shouldBeZero()  // In 6.2.7, Int/Long.shoul
 n.shouldBePositive(); n.shouldBeNegative()
 d shouldBe (3.14 plusOrMinus 0.01)     // floating-point tolerance
 d.shouldBeNaN(); d.shouldBePositiveInfinity()
+d.shouldBeZero()                       // In 6.2.7, Double/Float shouldBeZero() and shouldBeExactly reject -0.0
 ```
 
 ---

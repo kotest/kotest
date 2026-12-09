@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.matchers.floats
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.floats.shouldBeExactly
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -13,6 +14,7 @@ import io.kotest.matchers.floats.shouldNotBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldNotBeLessThan
 import io.kotest.matchers.floats.shouldNotBeLessThanOrEqual
 import io.kotest.matchers.floats.shouldNotBeZero
+import io.kotest.matchers.shouldBe
 
 class FloatMatchersTest : StringSpec() {
    init {
@@ -78,6 +80,8 @@ class FloatMatchersTest : StringSpec() {
          Float.MAX_VALUE shouldBeExactly Float.MAX_VALUE
          Float.POSITIVE_INFINITY shouldBeExactly Float.POSITIVE_INFINITY
          Float.NEGATIVE_INFINITY shouldBeExactly Float.NEGATIVE_INFINITY
+         -0f shouldBeExactly 0f
+         0f shouldBeExactly -0f
       }
       "shouldNotBeExactly" {
          1f shouldNotBeExactly -1f
@@ -94,6 +98,8 @@ class FloatMatchersTest : StringSpec() {
       }
       "shouldBeZero" {
          0f.shouldBeZero()
+         (-0f).shouldBeZero()
+         shouldThrow<AssertionError> { (-0f).shouldNotBeZero() }.message shouldBe "-0.0 should not be equal to 0.0"
       }
       "shouldNotBeZero" {
          0.000001f.shouldNotBeZero()
