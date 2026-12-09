@@ -304,8 +304,7 @@ The dispatcher stays yours: Kotest does not close it when the run completes.
 ### Interaction with concurrent tests
 
 When specs or tests run concurrently (`SpecExecutionMode` or `TestExecutionMode` other than sequential), Kotest
-launches them on `Dispatchers.IO` (`Dispatchers.Default` on JS and Wasm), so that a test making a blocking call does
-not starve the others.
+launches them on a multi-threaded dispatcher of its own choosing.
 
 If a `CoroutineDispatcherFactory` is configured (6.3+), concurrently launched tests stay on the dispatcher the factory
 chose instead. For example, with `ThreadPerSpecCoroutineContextFactory` every test of a spec runs on that spec's thread.
