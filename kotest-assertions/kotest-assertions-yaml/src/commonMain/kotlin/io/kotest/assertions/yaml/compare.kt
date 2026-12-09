@@ -82,33 +82,48 @@ private fun compareYamlLists(
 
          /**
           * In [ArrayOrder.Lenient], we try to allow array contents to be out-of-order.
-          * We do this by searching for a match for each element in [actual], in the [expected] array,
-          * flagging used matches so they can't be used twice. This will probably be slow for very big arrays.
+          * We do this by pairing each element in [actual] with a distinct matching element in the [expected] array.
+          * Taking the first free match is not enough: with lenient options such as [FieldComparison.Lenient] a match
+          * is not symmetric, so an earlier element can use up the only match of a later one. In that case the
+          * earlier pairs are rearranged (augmenting paths). This will probably be slow for very big arrays.
           */
          ArrayOrder.Lenient -> {
 
-            val consumedIndexes = BooleanArray(expected.items.size)
+            val matchCache = HashMap<Long, Boolean>()
 
-            fun findMatchingIndex(element: YamlNode): Int? {
-               for (i in expected.items.indices) {
-                  if (consumedIndexes[i]) continue
+            fun matches(actualIndex: Int, expectedIndex: Int): Boolean =
+               matchCache.getOrPut(actualIndex.toLong() * expected.items.size + expectedIndex) {
                   // Comparison with no error -> matching element
-                  val isMatch = compare(path + "[$i]", expected.items[i], element, options).isEmpty()
-
-                  if (isMatch) {
-                     return i
-                  }
+                  compare(path + "[$expectedIndex]", expected.items[expectedIndex], actual.items[actualIndex], options).isEmpty()
                }
 
-               return null
+            // pairedWith[i] is the index of the actual element paired with expected element i, or -1
+            val pairedWith = IntArray(expected.items.size) { -1 }
+
+            fun pair(actualIndex: Int, visited: BooleanArray): Boolean {
+               // a free match first, so arrays that are already in order need one comparison per element
+               for (i in expected.items.indices) {
+                  if (pairedWith[i] == -1 && matches(actualIndex, i)) {
+                     pairedWith[i] = actualIndex
+                     return true
+                  }
+               }
+               // otherwise take a match from an earlier element, if that element can be paired elsewhere
+               for (i in expected.items.indices) {
+                  if (!visited[i] && pairedWith[i] != -1 && matches(actualIndex, i)) {
+                     visited[i] = true
+                     if (pair(pairedWith[i], visited)) {
+                        pairedWith[i] = actualIndex
+                        return true
+                     }
+                  }
+               }
+               return false
             }
 
             for ((i, element) in actual.items.withIndex()) {
-               val match = findMatchingIndex(element)
-
-               when (match) {
-                  null -> add(YamlError.UnequalArrayContent(path + "[$i]", expected, element))
-                  else -> consumedIndexes[match] = true
+               if (!pair(i, BooleanArray(expected.items.size))) {
+                  add(YamlError.UnequalArrayContent(path + "[$i]", expected, element))
                }
             }
          }

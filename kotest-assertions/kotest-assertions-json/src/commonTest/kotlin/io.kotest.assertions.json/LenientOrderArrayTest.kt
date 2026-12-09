@@ -2,6 +2,7 @@ package io.kotest.assertions.json
 
 import io.kotest.assertions.shouldFail
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.throwable.shouldHaveMessage
 
 class LenientOrderArrayTest : FunSpec(
@@ -37,6 +38,23 @@ class LenientOrderArrayTest : FunSpec(
                ]>
             """.trimIndent()
          )
+      }
+
+      test("elements are paired when a lenient field match is not symmetric") {
+         // {"a": 1, "b": 2} also matches {"a": 1}, so it must not use up the only match of {"a": 1}
+         """[{"a": 1, "b": 2}, {"a": 1}]""" shouldEqualJson {
+            arrayOrder = ArrayOrder.Lenient
+            fieldComparison = FieldComparison.Lenient
+            """[{"a": 1}, {"a": 1, "b": 2}]"""
+         }
+
+         shouldFail {
+            """[{"a": 1, "b": 2}, {"a": 2}]""" shouldEqualJson {
+               arrayOrder = ArrayOrder.Lenient
+               fieldComparison = FieldComparison.Lenient
+               """[{"a": 1}, {"a": 1, "b": 2}]"""
+            }
+         }.message shouldContain "At '[1]' has extra element"
       }
 
       test("array with objects in different order") {
