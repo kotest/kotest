@@ -1,6 +1,7 @@
 package io.kotest.core.test
 
 import io.kotest.common.KotestInternal
+import io.kotest.core.factory.FactoryId
 import io.kotest.core.names.TestName
 import io.kotest.core.source.SourceRef
 import io.kotest.core.spec.style.TestXMethod
@@ -18,4 +19,5 @@ data class NestedTest(
    val type: TestType,
    val source: SourceRef,
    val test: suspend TestScope.() -> Unit,
+   val factoryId: FactoryId? = null,
 )

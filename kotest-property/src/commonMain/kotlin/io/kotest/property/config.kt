@@ -37,6 +37,16 @@ object PropertyTesting {
     */
    var discardCheckThreshold: Int = sysprop("kotest.proptest.discard.threshold", 50)
 
+   /**
+    * The global seed of property tests: each property test derives its own seed from it, see
+    * [io.kotest.property.seed.globalSeed]. If null, one is generated once per run.
+    *
+    * Supplying the global seed printed by a failed property test repeats the values of every
+    * property test in that run, as long as the tests keep their names and positions.
+    *
+    * Since 6.3 each property test derives its seed from this value. Before, every property test
+    * used this value unchanged, so property tests drawing from the same generators got the same values.
+    */
    var defaultSeed: Long? = sysprop("kotest.proptest.default.seed", null) { it.toLong() }
 
    var defaultMinSuccess: Int = sysprop("kotest.proptest.default.min-success", Int.MAX_VALUE)
@@ -88,7 +98,7 @@ fun EdgeConfig.Companion.default(): EdgeConfig = EdgeConfig(
 )
 
 data class PropTest(
-   val seed: Long? = PropertyTesting.defaultSeed,
+   val seed: Long? = null,
    val minSuccess: Int = PropertyTesting.defaultMinSuccess,
    val maxFailure: Int = PropertyTesting.defaultMaxFailure,
    val shrinkingMode: ShrinkingMode = PropertyTesting.defaultShrinkingMode,
@@ -118,11 +128,14 @@ fun PropTest.toPropTestConfig() =
  *                      will be used, or the minimum iterations required for the supplied generations. Whichever is
  *                      greater.
  *
+ * @param seed the seed to generate values from, used as it is. If null, the seed is derived from
+ *                      the global seed, [PropertyTesting.defaultSeed]. See [io.kotest.property.seed.globalSeed].
+ *
  * @param constraints controls the loop for properties. See [Constraints].
  */
 @Suppress("DEPRECATION")
 data class PropTestConfig(
-   val seed: Long? = PropertyTesting.defaultSeed,
+   val seed: Long? = null,
    val minSuccess: Int = PropertyTesting.defaultMinSuccess,
    val maxFailure: Int = PropertyTesting.defaultMaxFailure,
    val shrinkingMode: ShrinkingMode = PropertyTesting.defaultShrinkingMode,

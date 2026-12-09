@@ -9,6 +9,7 @@ package io.kotest.matchers.doubles
  *
  * ```
  * 0.0 shouldBeZero()   // Assertion passes
+ * -0.0 shouldBeZero()   // Assertion passes
  * 0.1 shouldBeZero()   // Assertion fails
  * -0.1 shouldBeZero()   // Assertion fails
  * ```
@@ -29,6 +30,7 @@ fun Double.shouldBeZero(): Double {
  * 0.1 shouldNotBeZero()   // Assertion passes
  * -0.1 shouldNotBeZero()   // Assertion passes
  * 0.0 shouldNotBeZero()   // Assertion fails
+ * -0.0 shouldNotBeZero()   // Assertion fails
  * ```
  */
 fun Double.shouldNotBeZero(): Double {

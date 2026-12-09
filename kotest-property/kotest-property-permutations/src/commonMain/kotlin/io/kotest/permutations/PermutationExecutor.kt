@@ -83,7 +83,8 @@ internal class PermutationExecutor(
             // we might be able to tolerate this failure if maxFailures is > 0, and we haven't hit that limit yet
             // otherwise, this permutation test will now terminate, and we invoke the failure state operations
             if (failures > context.maxFailures) {
-               SeedOperations.writeFailedSeed(context.writeFailedSeed, context.rs.seed)
+               // only a global seed is saved: a saved seed is read back as the global seed, and an explicit seed is in the test
+               context.globalSeed?.let { SeedOperations.writeFailedSeed(context.writeFailedSeed, it) }
                ClassificationsWriter.writeIfEnabled(context, false, attempts, context.classifications)
                FailureHandler.handleFailure(context, result)
             }

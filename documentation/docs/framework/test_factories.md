@@ -156,3 +156,22 @@ Executing b
 ```
 
 And as you can see, the `beforeTest` block added to `factory1` only applies to those tests defined in that factory, and not in the tests defined in the spec it was added to.
+
+## Including factories in containers
+
+Besides including a factory at the root of a spec, a factory can be included inside a container, in which case its tests are registered as children of that container.
+
+```kotlin
+class ContainerLifecycleExample : FunSpec({
+   context("serialization") {
+      include(indexedSeqTests("vector", Vector()))
+      include(indexedSeqTests("list", List()))
+   }
+})
+```
+
+Because the include happens at execution time, when the container runs and the spec has already started, spec level callbacks coming from the factory behave differently than for a factory included at the root of a spec:
+
+* Test level callbacks (`beforeTest`, `afterTest` and the rest) work as usual and apply to the tests from the factory.
+* An `afterSpec` callback still runs, but only when the whole spec completes.
+* A `beforeSpec` callback or a `SpecExtension` coming from the factory would never run, since the spec is already executing. Including a factory that registers them throws an `InvalidDslException`. Register spec level callbacks on the spec itself, or include the factory at the root of the spec instead.

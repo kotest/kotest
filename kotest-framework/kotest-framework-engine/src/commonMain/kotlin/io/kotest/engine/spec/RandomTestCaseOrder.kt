@@ -1,5 +1,6 @@
 package io.kotest.engine.spec
 
+import io.kotest.common.fnv1a64
 import io.kotest.core.test.TestCaseOrder
 import io.kotest.engine.errors.ExtensionExceptionExtractor
 import kotlin.concurrent.Volatile
@@ -82,24 +83,6 @@ internal class RandomTestCaseOrder(
    private fun attach(error: Throwable, seed: Long, specFqn: String) {
       if (error.suppressedExceptions.none { it is RandomTestCaseOrderSeed }) {
          error.addSuppressed(RandomTestCaseOrderSeed(seed, specFqn))
-      }
-   }
-
-   companion object {
-
-      /**
-       * 64-bit FNV-1a over the UTF-16 code units of [value].
-       *
-       * Used instead of [String.hashCode] so the derived seed is defined by this code rather than
-       * by each platform's string hashing, and so it uses 64 bits rather than 32.
-       */
-      internal fun fnv1a64(value: String): Long {
-         var hash = -0x340d631b7bdddcdbL // 0xcbf29ce484222325, the FNV-1a 64-bit offset basis
-         for (c in value) {
-            hash = hash xor c.code.toLong()
-            hash *= 0x100000001b3L // the FNV-1a 64-bit prime
-         }
-         return hash
       }
    }
 }

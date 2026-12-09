@@ -1500,6 +1500,7 @@ public final class io/kotest/property/internal/Counter {
 }
 
 public final class io/kotest/property/internal/ErrorsKt {
+	public static final fun throwPropertyTestAssertionError (Ljava/util/List;Ljava/lang/Throwable;IJLjava/lang/Long;Z)V
 	public static final fun throwPropertyTestAssertionError (Ljava/util/List;Ljava/lang/Throwable;IJZ)V
 }
 

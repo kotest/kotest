@@ -3,6 +3,7 @@ package io.kotest.core.spec
 import io.kotest.common.reflection.bestName
 import io.kotest.core.Tag
 import io.kotest.core.factory.TestFactory
+import io.kotest.core.factory.withPrefix
 import io.kotest.core.listeners.AfterProjectListener
 import io.kotest.core.listeners.ContextAwareListener
 import io.kotest.core.spec.style.scopes.RootScope
@@ -88,11 +89,7 @@ abstract class DslDrivenSpec : Spec(), RootScope {
     * prefixed added to each of the test's names.
     */
    fun include(prefix: String, factory: TestFactory) {
-      val renamed = factory.tests.map { test ->
-         val name = test.name.copy(name = prefix + " " + test.name.name)
-         test.copy(name = name)
-      }
-      include(factory.copy(tests = renamed))
+      include(factory.withPrefix(prefix))
    }
 
    /**

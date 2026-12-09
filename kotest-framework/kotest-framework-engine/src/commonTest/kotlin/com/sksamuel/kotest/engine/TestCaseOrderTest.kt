@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.engine
 
+import io.kotest.common.fnv1a64
 import io.kotest.common.reflection.bestName
 import io.kotest.core.config.AbstractProjectConfig
 import io.kotest.core.spec.SpecRef.Reference
@@ -102,9 +103,11 @@ class TestCaseOrderTest : FunSpec() {
             .map { it.name.name } shouldBe EXPECTED_SEED_42_ORDER
       }
       test("fnv1a64 should match the reference FNV-1a 64-bit values") {
-         RandomTestCaseOrder.fnv1a64("") shouldBe -0x340d631b7bdddcdbL // 0xcbf29ce484222325
-         RandomTestCaseOrder.fnv1a64("a") shouldBe -0x509c23b379fe1374L // 0xaf63dc4c8601ec8c
-         RandomTestCaseOrder.fnv1a64("foobar") shouldBe -0x7a6bbe8e08c69818L // 0x85944171f73967e8
+         fnv1a64("") shouldBe -0x340d631b7bdddcdbL // 0xcbf29ce484222325
+         fnv1a64("a") shouldBe -0x509c23b379fe1374L // 0xaf63dc4c8601ec8c
+         fnv1a64("foobar") shouldBe -0x7a6bbe8e08c69818L // 0x85944171f73967e8
+         // non-ASCII, and shaped like the identity property tests derive their seeds from
+         fnv1a64("com.example.MySpec/outer -- inner é#0") shouldBe 7244029740337801641L
       }
       test("the seed should be attached once to an error from a shuffled spec, and only from a shuffled spec") {
          val order = RandomTestCaseOrder()

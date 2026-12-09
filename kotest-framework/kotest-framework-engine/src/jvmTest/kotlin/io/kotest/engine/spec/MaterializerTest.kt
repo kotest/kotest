@@ -3,6 +3,7 @@ package io.kotest.engine.spec
 import io.kotest.core.descriptors.Descriptor
 import io.kotest.core.descriptors.DescriptorId
 import io.kotest.core.descriptors.toDescriptor
+import io.kotest.core.factory.FactoryId
 import io.kotest.core.names.TestName
 import io.kotest.core.names.TestNameBuilder
 import io.kotest.core.source.SourceRef
@@ -101,6 +102,48 @@ class MaterializerTest : FunSpec({
          )
          Materializer().materialize(nested, parent).xmethod shouldBe xmethod
       }
+   }
+
+   test("nested factoryId takes precedence over parent factoryId and falls back to parent when null") {
+      val parentFactoryId = FactoryId.next()
+      val nestedFactoryId = FactoryId.next()
+
+      val parent = TestCase(
+         descriptor = Descriptor.TestDescriptor(
+            parent = MaterializerTest::class.toDescriptor(),
+            id = DescriptorId(value = "parent")
+         ),
+         name = TestNameBuilder.builder("parent").build(),
+         spec = self,
+         test = {},
+         source = SourceRef.None,
+         type = TestType.Container,
+         config = null,
+         factoryId = parentFactoryId,
+         parent = null,
+      )
+
+      val withOwnFactoryId = NestedTest(
+         name = TestNameBuilder.builder("from-factory").build(),
+         test = { },
+         xmethod = TestXMethod.NONE,
+         config = null,
+         type = TestType.Test,
+         source = SourceRef.None,
+         factoryId = nestedFactoryId,
+      )
+      Materializer().materialize(withOwnFactoryId, parent).factoryId shouldBe nestedFactoryId
+
+      val inheritingParent = NestedTest(
+         name = TestNameBuilder.builder("regular-child").build(),
+         test = { },
+         xmethod = TestXMethod.NONE,
+         config = null,
+         type = TestType.Test,
+         source = SourceRef.None,
+         factoryId = null,
+      )
+      Materializer().materialize(inheritingParent, parent).factoryId shouldBe parentFactoryId
    }
 
 })
