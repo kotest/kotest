@@ -182,8 +182,8 @@ abstract class AbstractProjectConfig {
     * is derived from this seed and the spec's fully qualified name, so it does not depend on which other
     * specs run, or whether specs run concurrently.
     *
-    * If null, a seed is chosen at random for each run, and the seed used for test ordering is printed
-    * at the end of the run so a failing order can be repeated.
+    * If null, a seed is chosen at random for each run and used for both, and it is printed at the end
+    * of the run, so a failing order of specs or of tests can be repeated.
     *
     * Can also be set with the `kotest.framework.random.order.seed` system property or environment variable.
     */

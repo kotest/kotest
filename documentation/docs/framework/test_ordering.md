@@ -72,6 +72,8 @@ Kotest prints the seed it used:
 Kotest: root tests of specs using TestCaseOrder.Random were shuffled using seed 8073472385310485221. ...
 ```
 
+If specs were also shuffled by `SpecExecutionOrder.Random`, the line says so: both orders come from the same seed.
+
 To repeat that order, for example to reproduce a failure that only happens when tests run in a particular order, set
 `randomOrderSeed` in [project config](project_config.md):
 
@@ -109,8 +111,9 @@ even with `testLogging.exceptionFormat = FULL`, so look in the test report, or s
 Kotest Gradle plugin prints that line on the console.
 
 Each spec's order is derived from the seed and the spec's fully qualified class name, so the order of one spec does not
-change when other specs are added or removed, or when specs run [concurrently](concurrency6.0.md). The same seed is also
-used to order specs when `specExecutionOrder` is `Random` (see [spec ordering](spec_ordering.md#random-seed)).
+change when other specs are added or removed, or when specs run [concurrently](concurrency6.0.md). The same seed, whether set or
+chosen for the run, is also used to order specs when `specExecutionOrder` is `Random` (see
+[spec ordering](spec_ordering.md#random-seed)).
 
 Before 6.3, `randomOrderSeed` only affected spec ordering, and random test ordering could not be repeated.
 

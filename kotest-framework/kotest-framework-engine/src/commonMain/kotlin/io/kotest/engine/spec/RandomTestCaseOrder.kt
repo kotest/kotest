@@ -1,6 +1,8 @@
 package io.kotest.engine.spec
 
 import io.kotest.common.fnv1a64
+import io.kotest.core.spec.SpecExecutionOrder
+import io.kotest.core.spec.SpecRef
 import io.kotest.core.test.TestCaseOrder
 import io.kotest.engine.errors.ExtensionExceptionExtractor
 import kotlin.concurrent.Volatile
@@ -9,11 +11,12 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.random.Random
 
 /**
- * Shuffles the root tests of a spec for [TestCaseOrder.Random], reproducibly from a seed.
+ * Shuffles the root tests of a spec for [TestCaseOrder.Random], and the specs of a run for
+ * [SpecExecutionOrder.Random], reproducibly from a seed.
  *
  * One instance is shared by everything in a single engine run. If no seed is configured, [fallbackSeed]
- * is used, so every spec in the run is shuffled from the same seed, which can be reported and fed back
- * in as `randomOrderSeed` to repeat the run's order.
+ * is used, so the specs and every spec's root tests in the run are shuffled from the same seed, which
+ * can be reported and fed back in as `randomOrderSeed` to repeat the run's order.
  *
  * Each spec's shuffle is derived from the seed and the spec's fully qualified name, never from a
  * [Random] shared between specs. Specs may run concurrently, so a shared generator would be consumed
@@ -30,12 +33,28 @@ internal class RandomTestCaseOrder(
 ) {
 
    /**
-    * The seed used by the most recent shuffle in this run, or null if no spec has been shuffled,
-    * so the seed is only reported when it was used.
+    * The seed used by the most recent shuffle of a spec's root tests in this run, or null if no
+    * spec's root tests have been shuffled, so the seed is only reported when it was used.
     */
    @Volatile
    var usedSeed: Long? = null
       private set
+
+   /**
+    * The seed the specs of this run were shuffled with by [SpecExecutionOrder.Random], or null if
+    * they were not shuffled.
+    */
+   @Volatile
+   var specOrderSeed: Long? = null
+      private set
+
+   /**
+    * Shuffles the specs of this run for [SpecExecutionOrder.Random] with [seed].
+    */
+   fun shuffleSpecs(specs: List<SpecRef>, seed: Long): List<SpecRef> {
+      specOrderSeed = seed
+      return RandomSpecSorter(Random(seed)).sort(specs)
+   }
 
    /**
     * Returns the seed in effect for this run: the configured seed if there is one, else [fallbackSeed].
