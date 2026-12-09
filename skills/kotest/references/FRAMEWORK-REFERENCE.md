@@ -404,3 +404,23 @@ To build your own DSL, extend `io.kotest.core.spec.AbstractSpec`, annotate the D
 `add(TestDefinitionBuilder.builder(TestNameBuilder.builder(name).build(), TestType.Test).build(body))`.
 Nested scopes extend `AbstractTestScope`. The IntelliJ plugin picks up custom styles automatically. For the full
 walkthrough, see https://kotest.io/docs/framework/custom-styles.html.
+
+## Test Factories
+
+Reusable test suites are built with style-matched factory functions (`funSpec { ... }`, `describeSpec { ... }`, etc.)
+and included at the root of a spec with `include(factory)` or `include("prefix", factory)`.
+
+From 6.3+, factories can also be included inside any container scope (`context`, `describe`, `given`, etc.):
+
+```kotlin
+class MySpec : FunSpec({
+   context("with shared suite") {
+      include(myFactory())
+      include("prefixed", myFactory())
+   }
+})
+```
+
+Container-level `include` runs after the spec has started, so factories that register `beforeSpec` or a `SpecExtension`
+throw `InvalidDslException` (include them at spec root or register those hooks on the spec instead). `afterSpec`
+callbacks from container-included factories still run when the spec finishes.

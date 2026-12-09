@@ -23,3 +23,11 @@ data class TestFactory(
    val extensions: List<Extension>,
    val configuration: TestFactoryConfiguration
 )
+
+internal fun TestFactory.withPrefix(prefix: String): TestFactory {
+   val renamed = tests.map { test ->
+      val name = test.name.copy(name = "$prefix ${test.name.name}")
+      test.copy(name = name)
+   }
+   return copy(tests = renamed)
+}
