@@ -2,6 +2,7 @@ package io.kotest.permutations.errors
 
 import io.kotest.permutations.IterationFailure
 import io.kotest.permutations.PermutationContext
+import io.kotest.permutations.seeds
 
 internal object FailureHandler {
 
@@ -10,7 +11,7 @@ internal object FailureHandler {
       val message = PropertyErrorMessageBuilder
          .builder(result.iteration, result.error)
          .withMaxFailures(context.maxFailures)
-         .withSeed(context.rs.seed)
+         .withSeeds(context.seeds)
          .withInputs(result.inputs)
          .build()
 

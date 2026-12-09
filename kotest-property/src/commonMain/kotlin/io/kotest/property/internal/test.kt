@@ -13,6 +13,7 @@ import io.kotest.property.PropTestConfig
 import io.kotest.property.PropTestListener
 import io.kotest.property.PropertyContext
 import io.kotest.property.RandomSource
+import io.kotest.property.seed.PropertySeeds
 import io.kotest.property.seed.writeFailedSeed
 import io.kotest.property.statistics.outputStatistics
 import kotlinx.coroutines.currentCoroutineContext
@@ -35,7 +36,7 @@ internal suspend fun test(
    shrinkfn: suspend () -> List<ShrinkResult<Any?>>,
    inputs: List<Any?>,
    classifiers: List<Classifier<out Any?>?>,
-   seed: Long,
+   seeds: PropertySeeds,
    contextualSeed: Long,
    testFn: suspend () -> Any,
 ) {
@@ -77,7 +78,7 @@ internal suspend fun test(
          // we track any throwables and try to shrink them
          context.markFailure()
          outputStatistics(context, inputs.size, false)
-         handleException(context, shrinkfn, inputs, seed, error, config)
+         handleException(context, shrinkfn, inputs, seeds, error, config)
       }
    } else {
       printSkippedMessage(context, inputs)
@@ -103,17 +104,18 @@ internal suspend fun handleException(
    context: PropertyContext,
    shrinkfn: suspend () -> List<ShrinkResult<Any?>>,
    inputs: List<Any?>,
-   seed: Long,
+   seeds: PropertySeeds,
    e: Throwable,
    config: PropTestConfig
 ) {
-   writeFailedSeed(seed)
+   // only a global seed is saved: a saved seed is read back as the global seed, and an explicit seed is in the test
+   seeds.globalSeed?.let { writeFailedSeed(it) }
    if (config.maxFailure == 0) {
       printFailureMessage(context, inputs, e)
-      throwPropertyTestAssertionError(shrinkfn(), e, context.attempts(), seed, config.outputHexForUnprintableChars)
+      throwPropertyTestAssertionError(shrinkfn(), e, context.attempts(), seeds.derivedSeed, seeds.globalSeed, config.outputHexForUnprintableChars)
    } else if (context.failures() > config.maxFailure) {
       val error = buildMaxFailureErrorMessage(context, config, inputs)
-      throwPropertyTestAssertionError(shrinkfn(), AssertionError(error), context.attempts(), seed, config.outputHexForUnprintableChars)
+      throwPropertyTestAssertionError(shrinkfn(), AssertionError(error), context.attempts(), seeds.derivedSeed, seeds.globalSeed, config.outputHexForUnprintableChars)
    }
 }
 

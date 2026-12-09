@@ -192,7 +192,21 @@ two-argument form of `classify`.
 ## Seeds
 
 By default each run uses a fresh random seed. The active seed is part of the run's identity - the same seed produces
-the same sequence of generated values. The DSL provides several knobs around seeds:
+the same sequence of generated values. The DSL provides several knobs around seeds.
+
+Since Kotest 6.3, permutation tests use the same [global and derived seeds](seed.md#global-and-derived-seeds) as
+`checkAll` and `forAll`: unless `seed` is set, a permutation test derives its seed from the run's global seed and its
+identity (the test's path and its position among the property and permutation tests in that test). The global seed is
+`PermutationTesting.defaultSeed`, which reads the same `kotest.proptest.default.seed` system property as
+`PropertyTesting.defaultSeed`. If neither is set, one global seed is generated per run and shared by both DSLs. A
+failure prints both seeds:
+
+```
+Repeat this test by using seed 6436421651478512418
+Repeat every property test in this run by using global seed 8073472385310485221 (kotest.proptest.default.seed = 8073472385310485221)
+```
+
+Before 6.3, `PermutationTesting.defaultSeed` was ignored and every permutation test used a fresh random seed.
 
 ### Manually setting the seed
 
@@ -209,9 +223,9 @@ permutations {
 
 ### Persisted failing seeds
 
-When a permutation test fails, the seed used by that run is written to disk under the project's seed directory. The
-next time the same test runs and finds no explicit `seed`, it will read this persisted seed and replay the failing
-inputs. This makes flaky property-test failures easier to investigate. To opt out, set `writeFailedSeed = false`.
+When a permutation test fails, the global seed its seed was derived from is written to disk under the project's seed
+directory. Nothing is written for a test with an explicit `seed`, since that seed is already in the test. The next time
+the same test runs and finds no explicit `seed` and no supplied global seed, it uses this persisted seed as its global seed and replays the failing inputs. This makes flaky property-test failures easier to investigate. To opt out, set `writeFailedSeed = false`.
 
 ### Failing if a seed is hardcoded
 
