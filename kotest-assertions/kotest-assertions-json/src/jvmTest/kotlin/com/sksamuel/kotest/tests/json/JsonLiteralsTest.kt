@@ -54,6 +54,17 @@ class JsonLiteralsTest : FunSpec(
             "1.0E-4" shouldEqualJson "0.0001"
          }
 
+         test("comparing exponent-based floats written differently") {
+            "1e3" shouldEqualJson "1E3"
+            "1.0E3" shouldEqualJson "1e3"
+            "1e3" shouldEqualJson "1e+3"
+            "1.0E10" shouldEqualJson "1e10"
+            "2E-1" shouldEqualJson "20e-2"
+            shouldFail {
+               "1e3" shouldEqualJson "1e4"
+            }.message shouldContain "The top level expected 1e4 but was 1e3"
+         }
+
          test("comparing high-precision floating point numbers") {
 
             // Note: In the middle paragraph of the failure message the expected JSON has been

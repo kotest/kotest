@@ -230,6 +230,38 @@ class YamlCompareOptionsTest : FunSpec({
          }
       }
 
+      test("NumberFormat.Lenient compares parsed values when both use exponent notation") {
+         """
+            value: 1.0E10
+         """.trimIndent() shouldEqualYaml {
+            numberFormat = NumberFormat.Lenient
+            """
+               value: 1e10
+            """.trimIndent()
+         }
+
+         """
+            value: 1e2
+         """.trimIndent() shouldEqualYaml {
+            numberFormat = NumberFormat.Lenient
+            """
+               value: 1E+2
+            """.trimIndent()
+         }
+
+         val e = shouldFail {
+            """
+               value: 1e2
+            """.trimIndent() shouldEqualYaml {
+               numberFormat = NumberFormat.Lenient
+               """
+                  value: 1e3
+               """.trimIndent()
+            }
+         }
+         e.message shouldContain "At 'value' expected '1e3' but was '1e2'"
+      }
+
       test("NumberFormat.Strict requires identical formatting") {
          val e = shouldFail {
             """

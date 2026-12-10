@@ -234,7 +234,7 @@ internal fun lenientScalarEquals(expected: String, actual: String): Boolean {
    ) return true
 
    // if one or the other uses exponent notation, we must compare by parsed value
-   if (expected.matches(exponentRegex) xor actual.matches(exponentRegex)) {
+   if (expected.matches(exponentRegex) || actual.matches(exponentRegex)) {
       return thisDouble == otherDouble
    }
 
