@@ -65,6 +65,17 @@ Since Kotest 6.3, the same seed also controls the order of root tests in specs t
 (see [test ordering](test_ordering.md#repeating-a-random-order)), and it can also be set with the
 `kotest.framework.random.order.seed` system property on the JVM.
 
+If no seed is set, Kotest chooses one for the run, the same one it uses for `TestCaseOrder.Random`, and prints it at
+the end of the run:
+
+```
+Kotest: specs ordered by SpecExecutionOrder.Random were shuffled using seed 8073472385310485221. ...
+```
+
+Setting `randomOrderSeed` to that value repeats the run's spec order, and the order of root tests in specs using
+`TestCaseOrder.Random`. Before 6.3, a run without a seed ordered specs with a random order that was not reported
+and could not be repeated.
+
 ### Custom Ordering
 
 You can also order specs yourself by implementing the `SpecExecutionOrderExtension` interface and registering it with
