@@ -18,7 +18,7 @@ import io.kotest.matchers.shouldNot
  * @see [beWithin]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldBeWithin(range: ClosedRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) should beWithin(Range.ofClosedRange(range))
+   this.toNonEmptyRange() should beWithin(range.toNonEmptyRange())
    return this
 }
 
@@ -56,11 +56,13 @@ inline infix fun <reified T : Comparable<T>> OpenEndRange<T>.shouldBeWithin(rang
  * For instance, there are two `Int` numbers in [ClosedRange] [1, 2], and both are in [OpenEndRange] [1, 3),
  * so the range [1, 2] is within range [1, 3).
  *
+ * An empty range will always fail.
+ *
  * @see [shouldBeWithin]
  * @see [beWithin]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldBeWithin(range: OpenEndRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) should beWithin(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() should beWithin(range.toNonEmptyRange())
    return this
 }
 
@@ -70,11 +72,13 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldBeWithin(range: OpenEndRange<
  * For instance, there are two `Int` numbers in [OpenEndRange] [1, 3), and both are in [OpenEndRange] [0, 3),
  * so the range [1, 3) is within range [0, 3).
  *
+ * An empty range will always fail.
+ *
  * @see [shouldBeWithin]
  * @see [beWithin]
  */
 infix fun <T : Comparable<T>> OpenEndRange<T>.shouldBeWithin(range: OpenEndRange<T>): OpenEndRange<T> {
-   Range.ofOpenEndRange(this) should beWithin(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() should beWithin(range.toNonEmptyRange())
    return this
 }
 
@@ -90,7 +94,7 @@ infix fun <T : Comparable<T>> OpenEndRange<T>.shouldBeWithin(range: OpenEndRange
  * @see [beWithin]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotBeWithin(range: ClosedRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) shouldNot beWithin(Range.ofClosedRange(range))
+   this.toNonEmptyRange() shouldNot beWithin(range.toNonEmptyRange())
    return this
 }
 
@@ -100,11 +104,13 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotBeWithin(range: ClosedRang
  * For instance, there are two `Int` numbers in [ClosedRange] [2, 3], and 3 is not in [OpenEndRange] [2, 3),
  * so the range [2, 3] is not within range [2, 3).
  *
+ * An empty range will always fail.
+ *
  * @see [shouldNotBeWithin]
  * @see [beWithin]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotBeWithin(range: OpenEndRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) shouldNot beWithin(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() shouldNot beWithin(range.toNonEmptyRange())
    return this
 }
 
@@ -143,11 +149,13 @@ inline infix fun <reified T : Comparable<T>> OpenEndRange<T>.shouldNotBeWithin(r
  * For instance, there are two `Int` numbers in [OpenEndRange] [1, 3), and 2 is not in [OpenEndRange] [0, 2),
  * so the range [1, 3) is not within range [0, 2).
  *
+ * An empty range will always fail.
+ *
  * @see [shouldNotBeWithin]
  * @see [beWithin]
  */
 infix fun <T : Comparable<T>> OpenEndRange<T>.shouldNotBeWithin(range: OpenEndRange<T>): OpenEndRange<T> {
-   Range.ofOpenEndRange(this) shouldNot beWithin(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() shouldNot beWithin(range.toNonEmptyRange())
    return this
 }
 
@@ -230,7 +238,7 @@ internal fun <T : Comparable<T>> shouldBeWithinGeneric(
    value: OpenEndRange<T>,
    range: ClosedRange<T>
 ) {
-   Range.ofOpenEndRange(value) should beWithin(Range.ofClosedRange(range))
+   value.toNonEmptyRange() should beWithin(range.toNonEmptyRange())
 }
 
 @PublishedApi
@@ -238,7 +246,7 @@ internal fun <T : Comparable<T>> shouldNotBeWithinGeneric(
    value: OpenEndRange<T>,
    range: ClosedRange<T>
 ) {
-   Range.ofOpenEndRange(value) shouldNot beWithin(Range.ofClosedRange(range))
+   value.toNonEmptyRange() shouldNot beWithin(range.toNonEmptyRange())
 }
 
 @PublishedApi
@@ -247,7 +255,7 @@ internal fun <T : Comparable<T>> resultForWithin(
    value: OpenEndRange<T>,
    valueAfterRangeEnd: T
 ): MatcherResult {
-   if (range.isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
+   if (range.isEmpty() || value.isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
    val match = (range.start <= value.start) && (value.endExclusive <= valueAfterRangeEnd)
    val valueStr = "[${value.start}, ${value.endExclusive})"
    val rangeStr = "[${range.start}, ${range.endInclusive}]"
@@ -263,7 +271,7 @@ internal fun <T : Comparable<T>> resultForWithinInDomain(
    value: OpenEndRange<T>,
    match: Boolean
 ): MatcherResult {
-   if (range.isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
+   if (range.isEmpty() || value.isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
    val valueStr = "[${value.start}, ${value.endExclusive})"
    val rangeStr = "[${range.start}, ${range.endInclusive}]"
    return MatcherResult(
@@ -271,4 +279,16 @@ internal fun <T : Comparable<T>> resultForWithinInDomain(
       { "Range $valueStr should be within $rangeStr, but it isn't" },
       { "Range $valueStr should not be within $rangeStr, but it is" }
    )
+}
+
+// An empty receiver would otherwise be within any range, and an empty ClosedRange such as 3..1 can not be
+// built as a Range at all
+private fun <T : Comparable<T>> ClosedRange<T>.toNonEmptyRange(): Range<T> {
+   if (isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
+   return Range.ofClosedRange(this)
+}
+
+private fun <T : Comparable<T>> OpenEndRange<T>.toNonEmptyRange(): Range<T> {
+   if (isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
+   return Range.ofOpenEndRange(this)
 }
