@@ -16,9 +16,9 @@ import io.kotest.matchers.longs.beLessThan
 import io.kotest.matchers.longs.beLessThanOrEqualTo
 import io.kotest.matchers.longs.beMultipleOf
 import io.kotest.matchers.sequences.beUnique
+import io.kotest.matchers.string.contain
 import io.kotest.matchers.string.haveMaxLength
 import io.kotest.matchers.string.haveMinLength
-import io.kotest.matchers.string.match
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.buildClassSerialDescriptor
@@ -153,7 +153,7 @@ internal object JsonSchemaStringSerializer : KSerializer<JsonSchema.JsonString> 
             when (val index = decodeElementIndex(descriptor)) {
                1 -> matcher = matcher.and(haveMinLength(decodeIntElement(descriptor, index)))
                2 -> matcher = matcher.and(haveMaxLength(decodeIntElement(descriptor, index)))
-               3 -> matcher = matcher.and(match(decodeStringElement(descriptor, index).toRegex()))
+               3 -> matcher = matcher.and(contain(decodeStringElement(descriptor, index).toRegex()))
                // Formats: https://json-schema.org/understanding-json-schema/reference/string.html#built-in-formats
                // TODO: Map formats to matchers
                4 -> println("Formats are currently not supported")
