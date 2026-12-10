@@ -9,9 +9,11 @@ import io.kotest.core.test.TestType
 import io.kotest.engine.reports.JUnitXmlReportGenerator
 import io.kotest.engine.test.CapturedOutput
 import io.kotest.engine.test.TestResult
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.time.Instant
+import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -70,6 +72,20 @@ class JUnitXmlReportGeneratorTest : FunSpec() {
          xml shouldContain "<system-out>out &lt;1&gt;\n</system-out>"
          xml shouldContain "<system-err>err 1\n</system-err>"
          xml shouldContain """<testcase name="com.sksamuel.kotest.engine.reports.JUnitXmlReportGeneratorTest/without output" classname="com.sksamuel.kotest.engine.reports.JUnitXmlReportGeneratorTest" time="1.0" />"""
+      }
+
+      test("should replace characters forbidden in XML in failure messages and captured output") {
+         val generator = JUnitXmlReportGenerator(FixedClock(), includeStackTraces = false, hostname = null, target = null)
+         val testCase = createTestCase("colored failure")
+         val message = "\u001B[31m🍎\u001B[0m"
+         val failure = TestResult.Failure(1.seconds, AssertionError(message))
+         val output = CapturedOutput(listOf(CapturedOutput.Chunk(CapturedOutput.Stream.Out, message)), truncated = false)
+
+         val xml = generator.xml(JUnitXmlReportGeneratorTest::class, mapOf(testCase to failure), mapOf(testCase to output))
+         val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xml.byteInputStream())
+         val expected = "\uFFFD[31m🍎\uFFFD[0m"
+         document.getElementsByTagName("failure").item(0).attributes.getNamedItem("message").nodeValue shouldBe expected
+         document.getElementsByTagName("system-out").item(0).textContent shouldBe expected
       }
 
       test("should drop fractional seconds but keep the ISO-8601 Z designator in the timestamp") {

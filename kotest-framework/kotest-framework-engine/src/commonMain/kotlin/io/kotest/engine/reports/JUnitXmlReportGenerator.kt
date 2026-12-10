@@ -65,13 +65,13 @@ class JUnitXmlReportGenerator(
       val placeholders = specErrorPlaceholders(spec, specError)
       val results = tests.values + placeholders.map { it.second }
       return TestSuite(
-         name = spec.bestName(),
+         name = spec.bestName().asXmlText(),
          tests = results.size,
          failures = results.count { it.isFailure },
          errors = results.count { it.isError },
          skipped = results.count { it.isIgnored },
          timestamp = timestamp,
-         hostname = hostname ?: "",
+         hostname = hostname.orEmpty().asXmlText(),
          time = results.sumOf { it.duration.inWholeMilliseconds / 1_000.0 },
          cases = tests.map { (test, result) ->
             testCaseElement(spec, test.descriptor.path().value, result, outputs[test])
@@ -81,14 +81,14 @@ class JUnitXmlReportGenerator(
 
    private fun testCaseElement(spec: KClass<*>, path: String, result: TestResult, output: CapturedOutput?) =
       TestCaseElement(
-         classname = spec.bestName(),
-         name = if (target == null) path else "[${target}] $path",
+         classname = spec.bestName().asXmlText(),
+         name = (if (target == null) path else "[${target}] $path").asXmlText(),
          time = result.duration.inWholeMilliseconds / 1_000.0,
          error = errorElementOrNull(result),
          failure = failureElementOrNull(result),
          skipped = skippedElementOrNull(result),
-         systemOut = output?.stdout?.takeIf { it.isNotEmpty() }?.let { SystemOutElement(it) },
-         systemErr = output?.stderr?.takeIf { it.isNotEmpty() }?.let { SystemErrElement(it) },
+         systemOut = output?.stdout?.takeIf { it.isNotEmpty() }?.let { SystemOutElement(it.asXmlText()) },
+         systemErr = output?.stderr?.takeIf { it.isNotEmpty() }?.let { SystemErrElement(it.asXmlText()) },
       )
 
    /**
@@ -110,9 +110,9 @@ class JUnitXmlReportGenerator(
    private fun failureElementOrNull(result: TestResult): FailureElement? {
       return when (result) {
          is TestResult.Failure -> FailureElement(
-            message = result.cause.message ?: "",
-            type = result.cause::class.simpleName ?: "",
-            stack = if (includeStackTraces) result.cause.stackTraceToString() else null,
+            message = result.cause.message.orEmpty().asXmlText(),
+            type = result.cause::class.simpleName.orEmpty().asXmlText(),
+            stack = if (includeStackTraces) result.cause.stackTraceToString().asXmlText() else null,
          )
 
          else -> null
@@ -122,9 +122,9 @@ class JUnitXmlReportGenerator(
    private fun errorElementOrNull(result: TestResult): ErrorElement? {
       return when (result) {
          is TestResult.Error -> ErrorElement(
-            message = result.cause.message ?: "",
-            type = result.cause::class.simpleName ?: "",
-            stack = if (includeStackTraces) result.cause.stackTraceToString() else null,
+            message = result.cause.message.orEmpty().asXmlText(),
+            type = result.cause::class.simpleName.orEmpty().asXmlText(),
+            stack = if (includeStackTraces) result.cause.stackTraceToString().asXmlText() else null,
          )
 
          else -> null
@@ -133,9 +133,25 @@ class JUnitXmlReportGenerator(
 
    private fun skippedElementOrNull(result: TestResult): SkippedElement? {
       return when (result) {
-         is TestResult.Ignored -> SkippedElement(message = result.reason)
+         is TestResult.Ignored -> SkippedElement(message = result.reason?.asXmlText())
          else -> null
       }
    }
 
+}
+
+// XML 1.0 cannot represent these characters, even as numeric character references.
+private fun String.asXmlText(): String {
+   var result: StringBuilder? = null
+   for (i in indices) {
+      val c = this[i]
+      val valid = when {
+         c.isHighSurrogate() -> getOrNull(i + 1)?.isLowSurrogate() == true
+         c.isLowSurrogate() -> getOrNull(i - 1)?.isHighSurrogate() == true
+         else -> c in ' '..'\uFFFD' || c == '\t' || c == '\n' || c == '\r'
+      }
+      if (!valid && result == null) result = StringBuilder(length).append(this, 0, i)
+      result?.append(if (valid) c else '\uFFFD')
+   }
+   return result?.toString() ?: this
 }
