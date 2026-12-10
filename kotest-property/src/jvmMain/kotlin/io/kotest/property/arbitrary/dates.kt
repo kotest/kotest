@@ -227,11 +227,10 @@ fun Arb.Companion.localDateTime(
 
    return arbitrary(
       edgecaseFn = {
-         generateSequence {
-            val date = localDate(minLocalDateTime.toLocalDate(), maxLocalDateTime.toLocalDate()).edgecase(it)
-            val time = localTime().edgecase(it)
-            time?.let { date?.value?.atTime(time.value)?.asSample() }
-         }.firstOrNull { !it.value.isBefore(minLocalDateTime) && !it.value.isAfter(maxLocalDateTime) }
+         val date = localDate(minLocalDateTime.toLocalDate(), maxLocalDateTime.toLocalDate()).edgecase(it)
+         val time = localTime().edgecase(it)
+         // Within one day that holds neither edge time, drawing again would never end, so take the nearest bound
+         time?.let { date?.value?.atTime(time.value)?.coerceIn(minLocalDateTime, maxLocalDateTime)?.asSample() }
       },
       sampleFn = {
          generateSequence {
@@ -241,6 +240,12 @@ fun Arb.Companion.localDateTime(
          }.first { !it.isBefore(minLocalDateTime) && !it.isAfter(maxLocalDateTime) }
       }
    )
+}
+
+private fun LocalDateTime.coerceIn(min: LocalDateTime, max: LocalDateTime): LocalDateTime = when {
+   isBefore(min) -> min
+   isAfter(max) -> max
+   else -> this
 }
 
 /**
