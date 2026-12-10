@@ -62,12 +62,15 @@ fun <T> Sequence<T>.shouldNotHaveElementAt(index: Int, element: T) = this should
 
 fun <T, S : Sequence<T>> haveElementAt(index: Int, element: T) = object : Matcher<S> {
    override fun test(value: S): MatcherResult {
-      val sequenceHead = value.take(index + 1).toList()
-      val elementAtIndex = sequenceHead.elementAtOrNull(index)
-      val passed = elementAtIndex == element
+      // take() rejects a negative count, and a negative index is never in the sequence anyway
+      val sequenceHead = if (index < 0) emptyList() else value.take(index + 1).toList()
+      // Check the index itself: a null from elementAtOrNull could be a null element or a missing one
+      val hasIndex = index in sequenceHead.indices
+      val passed = hasIndex && sequenceHead[index] == element
       val description = when {
          passed -> ""
-         elementAtIndex != null && elementAtIndex != element -> ", but the value was different: ${elementAtIndex.print().value}."
+         index < 0 -> ", but the index was negative"
+         hasIndex -> ", but the value was different: ${sequenceHead[index].print().value}."
          else -> ", but the sequence only had ${sequenceHead.size} elements"
       }
       return MatcherResult(
