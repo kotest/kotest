@@ -57,6 +57,15 @@ class LenientOrderArrayTest : FunSpec(
          }.message shouldContain "At '[1]' has extra element"
       }
 
+      test("elements are paired when no lenient field match is better than another") {
+         // {"a": 1, "b": 2} matches {"a": 1} and {"b": 2} equally well, but only {"b": 2} leaves a match for {"a": 1, "c": 3}
+         """[{"a": 1, "b": 2}, {"a": 1, "c": 3}]""" shouldEqualJson {
+            arrayOrder = ArrayOrder.Lenient
+            fieldComparison = FieldComparison.Lenient
+            """[{"a": 1}, {"b": 2}]"""
+         }
+      }
+
       test("array with objects in different order") {
          val a = """
             {
