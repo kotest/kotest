@@ -475,6 +475,31 @@ class SequenceMatchersTest : WordSpec() {
                sequenceOf("apple", "orange", "lemon").shouldHaveElementAt(2, "banana")
             }.message shouldBe """Sequence should contain "banana" at index 2, but the value was different: "lemon"."""
          }
+
+         "fail for a null after the end" {
+            shouldThrow<AssertionError> {
+               sequenceOf<String?>("apple", "orange").shouldHaveElementAt(2, null)
+            }.message shouldBe """Sequence should contain <null> at index 2, but the sequence only had 2 elements"""
+         }
+
+         "print that the actual element was null" {
+            shouldThrow<AssertionError> {
+               sequenceOf("apple", null, "lemon").shouldHaveElementAt(1, "banana")
+            }.message shouldBe """Sequence should contain "banana" at index 1, but the value was different: <null>."""
+         }
+
+         "fail for a negative index" {
+            shouldThrow<AssertionError> {
+               sequenceOf<String?>("apple").shouldHaveElementAt(-1, null)
+            }.message shouldBe """Sequence should contain <null> at index -1, but the index was negative"""
+            shouldThrow<AssertionError> {
+               sequenceOf("apple").shouldHaveElementAt(-2, "apple")
+            }.message shouldBe """Sequence should contain "apple" at index -2, but the index was negative"""
+         }
+
+         succeed("when the element at the index is null") {
+            sequenceOf("apple", null).shouldHaveElementAt(1, null)
+         }
       }
 
       "not have element at" should {
@@ -496,6 +521,15 @@ class SequenceMatchersTest : WordSpec() {
 
          succeed("when the sequence doesn't have the element") {
             sampleData.countdown.shouldNotHaveElementAt(10, 10)
+         }
+
+         succeed("for a null after the end") {
+            sequenceOf<String?>("apple", "orange").shouldNotHaveElementAt(2, null)
+         }
+
+         succeed("for a negative index") {
+            sequenceOf<String?>("apple").shouldNotHaveElementAt(-1, null)
+            sequenceOf("apple").shouldNotHaveElementAt(-2, "apple")
          }
       }
 
