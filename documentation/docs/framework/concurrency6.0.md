@@ -289,6 +289,29 @@ This implementation:
 - Uses that thread as the coroutine dispatcher for the spec and all its tests
 - Shuts down the thread when the spec completes
 
+Since 6.3, Kotest also provides `FixedCoroutineDispatcherFactory`, which runs every spec and test on a dispatcher you
+pass in. Use it when you want to choose the dispatcher that concurrently running tests use:
+
+```kotlin
+import io.kotest.core.config.AbstractProjectConfig
+import io.kotest.engine.coroutines.FixedCoroutineDispatcherFactory
+import kotlinx.coroutines.Dispatchers
+
+class MyProjectConfig : AbstractProjectConfig() {
+   override val coroutineDispatcherFactory = FixedCoroutineDispatcherFactory(Dispatchers.IO.limitedParallelism(4))
+}
+```
+
+The dispatcher stays yours: Kotest does not close it when the run completes.
+
+### Interaction with concurrent tests
+
+When specs or tests run concurrently (`SpecExecutionMode` or `TestExecutionMode` other than sequential), Kotest
+launches them on a multi-threaded dispatcher of its own choosing.
+
+If a `CoroutineDispatcherFactory` is configured (6.3+), concurrently launched tests stay on the dispatcher the factory
+chose instead. For example, with `ThreadPerSpecCoroutineContextFactory` every test of a spec runs on that spec's thread.
+
 ### Custom Implementation Example
 
 You can create your own custom implementation to suit your specific needs:

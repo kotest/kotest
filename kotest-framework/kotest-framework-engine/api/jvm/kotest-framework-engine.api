@@ -3965,6 +3965,13 @@ public final class io/kotest/engine/coroutines/CoroutineDispatcherFactoryKt {
 	public static final fun use (Lio/kotest/engine/coroutines/CoroutineDispatcherFactory;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 }
 
+public final class io/kotest/engine/coroutines/FixedCoroutineDispatcherFactory : io/kotest/engine/coroutines/CoroutineDispatcherFactory {
+	public fun <init> (Lkotlinx/coroutines/CoroutineDispatcher;)V
+	public fun close ()V
+	public fun withDispatcher (Lio/kotest/core/spec/Spec;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withDispatcher (Lio/kotest/core/test/TestCase;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class io/kotest/engine/coroutines/TestSchedulerKt {
 	public static final fun getTestScheduler (Lio/kotest/core/test/TestScope;)Lkotlinx/coroutines/test/TestCoroutineScheduler;
 }

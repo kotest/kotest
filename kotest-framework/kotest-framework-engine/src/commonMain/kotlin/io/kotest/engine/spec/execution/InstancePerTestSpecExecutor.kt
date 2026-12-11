@@ -120,7 +120,7 @@ internal class InstancePerTestSpecExecutor(
       // controls how many tests to execute concurrently
       val concurrency = context.specConfigResolver.testExecutionMode(seed).concurrency
       val semaphore = Semaphore(concurrency)
-      val dispatchContext = concurrentExecutionContext(concurrency)
+      val dispatchContext = concurrentExecutionContext(concurrency, context.specConfigResolver.coroutineDispatcherFactory(seed))
 
       // all root test coroutines are launched immediately;
       // the semaphore will control how many can actually run concurrently
