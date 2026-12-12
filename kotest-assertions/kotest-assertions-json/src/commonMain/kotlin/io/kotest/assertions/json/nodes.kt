@@ -52,7 +52,7 @@ sealed class JsonNode {
          ) return true
 
          // if one or the other uses exponent notation, we must compare by parsed value
-         if (content.matches(exponentRegex) xor other.content.matches(exponentRegex)) {
+         if (content.matches(exponentRegex) || other.content.matches(exponentRegex)) {
             return thisDouble == otherDouble
          }
 

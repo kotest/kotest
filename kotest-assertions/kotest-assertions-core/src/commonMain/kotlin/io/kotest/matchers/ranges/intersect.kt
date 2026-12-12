@@ -17,7 +17,7 @@ import io.kotest.matchers.shouldNot
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldIntersect(range: ClosedRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) should intersect(Range.ofClosedRange(range))
+   this.toNonEmptyRange() should intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -32,7 +32,7 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldIntersect(range: ClosedRange<
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> OpenEndRange<T>.shouldIntersect(range: ClosedRange<T>): OpenEndRange<T> {
-   Range.ofOpenEndRange(this) should intersect(Range.ofClosedRange(range))
+   this.toNonEmptyRange() should intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -41,11 +41,13 @@ infix fun <T : Comparable<T>> OpenEndRange<T>.shouldIntersect(range: ClosedRange
  *
  * Assertion to check that this [ClosedRange] intersects with an [OpenEndRange].
  *
+ * An empty range will always fail.
+ *
  * @see [shouldIntersect]
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldIntersect(range: OpenEndRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) should intersect(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() should intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -54,11 +56,13 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldIntersect(range: OpenEndRange
  *
  * Assertion to check that this [OpenEndRange] intersects with another [OpenEndRange].
  *
+ * An empty range will always fail.
+ *
  * @see [shouldIntersect]
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> OpenEndRange<T>.shouldIntersect(range: OpenEndRange<T>): OpenEndRange<T> {
-   Range.ofOpenEndRange(this) should intersect(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() should intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -73,7 +77,7 @@ infix fun <T : Comparable<T>> OpenEndRange<T>.shouldIntersect(range: OpenEndRang
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotIntersect(range: ClosedRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) shouldNot intersect(Range.ofClosedRange(range))
+   this.toNonEmptyRange() shouldNot intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -82,11 +86,13 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotIntersect(range: ClosedRan
  *
  * Assertion to check that this [ClosedRange] does not intersect with an [OpenEndRange].
  *
+ * An empty range will always fail.
+ *
  * @see [shouldNotIntersect]
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotIntersect(range: OpenEndRange<T>): ClosedRange<T> {
-   Range.ofClosedRange(this) shouldNot intersect(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() shouldNot intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -101,7 +107,7 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotIntersect(range: OpenEndRa
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> OpenEndRange<T>.shouldNotIntersect(range: ClosedRange<T>): OpenEndRange<T> {
-   Range.ofOpenEndRange(this) shouldNot intersect(Range.ofClosedRange(range))
+   this.toNonEmptyRange() shouldNot intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -110,11 +116,13 @@ infix fun <T : Comparable<T>> OpenEndRange<T>.shouldNotIntersect(range: ClosedRa
  *
  * Assertion to check that this [OpenEndRange] does not intersect with another [OpenEndRange].
  *
+ * An empty range will always fail.
+ *
  * @see [shouldNotIntersect]
  * @see [intersect]
  */
 infix fun <T : Comparable<T>> OpenEndRange<T>.shouldNotIntersect(range: OpenEndRange<T>): OpenEndRange<T> {
-   Range.ofOpenEndRange(this) shouldNot intersect(Range.ofOpenEndRange(range))
+   this.toNonEmptyRange() shouldNot intersect(range.toNonEmptyRange())
    return this
 }
 
@@ -137,4 +145,16 @@ internal fun <T : Comparable<T>> intersect(range: Range<T>) = object : Matcher<R
          { "Range ${value.print().value} should not intersect ${range.print().value}, but does" }
       )
    }
+}
+
+// An empty receiver would otherwise intersect any range, and an empty ClosedRange such as 3..1 can not be
+// built as a Range at all
+private fun <T : Comparable<T>> ClosedRange<T>.toNonEmptyRange(): Range<T> {
+   if (isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
+   return Range.ofClosedRange(this)
+}
+
+private fun <T : Comparable<T>> OpenEndRange<T>.toNonEmptyRange(): Range<T> {
+   if (isEmpty()) throw AssertionError("Asserting content on empty range. Use Iterable.shouldBeEmpty() instead.")
+   return Range.ofOpenEndRange(this)
 }

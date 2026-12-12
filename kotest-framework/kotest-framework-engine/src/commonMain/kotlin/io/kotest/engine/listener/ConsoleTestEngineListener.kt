@@ -266,4 +266,88 @@ class ConsoleTestEngineListener : AbstractTestEngineListener() {
    }
 }
 
+/**
+ * Prints the stack trace of [error], then its suppressed exceptions and its cause chain, each with its
+ * own stack trace, as [Throwable.printStackTrace] does on the JVM. The message of [error] itself is
+ * not printed. On platforms without stack frames, only the suppressed exceptions and causes are printed.
+ */
 expect fun printlnStackTrace(error: Throwable, padding: Int)
+
+/**
+ * Prints the frames of [error], given by [frames], followed by its suppressed exceptions and cause chain.
+ *
+ * Each throwable is first passed through [unwrap], so a platform can replace a copy of an exception
+ * with the original it was copied from. Frames that a suppressed exception or cause shares with the
+ * trace enclosing it are elided as `... n more`, and a throwable already printed is shown as
+ * `[CIRCULAR REFERENCE: …]` rather than printed again.
+ */
+internal fun printlnThrowableTree(
+   error: Throwable,
+   padding: Int,
+   unwrap: (Throwable) -> Throwable = { it },
+   println: (String) -> Unit = consoleRenderer::println,
+   frames: (Throwable) -> List<String>,
+) {
+   val printer = ThrowableTreePrinter(unwrap, frames, println)
+   val root = unwrap(error)
+   printer.printFrames(frames(root), emptyList(), padding + 2)
+   printer.printEnclosed(error, root, frames(root), padding, mutableListOf(error, root))
+}
+
+private class ThrowableTreePrinter(
+   private val unwrap: (Throwable) -> Throwable,
+   private val frames: (Throwable) -> List<String>,
+   private val println: (String) -> Unit,
+) {
+
+   fun printFrames(trace: List<String>, enclosing: List<String>, indent: Int) {
+      var shared = 0
+      while (shared < trace.size && shared < enclosing.size &&
+         trace[trace.size - 1 - shared] == enclosing[enclosing.size - 1 - shared]
+      ) shared++
+      val pad = "".padStart(indent, ' ')
+      trace.take(trace.size - shared).forEach { println(consoleRenderer.red(pad + it)) }
+      if (shared > 0) println(consoleRenderer.red("$pad... $shared more"))
+   }
+
+   /**
+    * Prints the suppressed exceptions and cause of [error], the unwrapped form of [raw], whose frames are [trace].
+    *
+    * When [raw] is a copy that was unwrapped to [error], suppressed exceptions added to the copy are printed too,
+    * as the engine adds them to the error it receives, which can be the copy.
+    */
+   fun printEnclosed(
+      raw: Throwable,
+      error: Throwable,
+      trace: List<String>,
+      indent: Int,
+      seen: MutableList<Throwable>,
+   ) {
+      val suppressed = error.suppressedExceptions.toMutableList()
+      if (raw !== error) raw.suppressedExceptions.filterTo(suppressed) { s -> suppressed.none { it === s } }
+      suppressed.forEach { printCaptioned("Suppressed: ", it, trace, indent + 2, seen) }
+      error.cause?.let { printCaptioned("Caused by: ", it, trace, indent, seen) }
+   }
+
+   private fun printCaptioned(
+      caption: String,
+      raw: Throwable,
+      enclosing: List<String>,
+      indent: Int,
+      seen: MutableList<Throwable>,
+   ) {
+      val pad = "".padStart(indent, ' ')
+      val error = unwrap(raw)
+      if (seen.any { it === error }) {
+         println(consoleRenderer.brightRed("$pad$caption[CIRCULAR REFERENCE: $error]"))
+         return
+      }
+      seen.add(error)
+      error.toString().lines().forEachIndexed { index, line ->
+         println(consoleRenderer.brightRed(pad + (if (index == 0) caption else "") + line))
+      }
+      val trace = frames(error)
+      printFrames(trace, enclosing, indent + 2)
+      printEnclosed(raw, error, trace, indent, seen)
+   }
+}

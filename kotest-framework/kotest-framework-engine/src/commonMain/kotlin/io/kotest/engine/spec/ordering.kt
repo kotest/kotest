@@ -6,7 +6,6 @@ import io.kotest.core.spec.Order
 import io.kotest.core.spec.SpecExecutionOrder
 import io.kotest.core.spec.SpecRef
 import io.kotest.engine.config.ProjectConfigResolver
-import kotlin.random.Random
 
 /**
  * A [SpecExecutionOrderExtension] which uses the value of the given [SpecExecutionOrder] parameter
@@ -14,6 +13,7 @@ import kotlin.random.Random
  */
 internal class DefaultSpecExecutionOrderExtension(
    private val projectConfigResolver: ProjectConfigResolver,
+   private val randomTestCaseOrder: RandomTestCaseOrder = RandomTestCaseOrder(),
 ) : SpecExecutionOrderExtension {
 
    override fun sort(specs: List<SpecRef>): List<SpecRef> {
@@ -27,13 +27,9 @@ internal class DefaultSpecExecutionOrderExtension(
          SpecExecutionOrder.Lexicographic -> LexicographicSpecSorter.sort(specs)
          SpecExecutionOrder.Annotated -> AnnotatedSpecSorter.sort(specs)
          SpecExecutionOrder.FailureFirst -> FailureFirstSorter.sort(specs)
-         SpecExecutionOrder.Random -> {
-            val random = when (val seed = projectConfigResolver.randomOrderSeed()) {
-               null -> Random.Default
-               else -> Random(seed)
-            }
-            RandomSpecSorter(random).sort(specs)
-         }
+         // the configured seed, else the run's fallback seed, which TestCaseOrder.Random also uses
+         SpecExecutionOrder.Random ->
+            randomTestCaseOrder.shuffleSpecs(specs, randomTestCaseOrder.seed(projectConfigResolver.randomOrderSeed()))
       }
    }
 

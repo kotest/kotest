@@ -4375,6 +4375,7 @@ public final class io/kotest/engine/reports/JUnitXmlReportGenerator {
 	public fun <init> (Lkotlin/time/Clock;ZLjava/lang/String;Ljava/lang/String;)V
 	public final fun xml (Lkotlin/reflect/KClass;Ljava/util/Map;)Ljava/lang/String;
 	public final fun xml (Lkotlin/reflect/KClass;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/String;
+	public final fun xml (Lkotlin/reflect/KClass;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Throwable;)Ljava/lang/String;
 }
 
 public final class io/kotest/engine/reports/JunitXmlReportTestEngineListener : io/kotest/engine/listener/TestEngineListener {
