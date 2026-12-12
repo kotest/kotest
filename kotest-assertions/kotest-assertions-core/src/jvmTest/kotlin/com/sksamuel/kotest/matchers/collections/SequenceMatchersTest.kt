@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.matchers.collections
 
+import io.kotest.assertions.AssertionsConfig
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
@@ -886,6 +887,21 @@ class SequenceMatchersTest : WordSpec() {
             shouldThrowAny {
                sequenceOf(1, 2, 3).constrainOnce().shouldContainInOrder(sequenceOf(4))
             }.message shouldBe "[1, 2, 3] did not contain the elements [4] in order, could not match element 4 at index 0"
+         }
+
+         "print as many elements as a printed collection shows" {
+            val printed = (1..20).joinToString(", ")
+            shouldThrowAny {
+               (1..25).asSequence().shouldContainInOrder(26)
+            }.message shouldBe "[$printed, ...and 5 more (set 'kotest.assertions.collection.print.size' to see more / less items)] did not contain the elements [26] in order, could not match element 26 at index 0"
+         }
+
+         "print as many elements as the collection print size allows" {
+            AssertionsConfig.maxCollectionPrintSize.withValue(3) {
+               shouldThrowAny {
+                  sequenceOf(1, 2, 3, 4, 5).shouldNotContainInOrder(sequenceOf(4))
+               }.message shouldBe "[1, 2, 3, ...and 1 more (set 'kotest.assertions.collection.print.size' to see more / less items), ...] should not contain the elements [4] in order"
+            }
          }
 
          "describe the elements read until the subsequence matched" {

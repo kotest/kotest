@@ -2,10 +2,14 @@
 
 package io.kotest.matchers.sequences
 
+import io.kotest.assertions.AssertionsConfig
+import io.kotest.assertions.AssertionsConfigSystemProperties
 import io.kotest.assertions.eq.EqCompare
 import io.kotest.assertions.eq.EqContext
 import io.kotest.assertions.eq.EqResult
 import io.kotest.assertions.print.print
+import io.kotest.common.Platform
+import io.kotest.common.platform
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
 import io.kotest.matchers.collections.ContainDuplicatesMatcher
@@ -516,19 +520,24 @@ fun <T> containsInOrder(subsequence: Sequence<T>): Matcher<Sequence<T>?> = never
 
    var subsequenceIndex = 0
    val actualIterator = actual.iterator()
-   // The message shows the elements read here: a sequence may not be iterable a second time.
-   val consumedActualValues = mutableListOf<T>()
+   // The message shows the elements read here, as many as a printed collection shows: a sequence
+   // may not be iterable a second time.
+   val printLimit = AssertionsConfig.maxCollectionPrintSize.value
+   val printedActualValues = mutableListOf<T>()
+   var readCount = 0
 
    while (actualIterator.hasNext() && subsequenceIndex < subsequenceAsList.size) {
       val actualValue = actualIterator.next()
-      consumedActualValues.add(actualValue)
+      if (readCount < printLimit) printedActualValues.add(actualValue)
+      readCount += 1
       if (actualValue == subsequenceAsList.elementAt(subsequenceIndex)) subsequenceIndex += 1
    }
 
-   val actualDescription = consumedActualValues.joinToString(
-      prefix = "[",
-      postfix = if (actualIterator.hasNext()) ", ...]" else "]",
-   ) { it.print().value }
+   val actualDescription = buildList {
+      printedActualValues.forEach { add(it.print().value) }
+      if (readCount > printLimit) add("...and ${readCount - printLimit} more${printLimitHint()}")
+      if (actualIterator.hasNext()) add("...")
+   }.joinToString(prefix = "[", postfix = "]")
 
    val mismatchDescription = if (subsequenceIndex == subsequenceAsList.size) "" else
       ", could not match element ${subsequenceAsList.elementAt(subsequenceIndex).print().value} at index $subsequenceIndex"
@@ -538,6 +547,11 @@ fun <T> containsInOrder(subsequence: Sequence<T>): Matcher<Sequence<T>?> = never
       { "$actualDescription did not contain the elements ${subsequenceAsList.print().value} in order$mismatchDescription" },
       { "$actualDescription should not contain the elements ${subsequenceAsList.print().value} in order" }
    )
+}
+
+private fun printLimitHint(): String = when (platform) {
+   Platform.JVM, Platform.Native -> " (set '${AssertionsConfigSystemProperties.COLLECTIONS_PRINT_SIZE}' to see more / less items)"
+   else -> ""
 }
 
 fun <T> Sequence<T>.shouldBeEmpty() = this should beEmpty()
