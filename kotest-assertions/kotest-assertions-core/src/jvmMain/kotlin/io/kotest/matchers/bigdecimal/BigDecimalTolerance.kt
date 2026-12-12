@@ -33,7 +33,8 @@ infix fun BigDecimal.plusOrMinus(tolerance: BigDecimal): ToleranceMatcher {
  * ```
  */
 infix fun BigDecimal.plusOrMinus(tolerance: Percentage): ToleranceMatcher {
-   val realValue = (this * BigDecimal(tolerance.value) / BigDecimal(100)).abs()
+   // movePointLeft(2) divides by 100 exactly; the / operator would round to the scale of the dividend
+   val realValue = (this * BigDecimal(tolerance.value)).movePointLeft(2).abs()
    return ToleranceMatcher(this, realValue)
 }
 
@@ -94,7 +95,8 @@ fun BigDecimal.shouldNotBeWithinPercentageOf(other: BigDecimal, percentage: BigD
 }
 
 fun beWithinPercentageOf(other: BigDecimal, percentage: BigDecimal) = object : Matcher<BigDecimal> {
-   private val tolerance = other.times(percentage / BigDecimal(100)).abs()
+   // movePointLeft(2) divides by 100 exactly; the / operator would round to the scale of percentage
+   private val tolerance = other.times(percentage.movePointLeft(2)).abs()
    private val range = (other - tolerance)..(other + tolerance)
 
    override fun test(value: BigDecimal) = MatcherResult(
