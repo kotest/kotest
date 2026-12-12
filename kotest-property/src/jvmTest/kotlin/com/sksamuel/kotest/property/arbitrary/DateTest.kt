@@ -258,6 +258,18 @@ class DateTest : WordSpec({
          }
       }
 
+      "generate edge cases within a range of one day that holds neither midnight nor 23:59:59" {
+         val minLocalDateTime = LocalDateTime.of(2020, 1, 1, 10, 0)
+         val maxLocalDateTime = LocalDateTime.of(2020, 1, 1, 11, 0)
+         val arb = Arb.localDateTime(minLocalDateTime, maxLocalDateTime)
+
+         arb.edgecases() shouldContainExactlyInAnyOrder listOf(minLocalDateTime, maxLocalDateTime)
+         checkAll(1000, arb) {
+            it shouldNotBeBefore minLocalDateTime
+            it shouldNotBeAfter maxLocalDateTime
+         }
+      }
+
       "Be the default generator for LocalDateTime" {
          checkAll(10) { _: LocalDateTime -> /* No use. Won't reach here if unsupported */ }
       }
