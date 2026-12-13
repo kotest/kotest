@@ -2,10 +2,14 @@
 
 package io.kotest.matchers.sequences
 
+import io.kotest.assertions.AssertionsConfig
+import io.kotest.assertions.AssertionsConfigSystemProperties
 import io.kotest.assertions.eq.EqCompare
 import io.kotest.assertions.eq.EqContext
 import io.kotest.assertions.eq.EqResult
 import io.kotest.assertions.print.print
+import io.kotest.common.Platform
+import io.kotest.common.platform
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
 import io.kotest.matchers.collections.ContainDuplicatesMatcher
@@ -62,13 +66,27 @@ fun <T> Sequence<T>.shouldNotHaveElementAt(index: Int, element: T) = this should
 
 fun <T, S : Sequence<T>> haveElementAt(index: Int, element: T) = object : Matcher<S> {
    override fun test(value: S): MatcherResult {
-      val sequenceHead = value.take(index + 1).toList()
-      val elementAtIndex = sequenceHead.elementAtOrNull(index)
-      val passed = elementAtIndex == element
+      // Walks the sequence up to the index and keeps only the element there, so memory stays constant.
+      // A flag rather than a null says whether the index exists, since the element itself can be null.
+      var count = 0
+      var hasIndex = false
+      var elementAtIndex: T? = null
+      if (index >= 0) {
+         for (item in value) {
+            if (count == index) {
+               hasIndex = true
+               elementAtIndex = item
+               break
+            }
+            count++
+         }
+      }
+      val passed = hasIndex && elementAtIndex == element
       val description = when {
          passed -> ""
-         elementAtIndex != null && elementAtIndex != element -> ", but the value was different: ${elementAtIndex.print().value}."
-         else -> ", but the sequence only had ${sequenceHead.size} elements"
+         index < 0 -> ", but the index was negative"
+         hasIndex -> ", but the value was different: ${elementAtIndex.print().value}."
+         else -> ", but the sequence only had $count elements"
       }
       return MatcherResult(
          passed,
@@ -502,19 +520,38 @@ fun <T> containsInOrder(subsequence: Sequence<T>): Matcher<Sequence<T>?> = never
 
    var subsequenceIndex = 0
    val actualIterator = actual.iterator()
+   // The message shows the elements read here, as many as a printed collection shows: a sequence
+   // may not be iterable a second time.
+   val printLimit = AssertionsConfig.maxCollectionPrintSize.value
+   val printedActualValues = mutableListOf<T>()
+   var readCount = 0
 
    while (actualIterator.hasNext() && subsequenceIndex < subsequenceAsList.size) {
-      if (actualIterator.next() == subsequenceAsList.elementAt(subsequenceIndex)) subsequenceIndex += 1
+      val actualValue = actualIterator.next()
+      if (readCount < printLimit) printedActualValues.add(actualValue)
+      readCount += 1
+      if (actualValue == subsequenceAsList.elementAt(subsequenceIndex)) subsequenceIndex += 1
    }
 
+   val actualDescription = buildList {
+      printedActualValues.forEach { add(it.print().value) }
+      if (readCount > printLimit) add("...and ${readCount - printLimit} more${printLimitHint()}")
+      if (actualIterator.hasNext()) add("...")
+   }.joinToString(prefix = "[", postfix = "]")
+
    val mismatchDescription = if (subsequenceIndex == subsequenceAsList.size) "" else
-      ", could not match element ${subsequenceAsList.elementAt(subsequenceIndex)} at index $subsequenceIndex"
+      ", could not match element ${subsequenceAsList.elementAt(subsequenceIndex).print().value} at index $subsequenceIndex"
 
    MatcherResult(
       subsequenceIndex == subsequenceAsList.size,
-      { "[$actual] did not contain the elements [$subsequenceAsList] in order$mismatchDescription" },
-      { "[$actual] should not contain the elements [$subsequenceAsList] in order" }
+      { "$actualDescription did not contain the elements ${subsequenceAsList.print().value} in order$mismatchDescription" },
+      { "$actualDescription should not contain the elements ${subsequenceAsList.print().value} in order" }
    )
+}
+
+private fun printLimitHint(): String = when (platform) {
+   Platform.JVM, Platform.Native -> " (set '${AssertionsConfigSystemProperties.COLLECTIONS_PRINT_SIZE}' to see more / less items)"
+   else -> ""
 }
 
 fun <T> Sequence<T>.shouldBeEmpty() = this should beEmpty()
