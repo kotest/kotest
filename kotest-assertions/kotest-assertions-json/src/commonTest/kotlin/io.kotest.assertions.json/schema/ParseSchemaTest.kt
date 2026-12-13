@@ -14,6 +14,18 @@ class ParseSchemaTest : FunSpec(
          }
       }
 
+      test("pattern can match part of a string") {
+         val schema = parseSchema("""{ "type": "string", "pattern": "[0-9]+" }""")
+         """"release-12-rc"""" shouldMatchSchema schema
+         """"release-rc"""" shouldNotMatchSchema schema
+      }
+
+      test("pattern respects explicit anchors") {
+         val schema = parseSchema("""{ "type": "string", "pattern": "^[0-9]+$" }""")
+         """"12"""" shouldMatchSchema schema
+         """"release-12-rc"""" shouldNotMatchSchema schema
+      }
+
       context("sample schema") {
          // Sample from https://json-schema.org/understanding-json-schema/about.html
          val schema = parseSchema(
@@ -44,7 +56,7 @@ class ParseSchemaTest : FunSpec(
          context("String constraints are applied") {
             withData(
                "e" to """"e" should have minimum length of 3""",
-               "george" to """"george" should match regex [A-Z][a-z]+""",
+               "george" to """"george" should contain regex [A-Z][a-z]+""",
                "Helmut-Alexander" to """"Helmut-Alexander" should have maximum length of 10""",
             ) { (name, expectedMessage) ->
                shouldFail {
