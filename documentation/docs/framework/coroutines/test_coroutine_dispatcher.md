@@ -75,3 +75,46 @@ class ProjectConfig : AbstractProjectConfig() {
   override val coroutineTestScope = true
 }
 ```
+
+
+## Scope of the test dispatcher
+
+The test dispatcher is installed per test case: each test runs in its own `runTest` block, and unless a dispatcher is shared explicitly (see below), each test gets its own scheduler. Virtual time and any coroutines started on one test's scheduler do not carry over to the next test.
+
+Lifecycle callbacks — such as `beforeSpec`, `afterSpec`, `beforeTest`, and `afterTest` — run outside that per-test `runTest` block. Their ambient `coroutineContext` contains Kotest's spec-level event loop dispatcher, not a `TestDispatcher`, so `testCoroutineScheduler` is not available there.
+
+
+## Dispatchers.setMain and lifecycle callbacks
+
+A common way to test components that bind to `Dispatchers.Main` (for example ViewModels that collect a `stateIn` flow eagerly) is to install a test dispatcher as the `Main` dispatcher. This must be your own `TestDispatcher` created in `beforeSpec`, **not** the dispatcher taken from the ambient `coroutineContext` of the callback:
+
+```kotlin
+class ViewModelTest : FunSpec({
+   coroutineTestScope = true
+
+   lateinit var viewModel: MyViewModel
+
+   beforeSpec {
+      // WRONG: this is Kotest's spec-level event loop, not a TestDispatcher.
+      // Coroutines launched onto it — such as the eager `stateIn` collection started when the
+      // view model is created below — are never advanced by `testCoroutineScheduler.advanceUntilIdle()`.
+      // Dispatchers.setMain(coroutineContext[CoroutineDispatcher]!!)
+
+      // CORRECT: install your own TestDispatcher...
+      Dispatchers.setMain(StandardTestDispatcher())
+      // ...and create the component afterwards, so it binds to that dispatcher.
+      viewModel = MyViewModel()
+   }
+   afterSpec {
+      Dispatchers.resetMain()
+   }
+
+   test("advance the view model state") {
+      viewModel.onBackPressed()
+      testCoroutineScheduler.advanceUntilIdle()
+      viewModel.uiState.value shouldBe Page(1)
+   }
+})
+```
+
+When `Dispatchers.Main` is a `TestDispatcher`, `runTest` reuses that dispatcher and its scheduler, so every test in the spec advances the same virtual clock through `testCoroutineScheduler` — including the coroutines started in `beforeSpec`. This is why the working example above can drive an eagerly collected `stateIn` chain from inside each test, while the commented-out version cannot.
