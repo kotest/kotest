@@ -14,7 +14,7 @@ fun Path.shouldNotContainFiles(vararg files: String) = this shouldNot containFil
 fun containFiles(names: List<String>) = object : Matcher<Path> {
    override fun test(value: Path): MatcherResult {
 
-      val contents = Files.newDirectoryStream(value).toList().map { it.name }
+      val contents = Files.newDirectoryStream(value).use { entries -> entries.map { it.name } }
       val existingFiles = names.intersect(contents.toSet())
       val nonExistingFiles = names.subtract(existingFiles)
 
@@ -38,7 +38,7 @@ infix fun Path.shouldNotContainFile(name: String) = this shouldNot containFile(n
 
 fun containFile(name: String) = object : Matcher<Path> {
    override fun test(value: Path): MatcherResult {
-      val contents = Files.newDirectoryStream(value).toList().map { it.name }
+      val contents = Files.newDirectoryStream(value).use { entries -> entries.map { it.name } }
       val passed = Files.isDirectory(value) && contents.contains(name)
       return MatcherResult(
          passed,
