@@ -268,6 +268,30 @@ class YamlCompareOptionsTest : FunSpec({
          }
       }
 
+      test("NumberFormat.Lenient does not treat numbers as equal when a double cannot tell them apart") {
+         shouldFail {
+            """
+               value: 1e400
+            """.trimIndent() shouldEqualYaml {
+               numberFormat = NumberFormat.Lenient
+               """
+                  value: 2e400
+               """.trimIndent()
+            }
+         }
+
+         shouldFail {
+            """
+               value: 12345678901234567890e0
+            """.trimIndent() shouldEqualYaml {
+               numberFormat = NumberFormat.Lenient
+               """
+                  value: 12345678901234567891
+               """.trimIndent()
+            }
+         }
+      }
+
       test("NumberFormat.Lenient compares parsed values when both use exponent notation") {
          """
             value: 1.0E10

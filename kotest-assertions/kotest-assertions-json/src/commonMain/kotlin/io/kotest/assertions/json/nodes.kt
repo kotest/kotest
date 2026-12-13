@@ -44,6 +44,8 @@ sealed class JsonNode {
 
          if (other.content == content) return true
 
+         exactNumberEquals(content, other.content)?.let { return it }
+
          val thisDouble = content.toDouble()
          val otherDouble = other.content.toDouble()
          if(
@@ -82,4 +84,29 @@ internal fun show(node: JsonNode): String {
       is JsonNode.ObjectNode -> "{${node.elements.map { "\"${it.key}\": ${show(it.value)}" }.joinToString(separator = ",")}}"
       is JsonNode.StringNode -> node.value
    }
+}
+
+private val numberPartsRegex = """(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?""".toRegex()
+
+/**
+ * Compares two number literals by their exact decimal value, so `1E3`, `1000` and `1000.0` are equal while
+ * `1e400` and `2e400` are not, although both become [Double.POSITIVE_INFINITY] when parsed to a [Double].
+ * Returns null when either literal is not a plain decimal number.
+ */
+private fun exactNumberEquals(a: String, b: String): Boolean? {
+   val x = normalizeNumber(a) ?: return null
+   val y = normalizeNumber(b) ?: return null
+   return x == y
+}
+
+/**
+ * Normalizes a number literal to its sign, significant digits and exponent, e.g. `-1.50E2` to `-15e1`.
+ */
+private fun normalizeNumber(value: String): String? {
+   val (sign, integer, fraction, exponent) = numberPartsRegex.matchEntire(value)?.destructured ?: return null
+   val digits = (integer + fraction).trimStart('0')
+   if (digits.isEmpty()) return "0"
+   val significant = digits.trimEnd('0')
+   val parsedExponent = exponent.ifEmpty { "0" }.toLongOrNull() ?: return null
+   return "$sign${significant}e${parsedExponent - fraction.length + (digits.length - significant.length)}"
 }
