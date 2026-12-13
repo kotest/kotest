@@ -72,6 +72,44 @@ class YamlCompareOptionsTest : FunSpec({
          """.trimIndent()
       }
 
+      test("ArrayOrder.Lenient pairs elements when a lenient field match is not symmetric") {
+         // {a: 1, b: 2} also matches {a: 1}, so it must not use up the only match of {a: 1}
+         """
+            items:
+            - a: 1
+              b: 2
+            - a: 1
+         """.trimIndent() shouldEqualYaml {
+            arrayOrder = ArrayOrder.Lenient
+            fieldComparison = FieldComparison.Lenient
+            """
+               items:
+               - a: 1
+               - a: 1
+                 b: 2
+            """.trimIndent()
+         }
+      }
+
+      test("ArrayOrder.Lenient pairs elements when no lenient field match is better than another") {
+         // {a: 1, b: 2} matches {a: 1} and {b: 2} equally well, but only {b: 2} leaves a match for {a: 1, c: 3}
+         """
+            items:
+            - a: 1
+              b: 2
+            - a: 1
+              c: 3
+         """.trimIndent() shouldEqualYaml {
+            arrayOrder = ArrayOrder.Lenient
+            fieldComparison = FieldComparison.Lenient
+            """
+               items:
+               - a: 1
+               - b: 2
+            """.trimIndent()
+         }
+      }
+
       test("ArrayOrder.Lenient reports elements that cannot be matched") {
          val e = shouldFail {
             """
