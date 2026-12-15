@@ -28,7 +28,13 @@ There are several options.
 
 * `Annotated` - Specs are ordered using the `@Order` annotation added at the class level, with the lowest values
   executed first. Any specs without such an annotation are considered "last" (Max integer).
-  This option only works on the JVM. Specs with the same order value are executed in the order they are discovered.
+  Specs with the same order value are executed in the order they are discovered.
+
+:::note
+A spec annotated with `@Order` fails the run if the spec execution order is left at the default `Undefined`, on every
+platform. So if your project config sets `Annotated` only for the JVM (eg in `jvmTest`), set it for the other platforms
+too.
+:::
 
 ### Annotated Example
 

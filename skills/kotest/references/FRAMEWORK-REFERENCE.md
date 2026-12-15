@@ -327,6 +327,14 @@ Focus and disable while iterating: prefix a test with `f:` (`test("f:only this")
 or with `x` (`xtest`, `xdescribe`, `xcontext`) to disable it. `KOTEST_TEST_ENABLED_OVERRIDE=true` forces
 disabled tests to run.
 
+Spec annotations (`@Ignored`, `@EnabledIf`/`@DisabledIf`, `@RequiresTag`, `@RequiresPlatform`, `@Tags`,
+`@ApplyExtension`, `@Order`, `@DisplayName`, `@Isolate`/`@Parallel`) work on every platform from 6.4 (`@DoNotDiscover` from 6.3);
+on JS/Wasm/Native the Kotest symbol processor passes them to the engine, so `@EnabledIf`/`@DisabledIf` conditions and
+`@ApplyExtension` extensions there must be objects or no-arg (non-inner, non-generic) classes that are public, or internal and in the
+spec's own source set (an `internal` class from `main` or a dependency is skipped with a KSP warning). Before 6.4 they were JVM only. Off the JVM, `@Order` with the default `SpecExecutionOrder.Undefined`
+fails the run, as on the JVM, and `@Parallel` specs still run one at a time. Keep the Kotest Gradle plugin on the same
+version as the Kotest dependencies.
+
 Opt-in specs (6.3+, all platforms): annotate a spec with `@DoNotDiscover` (`io.kotest.core.annotation.DoNotDiscover`)
 to skip it in normal runs. It runs only when selected by its fully qualified name, eg
 `./gradlew test --tests "com.example.HeavyIntegrationSpec"` (a test path after the name also counts), a

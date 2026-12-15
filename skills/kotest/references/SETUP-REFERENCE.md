@@ -200,7 +200,7 @@ Usage: [FRAMEWORK-REFERENCE.md#extensions](FRAMEWORK-REFERENCE.md#extensions).
 | All spec styles, assertions, data tests  | ✅   | ✅           | ✅      | ✅        |
 | Property testing                         | ✅   | ✅           | ✅      | ✅        |
 | ProjectConfig discovery                  | fixed FQN / sysprop / common package | anywhere (KSP) | anywhere (KSP), must be a `class` | anywhere (KSP) |
-| Annotation-based config (`@Tags`, `@EnabledIf`, `@ApplyExtension` …) | ✅ | ❌ | ❌ | ❌ |
+| Annotation-based config (`@Tags`, `@EnabledIf`, `@ApplyExtension` …) | ✅ | 6.4+ (KSP) | 6.4+ (KSP) | 6.4+ (KSP) |
 | Container data tests without a leaf      | ✅   | ❌           | ❌      | ❌        |
 | `blockingTest`, coroutine debug probes   | ✅   | ❌           | ❌      | ❌        |
 | Third-party extension modules            | ✅   | ❌           | ❌      | ❌        |
