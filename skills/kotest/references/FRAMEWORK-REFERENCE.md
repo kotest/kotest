@@ -278,6 +278,13 @@ Focus and disable while iterating: prefix a test with `f:` (`test("f:only this")
 or with `x` (`xtest`, `xdescribe`, `xcontext`) to disable it. `KOTEST_TEST_ENABLED_OVERRIDE=true` forces
 disabled tests to run.
 
+Opt-in specs (6.3+, all platforms): annotate a spec with `@DoNotDiscover` (`io.kotest.core.annotation.DoNotDiscover`)
+to skip it in normal runs. It runs only when selected by its fully qualified name, eg
+`./gradlew test --tests "com.example.HeavyIntegrationSpec"` (a test path after the name also counts), a
+`KOTEST_INCLUDE_PATTERN` naming it, running that spec or a test in it from IntelliJ, or re-running its failed tests.
+Package and wildcard patterns (`--tests "com.example.*"`), simple names (`--tests HeavyIntegrationSpec`) and
+Maven `-Dtest=` do not select it; `KOTEST_TEST_ENABLED_OVERRIDE=true` forces it to run.
+
 ## Lifecycle Hooks
 
 ```kotlin

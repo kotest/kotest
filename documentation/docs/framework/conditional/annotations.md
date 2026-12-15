@@ -85,3 +85,56 @@ class SkipOnCiSpec : FunSpec() {
   // tests here
 }
 ```
+
+## @DoNotDiscover
+
+Some specs should not run as part of a normal test run, but still need to be runnable on demand. Expensive
+integration tests that need credentials or external services are a typical example: you don't want them
+to run on every `./gradlew test`, but you do want to run them before a release.
+
+Any spec annotated with `@DoNotDiscover` is skipped (and not instantiated) unless it is selected
+explicitly by its fully qualified class name.
+
+```kotlin
+@DoNotDiscover
+class HeavyIntegrationSpec : FunSpec() {
+  init {
+    test("talks to the real service") {
+      // ...
+    }
+  }
+}
+```
+
+```bash
+./gradlew test                                                        # HeavyIntegrationSpec is skipped
+./gradlew test --tests 'com.example.HeavyIntegrationSpec'             # HeavyIntegrationSpec runs
+./gradlew test --tests 'com.example.HeavyIntegrationSpec.some test'   # a single test in it runs
+```
+
+The spec is also selected explicitly when:
+
+* its fully qualified name is passed via the `KOTEST_INCLUDE_PATTERN` env variable,
+* it, or a test inside it, is run from IntelliJ, either with the Kotest plugin, via Gradle, or as a single class
+  with IntelliJ's own JUnit runner,
+* a failed test inside it is re-run (eg IntelliJ's "Rerun Failed Tests" or the Gradle test-retry plugin).
+
+Package and wildcard patterns, such as `--tests 'com.example.*'`, and simple class names, such as
+`--tests HeavyIntegrationSpec`, do not count as explicit selection, so the spec stays skipped. The same applies
+to running a whole package or module from IntelliJ.
+
+Unlike the other annotations on this page, `@DoNotDiscover` also works on JS, Wasm and Native. There, it is
+picked up at compile time by the Kotest symbol processor, which the Kotest Gradle plugin sets up.
+
+:::note
+Runners that only pass the class to run, without saying that it was chosen explicitly, cannot select a
+`@DoNotDiscover` spec. This includes Maven Surefire's `-Dtest=...` and single-class runs from IDEs other than
+IntelliJ. Set `KOTEST_TEST_ENABLED_OVERRIDE=true` to force it to run in those cases.
+:::
+
+This annotation is inspired by ScalaTest's
+[`@DoNotDiscover`](https://www.scalatest.org/scaladoc/3.2.19/org/scalatest/DoNotDiscover.html).
+
+:::note
+`@DoNotDiscover` was added in Kotest 6.3.
+:::

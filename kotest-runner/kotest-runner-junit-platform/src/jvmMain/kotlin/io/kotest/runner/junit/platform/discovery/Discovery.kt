@@ -110,14 +110,13 @@ internal object Discovery {
     */
    private fun specsFromClassSelectors(selectors: List<ClassSelector>): List<KClass<out Spec>> {
 
-      // first filter down to spec instances only, then load the full class
       val specs = selectors
          .asSequence()
-         // must load the class without initializing it, as we just want to check if it's a subclass of Spec
+         // load the class without initializing it: initializing an object spec creates its instance, which must
+         // not happen before the engine has decided the spec should run (eg @Ignored or @DoNotDiscover specs)
          .mapNotNull { runCatching { Class.forName(it.className, false, this::class.java.classLoader) }.getOrNull() }
          .filter(isSpecSubclass)
-         // now we can properly initialize it
-         .map { Class.forName(it.name).kotlin }
+         .map { it.kotlin }
          .filterNot(isAbstract)
          .filterIsInstance<KClass<out Spec>>()
          .toList()
