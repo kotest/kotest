@@ -4,6 +4,7 @@ import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.framework.symbol.processor.TestEngineGenerator
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 
 class TestEngineGeneratorTest : FunSpec({
 
@@ -101,5 +102,35 @@ class TestEngineGeneratorTest : FunSpec({
       file shouldContain """val config = null"""
    }
 
-})
 
+   test("passes @DoNotDiscover to the spec ref so non-JVM platforms can see it") {
+      val env = SymbolProcessorEnvironment(
+         options = emptyMap(),
+         kotlinVersion = KotlinVersion.CURRENT,
+         apiVersion = KotlinVersion.CURRENT,
+         compilerVersion = KotlinVersion.CURRENT,
+         codeGenerator = SimpleCodeGenerator(),
+         logger = NoOpKSPLogger,
+         platforms = listOf(DefaultJsPlatformInfo),
+      )
+      val file = TestEngineGenerator(env).createFileSpec(
+         specs = listOf(
+            SimpleKSClassDeclaration(
+               "com.sksamuel.a.HeavySpec",
+               annotationNames = listOf("io.kotest.core.annotation.DoNotDiscover"),
+            ),
+            SimpleKSClassDeclaration(
+               "com.sksamuel.a.OtherAnnotationSpec",
+               annotationNames = listOf("io.kotest.core.annotation.Tags"),
+            ),
+            SimpleKSClassDeclaration("com.sksamuel.a.PlainSpec"),
+         ),
+         configs = emptyList(),
+      ).toString()
+
+      file shouldContain """SpecRef.Function ({ `HeavySpec_0`() }, `HeavySpec_0`::class, "com.sksamuel.a.HeavySpec", listOf(io.kotest.core.annotation.DoNotDiscover()))"""
+      file shouldContain """SpecRef.Function ({ `OtherAnnotationSpec_1`() }, `OtherAnnotationSpec_1`::class, "com.sksamuel.a.OtherAnnotationSpec"),"""
+      file shouldContain """SpecRef.Function ({ `PlainSpec_2`() }, `PlainSpec_2`::class, "com.sksamuel.a.PlainSpec"),"""
+      file shouldNotContain "Tags()"
+   }
+})
