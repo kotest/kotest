@@ -42,12 +42,20 @@ internal fun compareObjects(
                // above when FieldComparison.Strict is in effect. We still report positional name-order
                // differences and, crucially, compare the values of keys present in both objects so that
                // genuine value mismatches are not hidden by the key-order / key-set error.
-               expected.elements.entries.withIndex().zip(actual.elements.entries).forEach { (e, a) ->
-                  if (a.key != e.value.key) add(JsonError.NameOrderDiff(path, e.index, e.value.key, a.key))
+               // With FieldComparison.Lenient, extra keys may appear anywhere in the actual object and missing
+               // keys are reported here, so only the order of the keys present in both objects is checked.
+               val lenientFields = FieldComparison.Lenient == options.fieldComparison
+               val expectedKeys = expected.elements.keys.filter { !lenientFields || it in actual.elements }
+               val actualKeys = actual.elements.keys.filter { !lenientFields || it in expected.elements }
+               expectedKeys.withIndex().zip(actualKeys).forEach { (e, a) ->
+                  if (a != e.value) add(JsonError.NameOrderDiff(path, e.index, e.value, a))
                }
                expected.elements.entries.forEach { (name, e) ->
                   val a = actual.elements[name]
-                  if (a != null) addAll(compare(path + name, e, a, options))
+                  when {
+                     a != null -> addAll(compare(path + name, e, a, options))
+                     lenientFields -> add(JsonError.ObjectMissingKeys(path, setOf(name)))
+                  }
                }
             }
          }
