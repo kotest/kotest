@@ -91,7 +91,7 @@ abstract class KotestPlugin : Plugin<Project> {
       extension.kotestVersion.value(kotestVersion).disallowChanges()
 
       project.tasks.register(KOTEST_TASK_NAME) {
-         onlyIf { extension.customGradleTask.get() }
+         onlyIf { extension.customGradleTask.getOrElse(false) }
          group = JavaBasePlugin.VERIFICATION_GROUP
          description = TASK_DESCRIPTION
       }
