@@ -76,7 +76,7 @@ dev-publish-plugin = "0.4.2"
 wiremock = "3.13.2"
 mockserver = "6.1.0"
 # patched versions of mockserver 6.x transitive deps, see #6258 (mockserver 7+ needs Java 17, so 6.1.0 is the newest usable)
-mockserver-netty-patch = "4.2.19.Final"
+mockserver-netty-patch = "4.2.22.Final"
 mockserver-jackson-patch = "2.22.3"
 mockserver-bouncycastle-patch = "1.86"
 fuel = "2.3.1"
