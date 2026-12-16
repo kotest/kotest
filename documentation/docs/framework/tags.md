@@ -173,6 +173,9 @@ Operators (in descending order of precedence)
 | &        | and         | linux & integration         |
 | &#124;   | or          | windows &#124; microservice |
 
+Spaces around `&` and `|` are optional from Kotest 6.3. Earlier versions need them, because they read `a&b` as the name of
+a single tag.
+
 
 ### Inheriting tags
 
