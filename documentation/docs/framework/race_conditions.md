@@ -181,7 +181,7 @@ Time: 2022-04-27T12:34:56, Thread: 50, After mock on same thread: 2022-04-27T12:
 `runner.await()` waits for every task to reach the same point. By default it gives up after 1 second and throws a
 `TimeoutException`, which breaks the barrier for the other waiting tasks, so they throw a `BrokenBarrierException`.
 If your tasks do slow work before calling `await()`, such as I/O or database calls, pass a longer timeout in
-milliseconds (available from Kotest 6.3):
+milliseconds:
 
 ```kotlin
 runInParallel(
@@ -193,9 +193,8 @@ runInParallel(
 
 ### Exceptions thrown by tasks
 
-Since Kotest 6.3, if any task throws, `runInParallel` waits for all tasks to finish and then re-throws the failure, so
+If any task throws, `runInParallel` waits for all tasks to finish and then re-throws the failure, so
 the test fails with the real cause. This includes failed assertions, for example `shouldBe` inside a task.
-Before 6.3, exceptions thrown by tasks were only printed to standard error and `runInParallel` returned normally.
 
 When more than one task fails, the first failure by task order is thrown, and the others are attached to it as
 suppressed exceptions. Barrier failures (`TimeoutException`, `BrokenBarrierException`) are usually caused by another
