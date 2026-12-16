@@ -28,7 +28,8 @@ interface CoroutineDispatcherFactory {
    /**
     * Closes this factory, releasing resources if required.
     *
-    * This method is invoked after the test engine has completed executing all specs.
+    * This method is invoked once after the test engine has completed executing all specs, for the factory
+    * set on the project config. A factory set on a spec is not closed by the engine, as it may be shared by many specs.
     */
    fun close() {}
 }

@@ -777,6 +777,8 @@ class DoubleMatchersTest : FreeSpec() {
 
     "shouldBeZero" {
       (0.0).shouldBeZero()
+      (-0.0).shouldBeZero()
+      shouldThrowAssertionError("-0.0 should not equal 0.0", { (-0.0).shouldNotBeZero() })
       (-0.1).shouldNotBeZero()
       (0.1).shouldNotBeZero()
       MIN_VALUE.shouldNotBeZero()

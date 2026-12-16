@@ -87,14 +87,17 @@ class TestEngine(private val config: TestEngineConfig) {
    }
 
    /**
-    * If any spec's root tests were shuffled by [io.kotest.core.test.TestCaseOrder.Random], prints the seed used,
-    * so a run that failed because of its test order can be repeated.
+    * If the specs were shuffled by [io.kotest.core.spec.SpecExecutionOrder.Random], or any spec's root tests by
+    * [io.kotest.core.test.TestCaseOrder.Random], prints the seed used, so a run that failed because of its order
+    * can be repeated. Both are shuffled from the same seed.
     *
     * Printed before the engine finishes, so that runners still attribute the output to this run.
     */
    private fun reportRandomTestCaseOrderSeed(context: TestEngineContext) {
-      val seed = context.randomTestCaseOrder.usedSeed ?: return
-      println(randomTestCaseOrderSeedMessage(seed))
+      val specOrderSeed = context.randomTestCaseOrder.specOrderSeed
+      val testOrderSeed = context.randomTestCaseOrder.usedSeed
+      val seed = specOrderSeed ?: testOrderSeed ?: return
+      println(randomOrderSeedMessage(seed, specsShuffled = specOrderSeed != null, testsShuffled = testOrderSeed != null))
    }
 
    internal suspend fun executeWithProjectTimeout(context: TestEngineContext): EngineResult {
@@ -143,6 +146,15 @@ class TestEngine(private val config: TestEngineConfig) {
       context: TestEngineContext,
       projectConfigResolver: ProjectConfigResolver,
    ): EngineResult {
+      val result = executeProjectListenersAndSuite(context, projectConfigResolver)
+      val closeError = runCatching { context.projectConfig?.coroutineDispatcherFactory?.close() }.exceptionOrNull()
+      return result.addErrors(listOfNotNull(closeError))
+   }
+
+   private suspend fun executeProjectListenersAndSuite(
+      context: TestEngineContext,
+      projectConfigResolver: ProjectConfigResolver,
+   ): EngineResult {
 
       // invalid configuration fails the run up front, rather than in the middle of a test
       val configErrors = listOfNotNull(runCatching { projectConfigResolver.outputCaptureMaxBytes() }.exceptionOrNull())
@@ -168,7 +180,7 @@ class TestEngine(private val config: TestEngineConfig) {
    internal suspend fun executeSuite(context: TestEngineContext): EngineResult {
       val suite = listOf(
          FilterAbstractSpecsTransformer,
-         SortSpecsTransformer(context.projectConfigResolver)
+         SortSpecsTransformer(context.projectConfigResolver, context.randomTestCaseOrder)
       ).fold(context.suite) { suite, transformer -> transformer.transform(suite) }
       return execute(context.copy(suite = suite))
    }
@@ -211,7 +223,14 @@ internal expect fun writeFailuresIfEnabled(context: TestEngineContext)
 @JVMOnly
 internal expect fun loadSystemProperties()
 
-internal fun randomTestCaseOrderSeedMessage(seed: Long): String =
-   "Kotest: root tests of specs using TestCaseOrder.Random were shuffled using seed $seed. " +
+internal fun randomOrderSeedMessage(seed: Long, specsShuffled: Boolean, testsShuffled: Boolean): String {
+   val shuffled = when {
+      specsShuffled && testsShuffled ->
+         "specs ordered by SpecExecutionOrder.Random, and root tests of specs using TestCaseOrder.Random,"
+      specsShuffled -> "specs ordered by SpecExecutionOrder.Random"
+      else -> "root tests of specs using TestCaseOrder.Random"
+   }
+   return "Kotest: $shuffled were shuffled using seed $seed. " +
       "To repeat this order, set randomOrderSeed = $seed in project config, " +
       "or the kotest.framework.random.order.seed system property or environment variable."
+}

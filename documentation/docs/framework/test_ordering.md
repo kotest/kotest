@@ -72,6 +72,8 @@ Kotest prints the seed it used:
 Kotest: root tests of specs using TestCaseOrder.Random were shuffled using seed 8073472385310485221. ...
 ```
 
+If specs were also shuffled by `SpecExecutionOrder.Random`, the line says so: both orders come from the same seed.
+
 To repeat that order, for example to reproduce a failure that only happens when tests run in a particular order, set
 `randomOrderSeed` in [project config](project_config.md):
 
@@ -106,11 +108,13 @@ The failure itself is left unchanged. The seed shows wherever the failure's full
 JUnit XML and HTML test reports and IntelliJ. Gradle's `test` task does not print suppressed exceptions on the console,
 even with `testLogging.exceptionFormat = FULL`, so look in the test report, or set
 `testLogging.showStandardStreams = true` to also see the line printed at the end of the run. The `kotest` task of the
-Kotest Gradle plugin prints that line on the console.
+Kotest Gradle plugin prints both on the console: the line at the end of the run, and the seed with each failure, along
+with the failure's causes and other suppressed exceptions.
 
 Each spec's order is derived from the seed and the spec's fully qualified class name, so the order of one spec does not
-change when other specs are added or removed, or when specs run [concurrently](concurrency6.0.md). The same seed is also
-used to order specs when `specExecutionOrder` is `Random` (see [spec ordering](spec_ordering.md#random-seed)).
+change when other specs are added or removed, or when specs run [concurrently](concurrency6.0.md). The same seed, whether set or
+chosen for the run, is also used to order specs when `specExecutionOrder` is `Random` (see
+[spec ordering](spec_ordering.md#random-seed)).
 
 Before 6.3, `randomOrderSeed` only affected spec ordering, and random test ordering could not be repeated.
 

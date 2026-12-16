@@ -23,6 +23,11 @@ jobs:
                java-version: "21"
                distribution: "temurin"
 
+         -  uses: gradle/actions/setup-gradle@v6
+            with:
+               # only master validate-api writes the Gradle cache, see master.yml
+               cache-read-only: true
+
          -  name: Override Kotlin version for IC-261
             if: matrix.product == 'IC-261'
             run: |

@@ -43,6 +43,13 @@ class DoubleExactlyTest : FreeSpec() {
          }
       }
 
+      "Negative zero" - {
+         "Should be exactly zero, and zero should be exactly negative zero" {
+            -0.0 shouldExactlyMatch 0.0
+            0.0 shouldExactlyMatch -0.0
+         }
+      }
+
       "For non-numeric doubles" - {
 
          "NaN" - {

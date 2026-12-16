@@ -40,7 +40,7 @@ class JunitXmlReportTestEngineListener(
    override suspend fun specFinished(ref: SpecRef, result: TestResult) {
       val specName = ref.kclass.bestName()
       val testFile = "TEST-${specName}.xml"
-      val xml = generator.xml(ref.kclass, results, outputs)
+      val xml = generator.xml(ref.kclass, results, outputs, result.errorOrNull)
       writeFile(testReportsDir, testFile, xml)
       // clear the accumulated results so the next spec's report only contains its own tests
       results.clear()

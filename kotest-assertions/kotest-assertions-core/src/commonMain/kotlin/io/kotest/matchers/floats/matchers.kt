@@ -101,7 +101,7 @@ infix fun Float.shouldNotBeGreaterThanOrEqual(x: Float): Float {
 }
 
 infix fun Float.shouldBeExactly(x: Float): Float {
-   if (AssertionsConfig.disableNaNEquality) {
+   if (!isNaN() || AssertionsConfig.disableNaNEquality) {
       this shouldBe exactly(x)
    } else {
       this shouldBe exactlyByBits(x)
@@ -110,7 +110,7 @@ infix fun Float.shouldBeExactly(x: Float): Float {
 }
 
 infix fun Float.shouldNotBeExactly(x: Float): Float {
-   if (AssertionsConfig.disableNaNEquality) {
+   if (!isNaN() || AssertionsConfig.disableNaNEquality) {
       this shouldNotBe exactly(x)
    } else {
       this shouldNotBe exactlyByBits(x)

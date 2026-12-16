@@ -4,6 +4,8 @@ import com.google.common.jimfs.Configuration
 import com.google.common.jimfs.Jimfs
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.paths.containFile
+import io.kotest.matchers.paths.containFiles
 import io.kotest.matchers.paths.shouldBeAFile
 import io.kotest.matchers.paths.shouldBeEmptyDirectory
 import io.kotest.matchers.paths.shouldBeLarger
@@ -11,10 +13,32 @@ import io.kotest.matchers.paths.shouldContainNFiles
 import io.kotest.matchers.paths.shouldNotBeEmptyDirectory
 import io.kotest.matchers.paths.shouldNotContainNFiles
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import java.nio.file.DirectoryStream
+import java.nio.file.FileSystem
 import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.io.path.Path
 
 class PathMatchersTest : FunSpec({
+
+   test("file containment matchers close the directory stream") {
+      val fs = mockk<FileSystem>(relaxed = true)
+      val dir = object : Path by Path("dir") {
+         override fun getFileSystem(): FileSystem = fs
+      }
+      for (matcher in listOf(containFile("missing"), containFiles(listOf("missing")))) {
+         val stream = mockk<DirectoryStream<Path>>(relaxUnitFun = true)
+         every { fs.provider().newDirectoryStream(dir, any()) } returns stream
+         every { stream.iterator() } returns mutableListOf<Path>().iterator()
+
+         matcher.test(dir).passed() shouldBe false
+
+         verify(exactly = 1) { stream.close() }
+      }
+   }
 
    context("Be a file") {
       test("Should fail for files that don't exist") {

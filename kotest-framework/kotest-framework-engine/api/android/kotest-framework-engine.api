@@ -808,6 +808,9 @@ public abstract interface annotation class io/kotest/core/annotation/DisplayName
 	public abstract fun name ()Ljava/lang/String;
 }
 
+public abstract interface annotation class io/kotest/core/annotation/DoNotDiscover : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class io/kotest/core/annotation/DoNotParallelize : java/lang/annotation/Annotation {
 }
 
@@ -1748,12 +1751,14 @@ public abstract interface class io/kotest/core/spec/SpecRef {
 
 public final class io/kotest/core/spec/SpecRef$Function : io/kotest/core/spec/SpecRef {
 	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/reflect/KClass;Ljava/lang/String;)V
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/reflect/KClass;Ljava/lang/String;Ljava/util/List;)V
 	public final fun component1 ()Lkotlin/jvm/functions/Function0;
 	public final fun component2 ()Lkotlin/reflect/KClass;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun copy (Lkotlin/jvm/functions/Function0;Lkotlin/reflect/KClass;Ljava/lang/String;)Lio/kotest/core/spec/SpecRef$Function;
 	public static synthetic fun copy$default (Lio/kotest/core/spec/SpecRef$Function;Lkotlin/jvm/functions/Function0;Lkotlin/reflect/KClass;Ljava/lang/String;ILjava/lang/Object;)Lio/kotest/core/spec/SpecRef$Function;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnotations ()Ljava/util/List;
 	public final fun getF ()Lkotlin/jvm/functions/Function0;
 	public fun getFqn ()Ljava/lang/String;
 	public fun getKclass ()Lkotlin/reflect/KClass;
@@ -4113,9 +4118,10 @@ public final class io/kotest/engine/extensions/filter/DescriptorFilterResult$Inc
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/kotest/engine/extensions/filter/IncludeDescriptorFilter : io/kotest/engine/extensions/filter/DescriptorFilter {
+public final class io/kotest/engine/extensions/filter/IncludeDescriptorFilter : io/kotest/engine/extensions/filter/DescriptorFilter, io/kotest/engine/extensions/filter/ExplicitSpecSelector {
 	public fun <init> ([Lio/kotest/core/descriptors/Descriptor;)V
 	public fun filter (Lio/kotest/core/descriptors/Descriptor;)Lio/kotest/engine/extensions/filter/DescriptorFilterResult;
+	public fun isExplicitlySelected (Lio/kotest/core/descriptors/Descriptor$SpecDescriptor;)Z
 }
 
 public final class io/kotest/engine/extensions/filter/IncludePatternEnvDescriptorFilterKt {
@@ -4125,6 +4131,7 @@ public final class io/kotest/engine/extensions/filter/IncludePatternEnvDescripto
 public abstract class io/kotest/engine/extensions/filter/TestPatternIncludeDescriptorFilter : io/kotest/engine/extensions/filter/DescriptorFilter {
 	public fun <init> ()V
 	public final fun filter (Ljava/lang/String;Lio/kotest/core/descriptors/Descriptor;)Lio/kotest/engine/extensions/filter/DescriptorFilterResult;
+	protected final fun isExplicitlySelected (Ljava/lang/String;Lio/kotest/core/descriptors/Descriptor$SpecDescriptor;)Z
 }
 
 public final class io/kotest/engine/extensions/tags/SystemPropertyOrEnvTagExtension : io/kotest/core/extensions/TagExtension {
@@ -4375,6 +4382,7 @@ public final class io/kotest/engine/reports/JUnitXmlReportGenerator {
 	public fun <init> (Lkotlin/time/Clock;ZLjava/lang/String;Ljava/lang/String;)V
 	public final fun xml (Lkotlin/reflect/KClass;Ljava/util/Map;)Ljava/lang/String;
 	public final fun xml (Lkotlin/reflect/KClass;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/String;
+	public final fun xml (Lkotlin/reflect/KClass;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Throwable;)Ljava/lang/String;
 }
 
 public final class io/kotest/engine/reports/JunitXmlReportTestEngineListener : io/kotest/engine/listener/TestEngineListener {

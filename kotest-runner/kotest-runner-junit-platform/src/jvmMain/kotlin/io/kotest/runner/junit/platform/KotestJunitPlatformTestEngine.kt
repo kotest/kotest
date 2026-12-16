@@ -10,6 +10,7 @@ import io.kotest.engine.listener.PinnedSpecTestEngineListener
 import io.kotest.engine.listener.ThreadSafeTestEngineListener
 import io.kotest.engine.test.names.DisplayNameFormatting
 import io.kotest.runner.junit.platform.discovery.Discovery
+import io.kotest.runner.junit.platform.discovery.SelectorExplicitSpecSelector
 import io.kotest.runner.junit.platform.gradle.ClassMethodNameFilterAdapter
 import kotlinx.coroutines.runBlocking
 import org.junit.platform.engine.EngineDiscoveryRequest
@@ -165,7 +166,11 @@ class KotestJunitPlatformTestEngine : TestEngine {
 
       val engine = EngineDescriptorBuilder.builder(uniqueId)
          .withSpecs(result.specs)
-         .withExtensions(configurationParameterExtensions(request) + ClassMethodNameFilterAdapter.adapt(request))
+         .withExtensions(
+            configurationParameterExtensions(request) +
+               ClassMethodNameFilterAdapter.adapt(request) +
+               SelectorExplicitSpecSelector.from(uniqueId, request)
+         )
          .withFormatter(formatting)
          .build()
 

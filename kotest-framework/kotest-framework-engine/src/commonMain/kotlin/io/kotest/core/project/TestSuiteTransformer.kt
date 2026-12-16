@@ -6,6 +6,7 @@ import io.kotest.core.extensions.SpecExecutionOrderExtension
 import io.kotest.core.spec.SpecRef
 import io.kotest.engine.config.ProjectConfigResolver
 import io.kotest.engine.spec.DefaultSpecExecutionOrderExtension
+import io.kotest.engine.spec.RandomTestCaseOrder
 
 /**
  * Simple adapter for filtering and sorting test suites prior to execution.
@@ -36,14 +37,17 @@ internal object FilterAbstractSpecsTransformer : TestSuiteTransformer {
  * Returns an updated [TestSuite] with specs sorted according to registered [SpecExecutionOrderExtension]s
  * or falling back to the [DefaultSpecExecutionOrderExtension].
  */
-internal class SortSpecsTransformer(private val projectConfigResolver: ProjectConfigResolver) : TestSuiteTransformer {
+internal class SortSpecsTransformer(
+   private val projectConfigResolver: ProjectConfigResolver,
+   private val randomTestCaseOrder: RandomTestCaseOrder,
+) : TestSuiteTransformer {
 
    private val logger = Logger<SortSpecsTransformer>()
 
    override fun transform(suite: TestSuite): TestSuite {
 
       val exts = projectConfigResolver.extensions().filterIsInstance<SpecExecutionOrderExtension>().ifEmpty {
-         listOf(DefaultSpecExecutionOrderExtension(projectConfigResolver))
+         listOf(DefaultSpecExecutionOrderExtension(projectConfigResolver, randomTestCaseOrder))
       }
 
       logger.log { "Sorting specs using extensions $exts" }
