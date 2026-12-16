@@ -71,6 +71,15 @@ class TagParserTest : FunSpec() {
          }
          Parser.from("!a&!b").expression() shouldBe Parser.from("!a & !b").expression()
          Parser.from("(a|b)&!c|d").expression() shouldBe Parser.from("(a | b) & !c | d").expression()
+         Parser.from("a&(b|c)").expression() shouldBe Parser.from("a & (b | c)").expression()
+      }
+
+      // the IntelliJ plugin generates tags like these for data tests
+      test("operators without surrounding spaces next to tags with dots") {
+         Parser.from("kotest.data.10&!kotest.data.15").expression() shouldBe Expression.And(
+            Expression.Identifier("kotest.data.10"),
+            Expression.Not(Expression.Identifier("kotest.data.15"))
+         )
       }
 
       test("exclusions without surrounding spaces should exclude each tag") {
