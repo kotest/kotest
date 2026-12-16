@@ -175,3 +175,30 @@ Time: 2023-05-12T13:14:07.816011, Thread: 50, Before mock on same thread: 2023-0
 Time: 2022-04-27T12:34:56, Thread: 51, After mock on other thread: 2022-04-27T12:34:56
 Time: 2022-04-27T12:34:56, Thread: 50, After mock on same thread: 2022-04-27T12:34:56
 ```
+
+### Timeouts
+
+`runner.await()` waits for every task to reach the same point. By default it gives up after 1 second and throws a
+`TimeoutException`, which breaks the barrier for the other waiting tasks, so they throw a `BrokenBarrierException`.
+If your tasks do slow work before calling `await()`, such as I/O or database calls, pass a longer timeout in
+milliseconds (available from Kotest 6.3):
+
+```kotlin
+runInParallel(
+  5000L,
+  { runner -> repository.save(order); runner.await(); service.process(order.id) },
+  { runner -> repository.save(item); runner.await(); service.process(item.id) },
+)
+```
+
+### Exceptions thrown by tasks
+
+Since Kotest 6.3, if any task throws, `runInParallel` waits for all tasks to finish and then re-throws the failure, so
+the test fails with the real cause. This includes failed assertions, for example `shouldBe` inside a task.
+Before 6.3, exceptions thrown by tasks were only printed to standard error and `runInParallel` returned normally.
+
+When more than one task fails, the first failure by task order is thrown, and the others are attached to it as
+suppressed exceptions. Barrier failures (`TimeoutException`, `BrokenBarrierException`) are usually caused by another
+task failing before it reached `await()`, so any other failure is thrown in preference to them.
+
+If you expect a task to throw, as in the deadlock example above, catch the exception inside the task.

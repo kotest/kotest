@@ -3995,6 +3995,7 @@ public final class io/kotest/raceConditions/ParallelRunner {
 }
 
 public final class io/kotest/raceConditions/ParallelRunner$Companion {
+	public final fun runInParallel (J[Lkotlin/jvm/functions/Function1;)V
 	public final fun runInParallel ([Lkotlin/jvm/functions/Function1;)V
 }
 
