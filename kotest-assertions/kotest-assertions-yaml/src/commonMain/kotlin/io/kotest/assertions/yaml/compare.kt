@@ -176,21 +176,17 @@ private fun compareYamlMaps(
                // above when FieldComparison.Strict is in effect. We still report positional name-order
                // differences and, crucially, compare the values of keys present in both mappings so that
                // genuine value mismatches are not hidden by the key-order / key-set error.
-               // With FieldComparison.Lenient, extra keys may appear anywhere in the actual mapping and missing
-               // keys are reported here, so only the order of the keys present in both mappings is checked.
-               val lenientFields = FieldComparison.Lenient == options.fieldComparison
-               val expectedKeySet = expectedEntries.map { it.first }.toSet()
-               val expectedKeys = expectedEntries.map { it.first }.filter { !lenientFields || it in actualEntriesByKey }
-               val actualKeys = actualEntries.map { it.first }.filter { !lenientFields || it in expectedKeySet }
-               expectedKeys.withIndex().zip(actualKeys).forEach { (e, a) ->
-                  if (a != e.value)
-                     add(YamlError.NameOrderDiff(path, e.index, e.value, a))
+               expectedEntries.withIndex().zip(actualEntries).forEach { (e, a) ->
+                  if (a.first != e.value.first)
+                     add(YamlError.NameOrderDiff(path, e.index, e.value.first, a.first))
                }
+               // With FieldComparison.Lenient only extra keys are allowed, so missing keys are reported here.
                expectedEntries.forEach { (key, e) ->
                   val a = actualEntriesByKey[key]
                   when {
                      a != null -> addAll(compare(path + key, e, a, options))
-                     lenientFields -> add(YamlError.ObjectMissingKeys(path, setOf(key)))
+                     options.fieldComparison == FieldComparison.Lenient ->
+                        add(YamlError.ObjectMissingKeys(path, setOf(key)))
                   }
                }
             }

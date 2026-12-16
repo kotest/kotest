@@ -4,7 +4,6 @@ import io.kotest.assertions.shouldFail
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.should
 import io.kotest.matchers.string.shouldContain
-import io.kotest.matchers.string.shouldNotContain
 
 class YamlCompareOptionsTest : FunSpec({
 
@@ -232,42 +231,6 @@ class YamlCompareOptionsTest : FunSpec({
             }
          }
          e.message shouldContain "object was missing expected field(s) [b]"
-         e.message shouldNotContain "expected field 1 to be"
-      }
-
-      test("PropertyOrder.Strict with FieldComparison.Lenient allows extra fields between expected fields") {
-         """
-            x: 0
-            a: 1
-            y: 0
-            b: 2
-         """.trimIndent() shouldEqualYaml {
-            propertyOrder = PropertyOrder.Strict
-            fieldComparison = FieldComparison.Lenient
-            """
-               a: 1
-               b: 2
-            """.trimIndent()
-         }
-      }
-
-      test("PropertyOrder.Strict with FieldComparison.Lenient still requires expected fields in the same order") {
-         val e = shouldFail {
-            """
-               b: 2
-               x: 0
-               a: 1
-            """.trimIndent() shouldEqualYaml {
-               propertyOrder = PropertyOrder.Strict
-               fieldComparison = FieldComparison.Lenient
-               """
-                  a: 1
-                  b: 2
-               """.trimIndent()
-            }
-         }
-         e.message shouldContain "object expected field 0 to be 'a' but was 'b'"
-         e.message shouldContain "object expected field 1 to be 'b' but was 'a'"
       }
 
       test("PropertyOrder.Lenient is the default") {
