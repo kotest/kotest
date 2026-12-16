@@ -12,7 +12,8 @@ class Lexer(private val input: String) {
 
    private fun readIdentifier(char: Char): Token {
       var lexeme = char.toString()
-      while (!eos() && peek() != ' ' && peek() != ')' && peek() != '(') {
+      // a tag name cannot contain any of these, so they end the identifier even without a space
+      while (!eos() && peek() !in " ()&|") {
          lexeme += next()
       }
       return Token(
