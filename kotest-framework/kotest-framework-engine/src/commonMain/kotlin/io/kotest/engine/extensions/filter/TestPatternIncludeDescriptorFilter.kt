@@ -19,6 +19,19 @@ abstract class TestPatternIncludeDescriptorFilter : DescriptorFilter {
          DescriptorFilterResult.Exclude(null)
    }
 
+   /**
+    * Returns true if [pattern] names [spec] by its fully qualified class name (optionally followed by a
+    * test path). Package-only and wildcard patterns never select a spec explicitly.
+    */
+   protected fun isExplicitlySelected(pattern: String, spec: Descriptor.SpecDescriptor): Boolean {
+      if (pattern.isBlank()) return false
+      val testPattern = TestPatternParser.parse(pattern)
+      val className = testPattern.className ?: return false
+      if (testPattern.subpackages || className.contains('*')) return false
+      val fqn = if (testPattern.packageName.isEmpty()) className else testPattern.packageName + "." + className
+      return fqn == spec.id.value
+   }
+
    private fun match(pattern: TestPattern, descriptor: Descriptor): Boolean {
       logger.log { Pair(descriptor.toString(), "Testing pattern $pattern against $descriptor") }
       if (pattern.className == null) return packageMatch(pattern, descriptor.spec())

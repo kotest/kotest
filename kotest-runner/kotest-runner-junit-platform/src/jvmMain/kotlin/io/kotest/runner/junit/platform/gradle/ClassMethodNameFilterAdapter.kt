@@ -4,6 +4,7 @@ package io.kotest.runner.junit.platform.gradle
 
 import io.kotest.core.Logger
 import io.kotest.core.descriptors.Descriptor
+import io.kotest.core.extensions.Extension
 import io.kotest.engine.extensions.filter.DescriptorFilter
 import io.kotest.engine.extensions.filter.DescriptorFilterResult
 import io.kotest.runner.junit.platform.postFilters
@@ -25,14 +26,15 @@ internal object ClassMethodNameFilterAdapter {
 
    /**
     * Returns a [DescriptorFilter] for each [PostDiscoveryFilter] that is an
-    * implementation of [ClassMethodNameFilter].
+    * implementation of [ClassMethodNameFilter], plus a [GradleExplicitSpecSelector] so that
+    * specs annotated with [io.kotest.core.annotation.DoNotDiscover] run when named explicitly.
     *
     * If the format contains a nested test name, then we use a special Kotest parsed version, otherwise
     * we use a wrapper around the Gradle filter.
     *
     * If no post-filters are present, this will return an empty list.
     */
-   internal fun adapt(request: EngineDiscoveryRequest): List<DescriptorFilter> {
+   internal fun adapt(request: EngineDiscoveryRequest): List<Extension> {
 
       val patterns = ClassMethodNameFilterUtils.extractIncludePatterns(request.postFilters())
       logger.log { "ClassMethodNameFilter patterns [$patterns]" }
@@ -79,6 +81,6 @@ internal object ClassMethodNameFilterAdapter {
          }
       }
 
-      return listOf(descriptorFilter)
+      return listOf(descriptorFilter, GradleExplicitSpecSelector(patterns.toSet()))
    }
 }

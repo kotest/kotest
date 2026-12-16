@@ -8,7 +8,7 @@ const val INCLUDE_PATTERN_ENV = "KOTEST_INCLUDE_PATTERN"
 /**
  * An implementation of [DescriptorFilter] that uses an include pattern from an env variable.
  */
-internal object IncludePatternEnvDescriptorFilter : TestPatternIncludeDescriptorFilter() {
+internal object IncludePatternEnvDescriptorFilter : TestPatternIncludeDescriptorFilter(), ExplicitSpecSelector {
 
    override fun filter(descriptor: Descriptor): DescriptorFilterResult {
       val env = env(INCLUDE_PATTERN_ENV)
@@ -20,5 +20,11 @@ internal object IncludePatternEnvDescriptorFilter : TestPatternIncludeDescriptor
       val args = env.split(";")
       val any = args.any { filter(it, descriptor) == DescriptorFilterResult.Include }
       return if (any) DescriptorFilterResult.Include else DescriptorFilterResult.Exclude(null)
+   }
+
+   override fun isExplicitlySelected(spec: Descriptor.SpecDescriptor): Boolean {
+      val env = env(INCLUDE_PATTERN_ENV)
+      if (env.isNullOrBlank()) return false
+      return env.split(";").any { isExplicitlySelected(it, spec) }
    }
 }

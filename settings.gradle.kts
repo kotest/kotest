@@ -126,6 +126,9 @@ include(
 
    // BOM for whole kotest project
    ":kotest-bom",
+
+   // has native tests too, so it must run on every OS runner, not only Linux
+   ":kotest-tests:kotest-tests-blocking-concurrent-spec",
 )
 
 /** Is the build currently running on CI? */
@@ -163,7 +166,6 @@ if (shouldRunJvmOnlyModules) {
 
       ":kotest-tests:kotest-tests-concurrency-tests",
       ":kotest-tests:kotest-tests-concurrency-specs",
-      ":kotest-tests:kotest-tests-blocking-concurrent-spec",
 
       ":kotest-tests:kotest-tests-config-project",
       // tests that we can look up a project config by extending from a shared module
@@ -206,6 +208,8 @@ if (shouldRunJvmOnlyModules) {
       ":kotest-tests:kotest-tests-gradle-test-filter:kotest-tests-gradle-test-filter-single-class",
       ":kotest-tests:kotest-tests-gradle-test-filter:kotest-tests-gradle-test-filter-package-recursive",
       ":kotest-tests:kotest-tests-gradle-test-filter:kotest-tests-gradle-test-filter-class-wildcard-prefix",
+      ":kotest-tests:kotest-tests-gradle-test-filter:kotest-tests-gradle-test-filter-do-not-discover-selected",
+      ":kotest-tests:kotest-tests-gradle-test-filter:kotest-tests-gradle-test-filter-do-not-discover-not-selected",
 
       // tests for Gradle JVM test suite integration
       ":kotest-tests:kotest-tests-jvm-test-suites",

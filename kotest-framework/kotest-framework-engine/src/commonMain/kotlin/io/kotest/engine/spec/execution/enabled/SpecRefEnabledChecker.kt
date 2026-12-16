@@ -20,6 +20,7 @@ internal class SpecRefEnabledChecker(
       EnabledIfAnnotationSpecRefEnabledExtension,
       DisabledIfAnnotationSpecRefEnabledExtension,
       IgnoredAnnotationSpecRefEnabledExtension,
+      DoNotDiscoverAnnotationSpecRefEnabledExtension(projectConfigResolver),
       DescriptorFilterSpecRefEnabledExtension(projectConfigResolver),
       EagerlyExcludedByTagsSpecRefEnabledExtension(projectConfigResolver),
       RequiresTagSpecRefEnabledExtension(projectConfigResolver),
