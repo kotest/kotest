@@ -76,12 +76,16 @@ fun Arb.Companion.string(size: Int, codepoints: Arb<Codepoint> = Codepoint.print
 /**
  * Shrinks a string. Shrunk variants will be shorter and simplified.
  *
- * Shorter strings will be at least [minLength] in length.
+ * Shorter strings will be at least [minLength] codepoints in length, matching how [Arb.Companion.string]
+ * counts the size of the strings it generates.
  *
  * Simplified strings will have characters replaced by a character (selected by [simplestCharSelector])
  * of each pre-shrunk value. By default, this is the first character of the pre-shrunk string.
  *
  * When [simplestCharSelector] returns null, no simpler variants will be created.
+ *
+ * Supplementary codepoints (surrogate pairs) are treated as a single unit, so shrinking never splits
+ * them into lone surrogates.
  */
 class StringShrinkerWithMin(
    private val minLength: Int = 0,
@@ -90,45 +94,65 @@ class StringShrinkerWithMin(
 
    override fun shrink(value: String): List<String> {
 
-      val simplestChar: Char? = simplestCharSelector(value)
+      val codepoints = value.splitIntoCodepoints()
 
-      val isShortest = value.length == minLength
-      val isSimplest = value.all { it == simplestChar }
+      val simplest: String? = simplestCharSelector(value)?.let { char ->
+         when {
+            // the simplest char is the first half of a surrogate pair, so use the whole codepoint
+            char.isHighSurrogate() -> codepoints.firstOrNull { it.length == 2 && it[0] == char }
+            char.isLowSurrogate() -> null
+            else -> char.toString()
+         }
+      }
+
+      val isShortest = codepoints.size == minLength
+      val isSimplest = codepoints.all { it == simplest }
 
       return buildList {
          if (!isShortest) {
-            addAll(shorterVariants(value))
+            addAll(shorterVariants(codepoints))
          }
-         if (!isSimplest && simplestChar != null) {
-            addAll(simplerVariants(value, simplestChar))
+         if (!isSimplest && simplest != null) {
+            addAll(simplerVariants(codepoints, simplest))
          }
       }.mapNotNull {
          // ensure the variants are at least minLength long
          when {
-            simplestChar != null -> it.padEnd(minLength, simplestChar)
-            it.length >= minLength -> it
+            simplest != null -> it + List((minLength - it.size).coerceAtLeast(0)) { simplest }
+            it.size >= minLength -> it
             else -> null // this string is too short, so filter it out
          }
-      }.distinct()
+      }.map { it.joinToString("") }.distinct()
    }
 
-   private fun simplerVariants(value: String, simplestChar: Char): List<String> =
+   private fun simplerVariants(value: List<String>, simplest: String): List<List<String>> =
       listOfNotNull(
-         // replace the first and last chars that aren't simplestChar with simplestChar
-         replace(value, simplestChar, value.indexOfFirst { it != simplestChar }),
-         replace(value, simplestChar, value.indexOfLast { it != simplestChar }),
+         // replace the first and last codepoints that aren't simplest with simplest
+         replace(value, simplest, value.indexOfFirst { it != simplest }),
+         replace(value, simplest, value.indexOfLast { it != simplest }),
       )
 
-   private fun shorterVariants(value: String) =
+   private fun shorterVariants(value: List<String>) =
       listOf(
-         value.take(value.length / 2 + value.length % 2),
-         value.takeLast(value.length / 2),
+         value.take(value.size / 2 + value.size % 2),
+         value.takeLast(value.size / 2),
          value.drop(1),
          value.dropLast(1),
       )
 
-   private fun replace(value: String, newChar: Char, index: Int) =
-      if (index == -1) null else value.replaceRange(index..index, newChar.toString())
+   private fun replace(value: List<String>, simplest: String, index: Int) =
+      if (index == -1) null else value.toMutableList().also { it[index] = simplest }
+
+   private fun String.splitIntoCodepoints(): List<String> {
+      val codepoints = ArrayList<String>(length)
+      var i = 0
+      while (i < length) {
+         val end = if (this[i].isHighSurrogate() && i + 1 < length && this[i + 1].isLowSurrogate()) i + 2 else i + 1
+         codepoints.add(substring(i, end))
+         i = end
+      }
+      return codepoints
+   }
 }
 
 fun Arb.Companion.upperLowerCase(s: String): Arb<String> {
