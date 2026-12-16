@@ -15,7 +15,7 @@ jobs:
    check:
       name: "Check (${{ matrix.name }})"
       runs-on: ${{ matrix.os }}
-      if: github.event_name == 'schedule' && github.repository == 'kotest/kotest'
+      if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.repository == 'kotest/kotest'
       continue-on-error: false
       strategy:
          matrix:

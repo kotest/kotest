@@ -1,15 +1,9 @@
 package com.sksamuel.kotest.tests.concurrency
 
-import io.kotest.assertions.nondeterministic.eventually
-import io.kotest.assertions.nondeterministic.eventuallyConfig
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.concurrency.TestExecutionMode
-import io.kotest.matchers.comparables.shouldBeLessThan
-import io.kotest.matchers.ints.shouldBeGreaterThan
 import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 // TestExecutionMode.Concurrent only makes
 // ROOT-level items (including containers) race for the concurrency slot; tests nested inside the
@@ -31,31 +25,18 @@ class ConcurrentContainersWithNestedTestsTest : FunSpec({
 
    testExecutionMode = TestExecutionMode.Concurrent
 
+   val window = BlockingWindow()
+
    context("container with a genuinely blocking nested test") {
       test("a genuinely blocking call in one test") {
          delay(300) // let the polling container start first
-         blockCurrentThread(3.seconds)
+         window.block(3.seconds)
       }
    }
 
    context("container with a nested polling test") {
       test("should not starve eventually() in a concurrently running test") {
-         var attempts = 0
-         val start = TimeSource.Monotonic.markNow()
-
-         runCatching {
-            eventually(eventuallyConfig {
-               duration = 2.seconds
-               interval = 100.milliseconds
-            }) {
-               attempts++
-               error("keep polling")
-            }
-         }
-
-         val elapsed = start.elapsedNow()
-         elapsed shouldBeLessThan 2500.milliseconds
-         attempts shouldBeGreaterThan 10
+         window.shouldKeepPollingWhileBlocked()
       }
    }
 })
