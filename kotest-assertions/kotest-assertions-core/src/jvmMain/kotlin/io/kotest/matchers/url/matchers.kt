@@ -91,7 +91,7 @@ fun URL.shouldNotHaveParameterValue(key: String, value: String) = this shouldNot
 
 fun haveParameterValue(key: String, v: String) = object : Matcher<URL> {
    override fun test(value: URL) = MatcherResult(
-      value.query?.split("&")?.find { it.split("=").first() == key } == "$key=$v",
+      value.query?.split("&")?.any { it == "$key=$v" } == true,
       { "URL $value should have query parameter $key=$v" },
       { "URL $value should not have query parameter $key=$v" }
    )
