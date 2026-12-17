@@ -71,6 +71,8 @@ fun <T> matchInOrder(assertions: List<(T) -> Unit>, allowGaps: Boolean): Matcher
 
       val originalMode = errorCollector.getCollectionMode()
       try {
+         errorCollector.setCollectionMode(ErrorCollectionMode.Hard)
+
          data class MatchInOrderSubsetProblem(
             val atIndex: Int,
             val problem: String,
