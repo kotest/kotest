@@ -2,7 +2,7 @@
 
 ## What is Kotest
 
-Kotest is a Kotlin Multiplatform testing framework comprising three pillars: a test framework with 9+ spec styles, an assertion/matchers library, and a property-based testing engine. It targets JVM, JS, WasmJS, WasmWASI, and all major Native platforms (Linux, macOS, Windows, iOS, tvOS, watchOS).
+Kotest is a Kotlin Multiplatform testing framework comprising three pillars: a test framework with 9 spec styles, an assertion/matchers library, and a property-based testing engine. It targets JVM, JS, WasmJS, WasmWASI, and all major Native platforms (Linux, macOS, Windows, iOS, tvOS, watchOS).
 
 ## Build and Test
 
@@ -43,6 +43,7 @@ kotest-assertions/
   kotest-assertions-json/              # JSON matchers
   kotest-assertions-ktor/             # Ktor HTTP matchers
   kotest-assertions-arrow/            # Arrow matchers
+  kotest-assertions-arrow-fx-coroutines/ # Arrow Fx matchers (ExitCase, Resource)
   kotest-assertions-compiler/         # Compile-time assertion matchers
   kotest-assertions-table/            # Legacy data/table testing from kotest 4.x
   kotest-assertions-konform/          # Konform validation matchers
@@ -53,6 +54,7 @@ kotest-property/                       # Property testing: Gen, Arb, Exhaustive,
   kotest-property-lifecycle/          # Property testing + framework lifecycle integration
   kotest-property-permutations/       # 6.0+ permutations DSL
   kotest-property-arrow/              # Arrow generators
+  kotest-property-arrow-optics/       # Arrow Optics laws (Iso, Lens, Optional, Prism, Traversal)
   kotest-property-datetime/           # kotlinx-datetime generators
 kotest-extensions/                     # Third-party integrations (Spring, Testcontainers, Allure, Koin, etc.)
 kotest-runner/
@@ -79,7 +81,7 @@ skills/kotest/                        # User-facing AI agent skill (SKILL.md + r
 ## Key Architectural Concepts
 
 ### Spec Styles
-Each spec style (FunSpec, StringSpec, BehaviorSpec, DescribeSpec, ShouldSpec, WordSpec, FreeSpec, FeatureSpec, ExpectSpec) is an abstract class that extends `DslDrivenSpec -> Spec`. The DSL is injected via scope interfaces (e.g., `FunSpecRootScope`) which define the test registration methods. All styles are functionally equivalent -- they differ only in DSL syntax.
+Each spec style (FunSpec, StringSpec, BehaviorSpec, DescribeSpec, ShouldSpec, WordSpec, FreeSpec, FeatureSpec, ExpectSpec) is an abstract class that extends `AbstractSpec -> DslDrivenSpec -> Spec`. The DSL is injected via scope interfaces (e.g., `FunSpecRootScope`) which define the test registration methods. All styles are functionally equivalent -- they differ only in DSL syntax.
 
 ### Matcher Architecture
 The `Matcher<T>` interface has a single `test(value: T): MatcherResult` method. Results come in three variants:
@@ -99,11 +101,11 @@ Extensions modify engine behavior (they intercept and can alter execution). List
 Global config is via a class extending `AbstractProjectConfig` at `io.kotest.provided.ProjectConfig`. Supports isolation modes, concurrency settings, timeouts, assertion modes, test ordering, and more. On JVM, the config class FQN can be overridden with `kotest.framework.config.fqn` system property.
 
 ### Conditional Module Inclusion
-`settings.gradle.kts` conditionally includes modules based on CI/OS/branch. JVM-only modules skip non-Linux CI. Linux-only extensions (Spring, Testcontainers, Allure, etc.) only build on Linux runners or locally.
+`settings.gradle.kts` conditionally includes modules based on CI/OS/branch. JVM-only modules are skipped on non-Linux runners for PR builds (they still run on any runner for `master` builds). Linux-only extensions (Spring, Testcontainers, Allure, etc.) only build on Linux runners or locally.
 
 ## Binary Compatibility
 
-The project uses [Kotlin Binary Compatibility Validator](https://github.com/kotlin/binary-compatibility-validator/). API dump files live in each module's `api/` directory. Any public API change requires running `./gradlew apiDump` and committing the updated `.api` files. The `@KotestInternal` annotation marks internal APIs excluded from validation.
+The project uses [Kotlin Binary Compatibility Validator](https://github.com/kotlin/binary-compatibility-validator/). API dump files live in each module's `api/` directory. Any public API change requires running `./gradlew apiDump` and committing the updated `.api` files. For PRs from branches in kotest/kotest (not forks), `update-api-dump.yml` runs `apiDump` when `validate-api` fails and pushes a "chore: update API dumps" commit to the PR branch, so pull before pushing again. The `@KotestInternal` annotation marks internal APIs excluded from validation.
 
 ## CI/CD
 
@@ -112,6 +114,10 @@ The project uses [Kotlin Binary Compatibility Validator](https://github.com/kotl
 - Documentation changes (under `documentation/`) skip test jobs and only validate the Docusaurus build.
 - The `Ci.kt` buildSrc file controls version computation and platform flags.
 - Releases publish to Maven Central via the nmcp aggregation plugin.
+- The IntelliJ plugin has its own workflow (`pr_intellij_plugin.yml`), a matrix of IntelliJ versions (`matrix.product`,
+  e.g. `IC-253`; some override the Kotlin version). Its jobs are separate from the `pr_main.yml` matrix.
+- Release notes live in GitHub Releases. The root `CHANGELOG.md` only points there and
+  `documentation/docs/changelog.md` stops at 6.0.2: don't add entries to either.
 
 ## Test Isolation
 
