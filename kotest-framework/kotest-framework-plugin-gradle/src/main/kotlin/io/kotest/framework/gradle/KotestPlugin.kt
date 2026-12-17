@@ -134,6 +134,8 @@ abstract class KotestPlugin : Plugin<Project> {
             // we can add new functions to this later without requiring users to make changes
             functions.add("io.kotest.matchers.shouldBe")
             functions.add("io.kotest.matchers.shouldNotBe")
+            functions.add("io.kotest.matchers.booleans.shouldBeTrue")
+            functions.add("io.kotest.matchers.booleans.shouldBeFalse")
          }
 
          // we add the assertions library for users to simplify configuration
