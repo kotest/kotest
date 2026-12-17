@@ -215,6 +215,24 @@ class YamlCompareOptionsTest : FunSpec({
          e.message shouldContain "At 'b' expected '9' but was '2'"
       }
 
+      test("PropertyOrder.Strict with FieldComparison.Lenient still requires expected fields to be present") {
+         val e = shouldFail {
+            """
+               a: 1
+               c: 3
+            """.trimIndent() shouldEqualYaml {
+               propertyOrder = PropertyOrder.Strict
+               fieldComparison = FieldComparison.Lenient
+               """
+                  a: 1
+                  b: 2
+                  c: 3
+               """.trimIndent()
+            }
+         }
+         e.message shouldContain "object was missing expected field(s) [b]"
+      }
+
       test("PropertyOrder.Lenient is the default") {
          """
             a: 1

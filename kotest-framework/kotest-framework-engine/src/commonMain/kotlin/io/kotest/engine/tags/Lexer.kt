@@ -12,7 +12,9 @@ class Lexer(private val input: String) {
 
    private fun readIdentifier(char: Char): Token {
       var lexeme = char.toString()
-      while (!eos() && peek() != ' ' && peek() != ')' && peek() != '(') {
+      // `&` and `|` are operators and are not allowed in tag names (see the tags docs), so they end an
+      // identifier like parens do
+      while (!eos() && peek() !in " ()&|") {
          lexeme += next()
       }
       return Token(

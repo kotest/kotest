@@ -2,6 +2,8 @@ package com.sksamuel.kotest.matchers.string
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
+import io.kotest.inspectors.forAll
+import io.kotest.matchers.string.UUIDVersion
 import io.kotest.matchers.string.shouldBeUUID
 import io.kotest.matchers.string.shouldNotBeUUID
 import io.kotest.property.Arb
@@ -29,6 +31,18 @@ class ShouldBeUUIDTest : FreeSpec({
       "Should fail for nil UUID if it should be considered invalid" {
          shouldThrow<AssertionError> { "00000000-0000-0000-0000-000000000000".shouldBeUUID(considerNilValid = false) }
          "00000000-0000-0000-0000-000000000000".shouldNotBeUUID(considerNilValid = false)
+      }
+
+      "Should fail for UUIDs whose variant is not the one of RFC 4122" {
+         listOf("0", "7", "c", "f").forAll { variant ->
+            val uuid = "123e4567-e89b-12d3-${variant}456-426655440000"
+            shouldThrow<AssertionError> { uuid.shouldBeUUID() }
+            shouldThrow<AssertionError> { uuid.shouldBeUUID(UUIDVersion.V1) }
+            uuid.shouldNotBeUUID()
+         }
+         listOf("8", "9", "a", "b").forAll { variant ->
+            "123e4567-e89b-12d3-${variant}456-426655440000".shouldBeUUID(UUIDVersion.V1)
+         }
       }
 
       "Should fail for strings" {

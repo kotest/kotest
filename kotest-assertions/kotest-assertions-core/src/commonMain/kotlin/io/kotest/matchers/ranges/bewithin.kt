@@ -12,7 +12,8 @@ import io.kotest.matchers.shouldNot
  * For instance, there are two `Int` numbers in range [2, 3], and both are in range [1, 3],
  * so the range [2, 3] is within range [1, 3].
  *
- * An empty range will always fail.
+ * An empty range on either side always fails. An empty [ClosedRange] such as `3..1` throws an
+ * [IllegalArgumentException].
  *
  * @see [shouldBeWithin]
  * @see [beWithin]
@@ -28,7 +29,8 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldBeWithin(range: ClosedRange<T
  * For instance, there are two `Int` numbers in [OpenEndRange] [1, 3), and both are in [ClosedRange] [1, 3],
  * so the range [1, 3) is within range [1, 2].
  *
- * An empty range will always fail.
+ * An empty [range] always fails. For an empty receiver such as [2, 2), only the bounds are compared,
+ * so [2, 2) is within [1, 3], but [5, 5) is not.
  *
  * @see [shouldBeWithin]
  * @see [beWithin]
@@ -56,6 +58,9 @@ inline infix fun <reified T : Comparable<T>> OpenEndRange<T>.shouldBeWithin(rang
  * For instance, there are two `Int` numbers in [ClosedRange] [1, 2], and both are in [OpenEndRange] [1, 3),
  * so the range [1, 2] is within range [1, 3).
  *
+ * An empty range on either side always fails. An empty [ClosedRange] such as `3..1` throws an
+ * [IllegalArgumentException].
+ *
  * @see [shouldBeWithin]
  * @see [beWithin]
  */
@@ -69,6 +74,9 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldBeWithin(range: OpenEndRange<
  * This means that every element in the range is in another range as well.
  * For instance, there are two `Int` numbers in [OpenEndRange] [1, 3), and both are in [OpenEndRange] [0, 3),
  * so the range [1, 3) is within range [0, 3).
+ *
+ * An empty [range] always fails. For an empty receiver such as [2, 2), only the bounds are compared,
+ * so [2, 2) is within [1, 3), but [5, 5) is not.
  *
  * @see [shouldBeWithin]
  * @see [beWithin]
@@ -84,7 +92,8 @@ infix fun <T : Comparable<T>> OpenEndRange<T>.shouldBeWithin(range: OpenEndRange
  * For instance, there are two `Int` numbers in [ClosedRange] [2, 3], and both are in [ClosedRange] [0, 3],
  * so the range [2, 3] is within range [0, 3].
  *
- * An empty range will always fail.
+ * An empty range on either side always fails. An empty [ClosedRange] such as `3..1` throws an
+ * [IllegalArgumentException].
  *
  * @see [shouldNotBeWithin]
  * @see [beWithin]
@@ -100,6 +109,9 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotBeWithin(range: ClosedRang
  * For instance, there are two `Int` numbers in [ClosedRange] [2, 3], and 3 is not in [OpenEndRange] [2, 3),
  * so the range [2, 3] is not within range [2, 3).
  *
+ * An empty range on either side always fails. An empty [ClosedRange] such as `3..1` throws an
+ * [IllegalArgumentException].
+ *
  * @see [shouldNotBeWithin]
  * @see [beWithin]
  */
@@ -114,7 +126,8 @@ infix fun <T : Comparable<T>> ClosedRange<T>.shouldNotBeWithin(range: OpenEndRan
  * For instance, there are two `Int` numbers in [OpenEndRange] [1, 3), and 2 is not in [ClosedRange] [0, 1],
  * so the range [1, 3) is not within range [0, 1].
  *
- * An empty range will always fail.
+ * An empty [range] always fails. For an empty receiver such as [2, 2), only the bounds are compared,
+ * so this assertion fails for [2, 2) against [1, 3], but passes for [5, 5).
  *
  * @see [shouldNotBeWithin]
  * @see [beWithin]
@@ -142,6 +155,9 @@ inline infix fun <reified T : Comparable<T>> OpenEndRange<T>.shouldNotBeWithin(r
  * This means that every element in the range is in another range.
  * For instance, there are two `Int` numbers in [OpenEndRange] [1, 3), and 2 is not in [OpenEndRange] [0, 2),
  * so the range [1, 3) is not within range [0, 2).
+ *
+ * An empty [range] always fails. For an empty receiver such as [2, 2), only the bounds are compared,
+ * so this assertion fails for [2, 2) against [1, 3), but passes for [5, 5).
  *
  * @see [shouldNotBeWithin]
  * @see [beWithin]

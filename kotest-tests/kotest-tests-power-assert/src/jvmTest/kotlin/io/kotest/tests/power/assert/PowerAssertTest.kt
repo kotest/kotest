@@ -2,6 +2,8 @@ package io.kotest.tests.power.assert
 
 import io.kotest.assertions.shouldFail
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.booleans.shouldBeFalse
+import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
@@ -36,6 +38,34 @@ expected:<orl> but was:<el>""".trim()
         ppl
 
 "ppl" should not equal "ppl" """.trim()
+      }
+
+      test("power assert should work with shouldBeTrue") {
+         val fruits = listOf("apple", "banana")
+         val error = shouldFail {
+            fruits.contains("cherry").shouldBeTrue()
+         }
+         error.message!!.trim() shouldBe """
+fruits.contains("cherry").shouldBeTrue()
+|      |
+|      false
+[apple, banana]
+
+false should equal true""".trim()
+      }
+
+      test("power assert should work with shouldBeFalse") {
+         val fruits = listOf("apple", "banana")
+         val error = shouldFail {
+            fruits.contains("apple").shouldBeFalse()
+         }
+         error.message!!.trim() shouldBe """
+fruits.contains("apple").shouldBeFalse()
+|      |
+|      true
+[apple, banana]
+
+true should equal false""".trim()
       }
    }
 }
