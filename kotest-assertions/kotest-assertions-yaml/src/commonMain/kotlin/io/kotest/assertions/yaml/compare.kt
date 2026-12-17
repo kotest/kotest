@@ -180,9 +180,13 @@ private fun compareYamlMaps(
                   if (a.first != e.value.first)
                      add(YamlError.NameOrderDiff(path, e.index, e.value.first, a.first))
                }
+               // With FieldComparison.Lenient only extra keys are allowed, so missing keys are reported here.
                expectedEntries.forEach { (key, e) ->
-                  actualEntriesByKey[key]?.let { a ->
-                     addAll(compare(path + key, e, a, options))
+                  val a = actualEntriesByKey[key]
+                  when {
+                     a != null -> addAll(compare(path + key, e, a, options))
+                     options.fieldComparison == FieldComparison.Lenient ->
+                        add(YamlError.ObjectMissingKeys(path, setOf(key)))
                   }
                }
             }
