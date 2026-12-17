@@ -1867,7 +1867,7 @@ fun within(temporalAmount: TemporalAmount, date: ZonedDateTime): Matcher<ZonedDa
    override fun test(value: ZonedDateTime): MatcherResult {
       val start = date.minus(temporalAmount)
       val end = date.plus(temporalAmount)
-      val passed = start == value || end == value || start.isBefore(value) && end.isAfter(value)
+      val passed = start.isEqual(value) || end.isEqual(value) || start.isBefore(value) && end.isAfter(value)
       return MatcherResult(
          passed,
          { "$value should be within $temporalAmount of $date" },
@@ -1953,7 +1953,7 @@ fun within(temporalAmount: TemporalAmount, date: OffsetDateTime): Matcher<Offset
    override fun test(value: OffsetDateTime): MatcherResult {
       val start = date.minus(temporalAmount)
       val end = date.plus(temporalAmount)
-      val passed = start == value || end == value || start.isBefore(value) && end.isAfter(value)
+      val passed = start.isEqual(value) || end.isEqual(value) || start.isBefore(value) && end.isAfter(value)
       return MatcherResult(
          passed,
          { "$value should be within $temporalAmount of $date" },
