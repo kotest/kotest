@@ -161,6 +161,9 @@ Rules:
   `kotest-property/kotest-property-permutations/src/jvmTest`, which has engine + assertions-core + property), run
   `compileTestKotlinJvm -PjvmOnly=true`, then delete the file.
 - Gradle does not forward `-D` to test JVMs; show `KOTEST_*` env vars or `systemProperty(...)` on the test task.
-- Note the version when behaviour differs between releases users are likely on (e.g. "6.2+", "≤ 6.2.6").
+- In the skill, note the version when behaviour differs between releases users are likely on (e.g. "6.2+", "≤ 6.2.6"):
+  one skill serves users on every version.
 - Don't bump `.claude-plugin/*.json` versions — `release_all.yml` does that on release.
 - Mirror user-facing doc fixes into `documentation/docs/` (and the latest `versioned_docs/` if it applies).
+  Docs are cut per version, so never mention versions there ("6.3+", "earlier versions did X"): `docs/` states
+  current behaviour, and each `versioned_docs/version-X` copy states X's behaviour.
