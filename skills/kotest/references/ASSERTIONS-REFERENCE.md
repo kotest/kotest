@@ -343,6 +343,42 @@ retry(maxRetry = 3, timeout = 10.seconds, delay = 1.seconds) {        // fixed n
 
 ---
 
+## Race Conditions (JVM)
+
+`runInParallel` runs each task on its own thread. `runner.await()` is a barrier: every task waits there until all
+tasks reach it, so you can force an interleaving instead of hoping for one.
+
+```kotlin
+import io.kotest.raceConditions.ParallelRunner
+import io.kotest.raceConditions.ParallelRunner.Companion.runInParallel
+
+runInParallel(
+   { runner: ParallelRunner ->
+      val seen = counter.get()
+      runner.await()                 // both tasks read before either writes
+      counter.set(seen + 1)
+   },
+   { runner: ParallelRunner ->
+      val seen = counter.get()
+      runner.await()
+      counter.set(seen + 1)
+   },
+)
+counter.get() shouldBe 1             // lost update reproduced
+
+runInParallel(5000L, { runner -> /* slow setup */ runner.await() }, { runner -> runner.await() })  // 6.3+
+```
+
+- `await()` times out after 1 second by default (`TimeoutException`; tasks still waiting then get
+  `BrokenBarrierException`). Pass a longer timeout in ms as the first argument (6.3+) or use
+  `ParallelRunner(timeoutInMs, task1, task2).run()` on older versions.
+- 6.3+: an exception or failed assertion in a task fails `runInParallel` once all tasks finish. The first failure
+  by task order is thrown, the others are suppressed, and barrier exceptions only win if nothing else failed.
+- Before 6.3, exceptions thrown in a task are printed to stderr and **swallowed**: the test can pass. Catch inside
+  each task, collect into a thread-safe list, and assert it is empty afterwards.
+
+---
+
 ## Custom Matchers
 
 ```kotlin
