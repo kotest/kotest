@@ -239,6 +239,32 @@ map.shouldMatchAll("k1" to { it shouldBe "v1" })
 map.shouldMatchExactly("k1" to { it shouldBe "v1" })
 ```
 
+## URLs and URIs (JVM)
+
+```kotlin
+import io.kotest.matchers.url.*            // java.net.URL
+import io.kotest.matchers.uri.*            // java.net.URI
+
+url shouldHaveProtocol "https"; url shouldHaveHost "example.com"; url shouldHavePort 8080
+url shouldHaveAuthority "example.com:8080"; url shouldHavePath "/search"
+url shouldHaveQuery "tag=a&tag=b"; url shouldHaveRef "top"
+url shouldHaveParameter "tag"              // key present, any value
+url.shouldHaveParameterValue("tag", "b")   // any occurrence of a repeated key matches (6.3+; 6.2.x and earlier check only the first)
+url.shouldBeOpaque()
+
+uri shouldHaveScheme "https"; uri shouldHaveHost "example.com"; uri shouldHavePort 8080
+uri shouldHaveAuthority "example.com:8080"; uri shouldHavePath "/search"
+uri shouldHaveQuery "tag=a&tag=b"; uri shouldHaveFragment "top"
+uri shouldHaveParameter "tag"
+uri.shouldBeOpaque()
+```
+
+- URL matchers compare the raw query (`?q=a%20b` has the value `a%20b`); URI matchers compare the decoded
+  `URI.query` and `URI.path`.
+- There is no `URI.shouldHaveParameterValue`: use `uri.toURL().shouldHaveParameterValue(...)`.
+- With both packages star-imported, the matcher factories (`haveHost(...)`, `beOpaque()`, ...) are ambiguous; use the
+  `shouldXxx` extensions, or import only one package.
+
 ---
 
 ## Inspectors

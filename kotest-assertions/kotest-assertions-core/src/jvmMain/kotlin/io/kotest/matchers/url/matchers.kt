@@ -86,12 +86,32 @@ fun haveParameter(key: String) = object : Matcher<URL> {
    )
 }
 
+/**
+ * Asserts that the query string of this URL contains the parameter [key] with the given [value].
+ *
+ * When [key] is repeated, as in `?tag=a&tag=b`, it is enough for one of its occurrences to have [value].
+ * The query is compared as written, without URL-decoding, so `?q=a%20b` has the value `a%20b`, not `a b`.
+ *
+ * @see haveParameterValue
+ */
 fun URL.shouldHaveParameterValue(key: String, value: String) = this should haveParameterValue(key, value)
+
+/**
+ * Asserts that no occurrence of the parameter [key] in the query string of this URL has the given [value].
+ *
+ * @see haveParameterValue
+ */
 fun URL.shouldNotHaveParameterValue(key: String, value: String) = this shouldNot haveParameterValue(key, value)
 
+/**
+ * Matches a URL whose query string contains a `key=v` pair. Any occurrence of a repeated [key] can match,
+ * and the query is compared as written, without URL-decoding.
+ */
 fun haveParameterValue(key: String, v: String) = object : Matcher<URL> {
+   private val expected = "$key=$v"
+
    override fun test(value: URL) = MatcherResult(
-      value.query?.split("&")?.any { it == "$key=$v" } == true,
+      value.query?.split("&")?.any { it == expected } == true,
       { "URL $value should have query parameter $key=$v" },
       { "URL $value should not have query parameter $key=$v" }
    )
