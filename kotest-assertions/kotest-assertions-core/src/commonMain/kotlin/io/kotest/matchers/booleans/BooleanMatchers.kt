@@ -1,5 +1,6 @@
 package io.kotest.matchers.booleans
 
+import io.kotest.assertions.withClue
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
 import io.kotest.matchers.should
@@ -33,6 +34,26 @@ fun Boolean?.shouldBeTrue(): Boolean {
    this should beTrue()
    return this!!
 }
+
+/**
+ * Asserts that this [Boolean] is true
+ *
+ * This version is used by the power-assert plugin to add extra information to the error message.
+ *
+ * @see [Boolean?.shouldBeTrue]
+ */
+@OptIn(ExperimentalContracts::class)
+fun Boolean?.shouldBeTrue(msg: String): Boolean {
+   contract {
+      returns() implies (this@shouldBeTrue != null)
+   }
+
+   withClue(msg) {
+      this should beTrue()
+   }
+   return this!!
+}
+
 /**
  * Asserts that this [Boolean] is not true
  *
@@ -79,6 +100,25 @@ fun Boolean?.shouldBeFalse(): Boolean {
    }
 
    this should beFalse()
+   return this!!
+}
+
+/**
+ * Asserts that this [Boolean] is false
+ *
+ * This version is used by the power-assert plugin to add extra information to the error message.
+ *
+ * @see [Boolean?.shouldBeFalse]
+ */
+@OptIn(ExperimentalContracts::class)
+fun Boolean?.shouldBeFalse(msg: String): Boolean {
+   contract {
+      returns() implies (this@shouldBeFalse != null)
+   }
+
+   withClue(msg) {
+      this should beFalse()
+   }
    return this!!
 }
 

@@ -322,6 +322,30 @@ class DateMatchersTest : StringSpec() {
       LocalDateTime.of(2014, 1, 2, 3, 2, 1).atOffset(ZoneOffset.UTC).shouldNotBeWithin(Duration.ofDays(1), LocalDateTime.of(2014, 2, 1, 3, 2, 1).atOffset(ZoneOffset.UTC))
     }
 
+    "ZonedDateTime within includes the boundary instants when the zone differs" {
+      val date = LocalDateTime.of(2014, 1, 2, 10, 0).atZone(ZoneId.of("Z"))
+      // 2014-01-02T11:00Z and 2014-01-02T09:00Z, the ends of the window, in other zones
+      val end = LocalDateTime.of(2014, 1, 2, 12, 0).atZone(ZoneId.of("Europe/Paris"))
+      val start = LocalDateTime.of(2014, 1, 2, 4, 0).atZone(ZoneId.of("America/New_York"))
+
+      end.shouldBeWithin(Duration.ofHours(1), date)
+      start.shouldBeWithin(Duration.ofHours(1), date)
+      end.plusNanos(1).shouldNotBeWithin(Duration.ofHours(1), date)
+      start.minusNanos(1).shouldNotBeWithin(Duration.ofHours(1), date)
+    }
+
+    "OffsetDateTime within includes the boundary instants when the offset differs" {
+      val date = LocalDateTime.of(2014, 1, 2, 10, 0).atOffset(ZoneOffset.UTC)
+      // 2014-01-02T11:00Z and 2014-01-02T09:00Z, the ends of the window, at other offsets
+      val end = LocalDateTime.of(2014, 1, 2, 12, 0).atOffset(ZoneOffset.ofHours(1))
+      val start = LocalDateTime.of(2014, 1, 2, 4, 0).atOffset(ZoneOffset.ofHours(-5))
+
+      end.shouldBeWithin(Duration.ofHours(1), date)
+      start.shouldBeWithin(Duration.ofHours(1), date)
+      end.plusNanos(1).shouldNotBeWithin(Duration.ofHours(1), date)
+      start.minusNanos(1).shouldNotBeWithin(Duration.ofHours(1), date)
+    }
+
     "LocalTime shouldBe between" {
       LocalTime.of(14, 20, 50, 1000).shouldBeBetween(LocalTime.of(14, 20, 49), LocalTime.of(14, 20, 51))
       LocalTime.of(14, 20, 50, 1000).shouldNotBeBetween(LocalTime.of(14, 20, 51), LocalTime.of(14, 20, 52))
