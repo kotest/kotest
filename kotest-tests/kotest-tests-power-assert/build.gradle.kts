@@ -24,5 +24,7 @@ powerAssert {
    functions = listOf(
       "io.kotest.matchers.shouldBe",
       "io.kotest.matchers.shouldNotBe",
+      "io.kotest.matchers.booleans.shouldBeTrue",
+      "io.kotest.matchers.booleans.shouldBeFalse",
    )
 }
