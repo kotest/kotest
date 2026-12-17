@@ -74,11 +74,7 @@ fun main(args: Array<String>) {
       ?: launcherArgs[LauncherArgs.ARG_SPEC]
       ?: error("The ${LauncherArgs.ARG_SPECS} arg must be provided")
 
-   @Suppress("UNCHECKED_CAST")
-   val classes = when (specsArg) {
-      "scan" -> SpecScanner.scan()
-      else -> specsArg.split(';').map { Class.forName(it).kotlin as KClass<out Spec> }
-   }
+   val classes = specClasses(specsArg)
 
    // we support --include to support an exact descriptor path as a way to run a single test
    val descriptorFilter = buildIncludeFilter(launcherArgs)
@@ -151,3 +147,21 @@ private fun buildKotest5DescriptorFilter(launcherArgs: Map<String, String>): Inc
       }
    }
 }
+
+/**
+ * Loads the spec classes named by the --specs arg, or found by classpath scanning when it is `scan`.
+ *
+ * The classes are loaded without being initialized, so that a spec the engine skips, for example
+ * one annotated with `@DoNotDiscover` or `@Ignored`, is never instantiated. For an `object` spec,
+ * initializing the class would create the instance and run its initializer.
+ */
+@Suppress("UNCHECKED_CAST")
+internal fun specClasses(specsArg: String): List<KClass<out Spec>> = when (specsArg) {
+   "scan" -> SpecScanner.scan()
+   else -> specsArg.split(';').map { loadClass(it).kotlin as KClass<out Spec> }
+}
+
+/**
+ * Loads the class [name] without initializing it.
+ */
+internal fun loadClass(name: String): Class<*> = Class.forName(name, false, LauncherArgs::class.java.classLoader)

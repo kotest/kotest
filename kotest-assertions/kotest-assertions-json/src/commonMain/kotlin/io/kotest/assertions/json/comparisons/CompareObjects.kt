@@ -45,9 +45,14 @@ internal fun compareObjects(
                expected.elements.entries.withIndex().zip(actual.elements.entries).forEach { (e, a) ->
                   if (a.key != e.value.key) add(JsonError.NameOrderDiff(path, e.index, e.value.key, a.key))
                }
+               // With FieldComparison.Lenient only extra keys are allowed, so missing keys are reported here.
                expected.elements.entries.forEach { (name, e) ->
                   val a = actual.elements[name]
-                  if (a != null) addAll(compare(path + name, e, a, options))
+                  when {
+                     a != null -> addAll(compare(path + name, e, a, options))
+                     options.fieldComparison == FieldComparison.Lenient ->
+                        add(JsonError.ObjectMissingKeys(path, setOf(name)))
+                  }
                }
             }
          }

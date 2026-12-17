@@ -35,7 +35,7 @@ object SpecScanner {
                .filter { it.isStandardClass } // excludes interfaces and annotations
                .filterNot { it.isAbstract }   // only concrete specs can be instantiated
                .filterNot { it.isPrivate }    // private specs cannot be instantiated by the engine
-               .map { Class.forName(it.name).kotlin }
+               .map { loadClass(it.name).kotlin } // without initializing, see specClasses
                .filterIsInstance<KClass<out Spec>>()
          }
    }

@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.matchers.url
 
+import io.kotest.assertions.shouldFail
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldNot
@@ -104,6 +105,15 @@ class UrlMatchersTest : WordSpec() {
             URL("https://hostname:90?key=value").shouldHaveParameterValue("key", "value")
             URL("https://hostname:90?key=value") should haveParameterValue("key", "value")
             URL("https://hostname:90?key=value").shouldNotHaveParameterValue("key", "wibble")
+         }
+         "find the value when the parameter is repeated" {
+            URL("https://hostname:90?tag=a&tag=b").shouldHaveParameterValue("tag", "a")
+            URL("https://hostname:90?tag=a&tag=b").shouldHaveParameterValue("tag", "b")
+            URL("https://hostname:90?tag=a&tag=b") should haveParameterValue("tag", "b")
+            URL("https://hostname:90?tag=a&tag=b").shouldNotHaveParameterValue("tag", "c")
+            shouldFail {
+               URL("https://hostname:90?tag=a&tag=b").shouldNotHaveParameterValue("tag", "b")
+            }
          }
       }
 

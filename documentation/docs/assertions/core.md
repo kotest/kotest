@@ -238,6 +238,19 @@ Collections: also see [inspectors](inspectors.md) which are useful ways to test 
 | `uri.shouldHaveQuery(fragment)`     | Asserts that the uri has the given query.                         |
 | `uri.shouldHaveScheme(scheme)`      | Asserts that the uri has the given scheme.                        |
 
+| URLs                                       |                                                                                                                                                                |
+|--------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `url.shouldBeOpaque()`                     | Asserts that the url is opaque.                                                                                                                                |
+| `url.shouldHaveAuthority(authority)`       | Asserts that the url has the given authority.                                                                                                                  |
+| `url.shouldHaveHost(host)`                 | Asserts that the url has the given hostname.                                                                                                                   |
+| `url.shouldHaveParameter(key)`             | Asserts that the url's query string contains the given parameter.                                                                                              |
+| `url.shouldHaveParameterValue(key, value)` | Asserts that the url's query string contains the pair `key=value`. If the key is repeated, any occurrence can match. Values are compared without URL-decoding. |
+| `url.shouldHavePath(path)`                 | Asserts that the url has the given path.                                                                                                                       |
+| `url.shouldHavePort(port)`                 | Asserts that the url has the given port.                                                                                                                       |
+| `url.shouldHaveProtocol(protocol)`         | Asserts that the url has the given protocol.                                                                                                                   |
+| `url.shouldHaveQuery(query)`               | Asserts that the url has the given query.                                                                                                                      |
+| `url.shouldHaveRef(ref)`                   | Asserts that the url has the given ref (fragment).                                                                                                             |
+
 | Files                                              |                                                                                                       |
 |----------------------------------------------------|-------------------------------------------------------------------------------------------------------|
 | `file.shouldBeAbsolute()`                          | Asserts that the file represents an absolute path.                                                    |
