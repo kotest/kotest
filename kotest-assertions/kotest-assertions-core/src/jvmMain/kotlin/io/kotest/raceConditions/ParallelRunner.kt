@@ -41,7 +41,7 @@ class ParallelRunner(
       }
       threads.forEach { it.join() }
 
-      val thrown = failures.filterNotNull().distinct()
+      val thrown = failures.filterNotNull()
       val primary = thrown.firstOrNull { !it.isBarrierFailure() } ?: thrown.firstOrNull() ?: return
       thrown.filter { it !== primary }.forEach(primary::addSuppressed)
       throw primary
