@@ -93,11 +93,16 @@ dependencies {
 }
 ```
 
-3. Configure which assertion functions should be enhanced with Power Assert, which in this case is the Kotest `shouldBe`
-   matchers:
+3. Configure which assertion functions should be enhanced with Power Assert. Kotest supports `shouldBe`, `shouldNotBe`,
+   `shouldBeTrue` and `shouldBeFalse`:
 
 ```kotlin
 powerAssert {
-  functions = listOf("io.kotest.matchers.shouldBe")
+  functions = listOf(
+    "io.kotest.matchers.shouldBe",
+    "io.kotest.matchers.shouldNotBe",
+    "io.kotest.matchers.booleans.shouldBeTrue",
+    "io.kotest.matchers.booleans.shouldBeFalse",
+  )
 }
 ```
