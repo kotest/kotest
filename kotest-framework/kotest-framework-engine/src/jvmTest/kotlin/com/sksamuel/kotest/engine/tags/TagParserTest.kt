@@ -1,11 +1,14 @@
 package com.sksamuel.kotest.engine.tags
 
+import io.kotest.core.NamedTag
 import io.kotest.core.annotation.EnabledIf
 import io.kotest.core.annotation.LinuxOnlyGithubCondition
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.tags.Expression
 import io.kotest.engine.tags.Parser
 import io.kotest.engine.tags.expression
+import io.kotest.engine.tags.isActive
+import io.kotest.inspectors.forAll
 import io.kotest.matchers.shouldBe
 
 @EnabledIf(LinuxOnlyGithubCondition::class)
@@ -56,6 +59,34 @@ class TagParserTest : FunSpec() {
             ),
             Expression.Identifier("thattag")
          )
+      }
+
+      // `&` and `|` cannot be part of a tag name, so spaces around them are optional
+      test("operators without surrounding spaces") {
+         listOf("a&b", "a& b", "a &b").forAll {
+            Parser.from(it).expression() shouldBe Parser.from("a & b").expression()
+         }
+         listOf("a|b", "a| b", "a |b").forAll {
+            Parser.from(it).expression() shouldBe Parser.from("a | b").expression()
+         }
+         Parser.from("!a&!b").expression() shouldBe Parser.from("!a & !b").expression()
+         Parser.from("(a|b)&!c|d").expression() shouldBe Parser.from("(a | b) & !c | d").expression()
+         Parser.from("a&(b|c)").expression() shouldBe Parser.from("a & (b | c)").expression()
+      }
+
+      // the IntelliJ plugin generates tags like these for data tests
+      test("operators without surrounding spaces next to tags with dots") {
+         Parser.from("kotest.data.10&!kotest.data.15").expression() shouldBe Expression.And(
+            Expression.Identifier("kotest.data.10"),
+            Expression.Not(Expression.Identifier("kotest.data.15"))
+         )
+      }
+
+      test("exclusions without surrounding spaces should exclude each tag") {
+         val expr = Parser.from("!slow&!flaky").expression()
+         expr.isActive(NamedTag("slow")) shouldBe false
+         expr.isActive(NamedTag("flaky")) shouldBe false
+         expr.isActive(NamedTag("fast")) shouldBe true
       }
 
       test("odd characters") {
