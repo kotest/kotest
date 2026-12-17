@@ -79,9 +79,9 @@ class ProjectConfig : AbstractProjectConfig() {
 
 ## Scope of the test dispatcher
 
-The test dispatcher is installed per test case: each test runs in its own `runTest` block, and unless a dispatcher is shared explicitly (see below), each test gets its own scheduler. Virtual time and any coroutines started on one test's scheduler do not carry over to the next test.
+The test dispatcher is installed per root test: each root test runs in its own `runTest` block, and unless a dispatcher is shared explicitly (see below), each root test gets its own scheduler. Nested tests run inside their root test's `runTest` block and share its scheduler. Virtual time and any coroutines started on one root test's scheduler do not carry over to the next root test.
 
-Lifecycle callbacks — such as `beforeSpec`, `afterSpec`, `beforeTest`, and `afterTest` — run outside that per-test `runTest` block. Their ambient `coroutineContext` contains Kotest's spec-level event loop dispatcher, not a `TestDispatcher`, so `testCoroutineScheduler` is not available there.
+Lifecycle callbacks such as `beforeSpec`, `afterSpec`, `beforeTest` and `afterTest` run outside that `runTest` block. For a root test, their ambient `coroutineContext` contains Kotest's spec-level event loop dispatcher, not a `TestDispatcher`, so `testCoroutineScheduler` is not available there. `beforeInvocation` and `afterInvocation` are the exception: they run inside `runTest` (see [below](#per-test-main-dispatcher-with-beforeinvocation)).
 
 
 ## Dispatchers.setMain and lifecycle callbacks
@@ -118,3 +118,43 @@ class ViewModelTest : FunSpec({
 ```
 
 When `Dispatchers.Main` is a `TestDispatcher`, `runTest` reuses that dispatcher and its scheduler, so every test in the spec advances the same virtual clock through `testCoroutineScheduler` — including the coroutines started in `beforeSpec`. This is why the working example above can drive an eagerly collected `stateIn` chain from inside each test, while the commented-out version cannot.
+
+
+## Per-test Main dispatcher with beforeInvocation
+
+The pattern above shares one scheduler across the whole spec. If each test creates its own `Main`-bound components and should start from a fresh scheduler, install `Main` in `beforeInvocation` instead. Unlike `beforeTest`, `beforeInvocation` and `afterInvocation` run inside the test's `runTest` block, so the ambient `coroutineContext` carries the test's scheduler:
+
+```kotlin
+import io.kotest.core.test.testCoroutineScheduler
+import kotlinx.coroutines.currentCoroutineContext
+
+class ViewModelTest : BehaviorSpec({
+   coroutineTestScope = true
+
+   beforeInvocation { testCase, _ ->
+      if (testCase.parent == null) {
+         Dispatchers.setMain(StandardTestDispatcher(currentCoroutineContext().testCoroutineScheduler))
+      }
+   }
+   afterInvocation { testCase, _ ->
+      if (testCase.parent == null) Dispatchers.resetMain()
+   }
+
+   Given("a view model") {
+      val viewModel = MyViewModel()
+      viewModel.onBackPressed()
+      testCoroutineScheduler.advanceUntilIdle()
+      viewModel.uiState.value shouldBe Page(1)
+
+      When("going back again") {
+         // ...
+      }
+   }
+})
+```
+
+Only root tests set and reset `Main`. Nested tests already share their root test's scheduler, and resetting `Main` after a nested test would leave the rest of the enclosing container without a `Main` dispatcher.
+
+This pattern works with the `SingleInstance`, `InstancePerRoot` and `InstancePerLeaf` isolation modes. It does not work with `InstancePerTest`: there, a nested test re-runs its root test in a new spec instance while the outer instance is still running, and the inner root test resets `Main` before the outer one has finished.
+
+`Dispatchers.Main` is global, so with either pattern, specs that replace it should not run concurrently with other specs that use it.
