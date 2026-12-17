@@ -381,7 +381,7 @@ Compose with `beA and beB`, `beA or beB`, and adapt with `matcher.contramap<User
 
 ## Power Assert
 
-Shows each sub-expression's value when a `shouldBe` fails.
+Shows each sub-expression's value when `shouldBe` fails (6.3+: also `shouldNotBe`, `shouldBeTrue`, `shouldBeFalse`).
 
 ```kotlin
 // Kotest Gradle plugin 6.2+: configures the Kotlin power-assert plugin for you
@@ -391,7 +391,15 @@ kotest {
 
 // or manually
 plugins { id("org.jetbrains.kotlin.plugin.power-assert") version "<kotlin-version>" }
-powerAssert { functions = listOf("io.kotest.matchers.shouldBe") }
+powerAssert {
+   functions = listOf(
+      "io.kotest.matchers.shouldBe",
+      // 6.3+
+      "io.kotest.matchers.shouldNotBe",
+      "io.kotest.matchers.booleans.shouldBeTrue",
+      "io.kotest.matchers.booleans.shouldBeFalse",
+   )
+}
 ```
 
 ---

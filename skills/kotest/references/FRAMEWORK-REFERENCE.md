@@ -394,7 +394,7 @@ kotest {
    kotestVersion          // read-only (6.2.6): the plugin's Kotest version, to keep artifacts aligned
    customGradleTask = false       // true = run JVM tests via `jvmKotest`/`kotest` task instead of Test task
    alwaysRerunTests = true        // @ExperimentalKotest: disable Gradle up-to-date caching for tests
-   enablePowerAssert = true       // @ExperimentalKotest (6.2): wire Power Assert for shouldBe
+   enablePowerAssert = true       // @ExperimentalKotest (6.2): wire Power Assert for shouldBe (6.3+: also shouldNotBe, shouldBeTrue, shouldBeFalse)
    truncateTestNamesInGradle = true  // Gradle 9.3+ long test path fix
    showIgnoreReasons = true
 }
