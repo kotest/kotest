@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.matchers.collections
 
+import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.equals.Equality
 import io.kotest.assertions.equals.byObjectEquality
 import io.kotest.assertions.shouldFail
@@ -811,6 +812,34 @@ expected:<2> but was:<3>""")
                { it shouldBe 4 }
             )
          }
+
+         "work inside assertSoftly" {
+            assertSoftly {
+               listOf(1, 2, 3).shouldMatchInOrder(
+                  { it shouldBe 2 },
+                  { it shouldBe 3 },
+               )
+               listOf(1, 2, 3).shouldNotMatchInOrder(
+                  { it shouldBe 3 },
+                  { it shouldBe 2 },
+               )
+            }
+
+            shouldFail {
+               assertSoftly {
+                  listOf(1, 2, 3).shouldMatchInOrder(
+                     { it shouldBe 3 },
+                     { it shouldBe 1 },
+                  )
+               }
+            }.message shouldBe """
+               Expected a sequence of elements to pass the assertions, but failed to match all assertions
+
+               Best result when comparing from index [0], where 0 elements passed, but the following elements failed:
+
+               0 => expected:<3> but was:<1>
+            """.trimIndent()
+         }
       }
 
       "matchInOrderSubset" should {
@@ -889,6 +918,15 @@ expected:<2> but was:<3>""")
                { it shouldBe 2 },
                { it shouldBe 3 }
             )
+         }
+
+         "work inside assertSoftly" {
+            assertSoftly {
+               listOf(1, 5, 2, 7, 3).shouldMatchInOrderSubset(
+                  { it shouldBe 2 },
+                  { it shouldBe 3 },
+               )
+            }
          }
 
          "work with unsorted collections" {
