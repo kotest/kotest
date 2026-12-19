@@ -209,8 +209,9 @@ private fun validate(
       is JsonNode.NumberNode ->
          when (expected) {
             is JsonSchema.JsonInteger -> {
-               if (tree.content.contains(".")) violation("Expected integer, but was number")
-               else violation(expected.matcher, tree.content.toLong())
+               val longValue = integerLongOrNull(tree.content)
+               if (longValue == null) violation("Expected integer, but was number")
+               else violation(expected.matcher, longValue)
             }
 
             is JsonSchema.JsonDecimal -> {
@@ -246,3 +247,17 @@ private fun isCompatible(actual: JsonNode, schema: JsonSchemaElement) =
       (actual is JsonNode.StringNode && schema is JsonSchema.JsonString) ||
       (actual is JsonNode.NumberNode && schema is JsonSchema.JsonNumber) ||
       (actual is JsonNode.NullNode && schema is JsonSchema.Null)
+
+/**
+ * Parses a JSON number with no fractional part into a [Long].
+ * A JSON number is an integer when its fractional part is zero, so exponent
+ * notation such as "1e5" is also an integer. Returns null when the value has a
+ * fractional part or does not fit in a [Long].
+ */
+private fun integerLongOrNull(content: String): Long? {
+   content.toLongOrNull()?.let { return it }
+   if (content.contains('.')) return null
+   val asDouble = content.toDoubleOrNull() ?: return null
+   if (asDouble % 1.0 != 0.0) return null
+   return asDouble.takeIf { it >= Long.MIN_VALUE.toDouble() && it < Long.MAX_VALUE.toDouble() }?.toLong()
+}

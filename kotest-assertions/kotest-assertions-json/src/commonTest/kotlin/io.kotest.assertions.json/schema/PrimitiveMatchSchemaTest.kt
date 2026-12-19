@@ -3,6 +3,7 @@ package io.kotest.assertions.json.schema
 import io.kotest.assertions.shouldFail
 import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.longs.beGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
@@ -113,6 +114,28 @@ class PrimitiveMatchSchemaTest : FunSpec(
 
          test("negated assertion works") {
             "false" shouldNotMatchSchema intSchema
+         }
+
+         test("exponent notation of an integer matches int schema") {
+            "1e5" shouldMatchSchema intSchema
+            "1E5" shouldMatchSchema intSchema
+            "-2e0" shouldMatchSchema intSchema
+         }
+
+         test("integer matcher receives exponent notation value") {
+            "1e5" shouldMatchSchema jsonSchema { integer { beGreaterThan(99999L) } }
+         }
+
+         test("exponent notation of a non-integer fails") {
+            shouldFail { "15e-1" shouldMatchSchema intSchema }.message shouldBe """
+               $ => Expected integer, but was number
+            """.trimIndent()
+         }
+
+         test("integer outside the long range fails") {
+            shouldFail { "9223372036854775808" shouldMatchSchema intSchema }.message shouldBe """
+               $ => Expected integer, but was number
+            """.trimIndent()
          }
       }
    }
