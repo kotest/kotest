@@ -1,5 +1,6 @@
 package io.kotest.engine.concurrency
 
+import io.kotest.engine.coroutines.CoroutineDispatcherFactory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlin.coroutines.AbstractCoroutineContextElement
@@ -28,6 +29,9 @@ private class ConcurrentSchedulingElement : AbstractCoroutineContextElement(Conc
 /**
  * Computes the context to launch spec/test coroutines with for the given [concurrency].
  *
+ * - a [CoroutineDispatcherFactory] is configured: [EmptyCoroutineContext], so the launched coroutines
+ *   inherit the dispatcher the factory switched to. The user owns the dispatcher in that case, and
+ *   overriding it here would move tests off it (eg off the thread of ThreadPerSpecCoroutineContextFactory).
  * - concurrency > 1: hand off to the real dispatcher (so tests actually run in parallel), and
  *   mark the hierarchy so nested concurrency == 1 scopes know to confine themselves.
  * - concurrency == 1 but an ancestor already marked the hierarchy as multi-threaded: explicitly
@@ -41,7 +45,11 @@ private class ConcurrentSchedulingElement : AbstractCoroutineContextElement(Conc
  *   stay free of dispatch overhead, since switching dispatcher at all has measurable real-time
  *   cost that can break tests asserting on tight real-time tolerances.
  */
-internal suspend fun concurrentExecutionContext(concurrency: Int): CoroutineContext {
+internal suspend fun concurrentExecutionContext(
+   concurrency: Int,
+   userDispatcherFactory: CoroutineDispatcherFactory? = null,
+): CoroutineContext {
+   if (userDispatcherFactory != null) return EmptyCoroutineContext
    val ancestorIsConcurrent = currentCoroutineContext()[ConcurrentSchedulingKey] != null
    return when {
       concurrency > 1 -> concurrentExecutionDispatcher() + ConcurrentSchedulingElement()

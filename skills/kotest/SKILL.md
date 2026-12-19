@@ -129,7 +129,7 @@ Rules:
 |---------------------------------------------------------|----------------------------------------------------------------------------------|
 | `kotest-framework-datatest` dependency                  | Built into the engine; `import io.kotest.datatest.*`                             |
 | `withData` as the only data-test function               | `withTests` / `withContexts` / per-style variants (`withIts`, `withShoulds`, …)  |
-| `specConcurrencyMode`, `testConcurrencyMode`, `parallelism` | `specExecutionMode = SpecExecutionMode.Concurrent`, `testExecutionMode` (JVM only) |
+| `specConcurrencyMode`, `testConcurrencyMode`, `parallelism` | `specExecutionMode = SpecExecutionMode.Concurrent`, `testExecutionMode` (spec concurrency is JVM only) |
 | `./gradlew test -Dkotest.tags=...`                      | `KOTEST_TAGS="A & !B" ./gradlew test`, or `systemProperty(...)` on the Test task  |
 | `@AutoScan` extensions                                  | Removed; register via `extension(...)` or `ProjectConfig.extensions`             |
 | `IsolationMode.InstancePerTest` / `InstancePerLeaf`     | `IsolationMode.InstancePerRoot`                                                  |
