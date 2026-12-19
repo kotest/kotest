@@ -30,7 +30,11 @@ internal class ProjectExtensions(private val projectConfigResolver: ProjectConfi
     * Executes all [AfterProjectListener]s, returning any exceptions that occur.
     */
    suspend fun afterProject(): List<ExtensionException.AfterProjectException> {
-      val extensions = projectConfigResolver.extensions().filterIsInstance<AfterProjectListener>()
+      // extensions registered on a spec run last, as they may own resources that the other callbacks still use
+      val extensions = projectConfigResolver.extensions()
+         .filterIsInstance<AfterProjectListener>()
+         .distinctByDelegate()
+         .sortedBy { it is SpecAfterProjectListener }
       if (extensions.isEmpty()) return emptyList()
       logger.log { "Invoking ${extensions.size} AfterProjectListeners" }
       return extensions.mapNotNull { ext ->
@@ -39,6 +43,22 @@ internal class ProjectExtensions(private val projectConfigResolver: ProjectConfi
             null
          } catch (t: Throwable) {
             ExtensionException.AfterProjectException(t, ext)
+         }
+      }
+   }
+
+   /**
+    * Keeps one listener per instance whose callback is invoked, so an extension registered by several specs, or by
+    * a spec and project config, runs once. Compared by identity, as two distinct instances that are equal are still
+    * two listeners.
+    */
+   private fun List<AfterProjectListener>.distinctByDelegate(): List<AfterProjectListener> {
+      val seen = mutableListOf<AfterProjectListener>()
+      return filter { listener ->
+         val delegate = listener.unwrapSpecListener()
+         if (seen.any { it === delegate }) false else {
+            seen += delegate
+            true
          }
       }
    }
