@@ -26,9 +26,6 @@ enum class SpecExecutionOrder {
    /**
     * Orders specs by the [Order] annotation with lower values first.
     * Any specs without such an annotation are considered last and the order is undefined.
-    *
-    * Note: Runtime annotations are not supported on Native or JS so on those platforms
-    * this sort order is a no-op.
     */
    Annotated,
 
@@ -41,4 +38,4 @@ enum class SpecExecutionOrder {
    FailureFirst
 }
 
-annotation class Order(val value: Int)
+expect annotation class Order(val value: Int)

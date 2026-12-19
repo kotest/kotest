@@ -7,5 +7,4 @@ import io.kotest.common.Platform
  * running tests on the specified Platform(s)
  */
 @Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-annotation class RequiresPlatform(vararg val values: Platform)
+expect annotation class RequiresPlatform(vararg val values: Platform)

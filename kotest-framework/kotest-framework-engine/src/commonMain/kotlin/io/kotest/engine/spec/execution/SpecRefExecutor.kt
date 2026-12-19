@@ -4,8 +4,6 @@ import io.kotest.common.KotestTesting
 import io.kotest.common.platform
 import io.kotest.common.reflection.IncludingAnnotations
 import io.kotest.common.reflection.IncludingSuperclasses
-import io.kotest.common.reflection.annotation
-import io.kotest.common.reflection.instantiations
 import io.kotest.core.LogLine
 import io.kotest.core.Logger
 import io.kotest.core.config.AbstractProjectConfig
@@ -22,6 +20,8 @@ import io.kotest.engine.spec.SpecExtensions
 import io.kotest.engine.spec.SpecRefInflator
 import io.kotest.engine.spec.execution.enabled.EnabledOrDisabled
 import io.kotest.engine.spec.execution.enabled.SpecRefEnabledChecker
+import io.kotest.engine.spec.newInstance
+import io.kotest.engine.spec.specAnnotation
 import io.kotest.engine.test.TestResult
 import io.kotest.engine.test.TestResultBuilder
 import io.kotest.engine.test.output.withSpecThreadOwnership
@@ -88,8 +88,8 @@ internal class SpecRefExecutor(
    private suspend fun applyExtensions(ref: SpecRef) {
       try {
 
-         val classes = ref.kclass.annotation<ApplyExtension>(IncludingAnnotations, IncludingSuperclasses)?.extensions?.toList() ?: emptyList()
-         val extensions = classes.map { instantiations.newInstanceNoArgConstructorOrObjectInstance(it) }
+         val classes = ref.kclass.specAnnotation<ApplyExtension>(IncludingAnnotations, IncludingSuperclasses)?.extensions?.toList() ?: emptyList()
+         val extensions = classes.map { newInstance(it) }
          logger.log { LogLine(ref.fqn, "Applying extensions: $extensions") }
 
          extensions.forEach {
