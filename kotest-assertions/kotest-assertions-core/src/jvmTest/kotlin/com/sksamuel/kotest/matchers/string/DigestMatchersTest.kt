@@ -20,6 +20,17 @@ class DigestMatchersTest : FunSpec({
       "".shouldHaveDigest("md5", "d41d8cd98f00b204e9800998ecf8427e")
 
     }
+    test("digest that starts with zeros keeps its leading zeros") {
+
+      "jk8ssl".shouldHaveDigest("md5", "0000000018e6137ac2caab16074784a6")
+      "a51".shouldHaveDigest("SHA-256", "017c056b7227935c083c1584cc5e1013ad823a841a1c0ee0109053b8a55332df")
+
+      "jk8ssl".shouldNotHaveDigest("md5", "18e6137ac2caab16074784a6")
+
+      shouldThrow<AssertionError> {
+        "jk8ssl".shouldHaveDigest("md5", "qwerty")
+      }.message shouldBe "\"jk8ssl\" should have md5 digest \"qwerty\" but was \"0000000018e6137ac2caab16074784a6\""
+    }
     test("return correct error message on failure") {
 
       shouldThrow<AssertionError> {
