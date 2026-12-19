@@ -81,6 +81,12 @@ class PermutationConfiguration {
 
    internal var coverage: (CoverageConfiguration.() -> Unit)? = null
 
+   // the coverage and callbacks registered on a configuration applied with [from];
+   // they are used when this configuration has registered none of its own
+   internal var inheritedCoverage: (CoverageConfiguration.() -> Unit)? = null
+   internal var inheritedBeforePermutation: (suspend () -> Unit)? = null
+   internal var inheritedAfterPermutation: (suspend () -> Unit)? = null
+
    // the main test
    internal var test: (suspend Permutation.() -> Unit)? = null
 
@@ -134,6 +140,9 @@ class PermutationConfiguration {
 
    /**
     * Applies the given [other] configuration to this configuration.
+    *
+    * The coverage checks and the before and after callbacks registered on [other] are applied too,
+    * unless this configuration has registered its own.
     */
    fun from(other: PermutationConfiguration) {
       this.maxFailures = other.maxFailures
@@ -152,6 +161,9 @@ class PermutationConfiguration {
       this.constraints = other.constraints
       this.iterations = other.iterations
       this.duration = other.duration
+      this.inheritedCoverage = other.coverage ?: other.inheritedCoverage
+      this.inheritedBeforePermutation = other.beforePermutation ?: other.inheritedBeforePermutation
+      this.inheritedAfterPermutation = other.afterPermutation ?: other.inheritedAfterPermutation
    }
 }
 
@@ -180,10 +192,11 @@ suspend fun PermutationConfiguration.toContext(): PermutationContext {
       writeFailedSeed = writeFailedSeed,
       rs = RandomSource.seeded(seeds.derivedSeed),
       registry = registry,
-      coverage = coverage?.let { CoverageConfiguration().apply(it) } ?: CoverageConfiguration(),
+      coverage = (coverage ?: inheritedCoverage)?.let { CoverageConfiguration().apply(it) }
+         ?: CoverageConfiguration(),
       classifications = Classifications(),
-      beforePermutation = beforePermutation ?: {},
-      afterPermutation = afterPermutation ?: {},
+      beforePermutation = beforePermutation ?: inheritedBeforePermutation ?: {},
+      afterPermutation = afterPermutation ?: inheritedAfterPermutation ?: {},
       test = test ?: error("test has not been set"),
       globalSeed = seeds.globalSeed,
    )
