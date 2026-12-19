@@ -197,6 +197,35 @@ public final class io/kotest/extensions/testcontainers/KafkaKt {
 	public static synthetic fun createStringStringProducer$default (Lorg/testcontainers/kafka/KafkaContainer;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/apache/kafka/clients/producer/KafkaProducer;
 }
 
+public final class io/kotest/extensions/testcontainers/LazyComposeContainerProjectExtension : io/kotest/core/extensions/LazyMountableExtension, io/kotest/core/listeners/AfterProjectListener, io/kotest/core/listeners/BeforeSpecListener {
+	public static final field Companion Lio/kotest/extensions/testcontainers/LazyComposeContainerProjectExtension$Companion;
+	public fun <init> (Lorg/testcontainers/containers/ComposeContainer;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lorg/testcontainers/containers/ComposeContainer;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun afterProject (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun beforeSpec (Lio/kotest/core/spec/Spec;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun mount (Lkotlin/jvm/functions/Function1;)Lio/kotest/core/extensions/LazyMaterialized;
+}
+
+public final class io/kotest/extensions/testcontainers/LazyComposeContainerProjectExtension$Companion {
+	public final fun fromResource (Ljava/lang/String;)Lio/kotest/extensions/testcontainers/LazyComposeContainerProjectExtension;
+}
+
+public final class io/kotest/extensions/testcontainers/LazyJdbcDatabaseContainerProjectExtension : io/kotest/core/extensions/LazyMountableExtension, io/kotest/core/listeners/AfterProjectListener, io/kotest/core/listeners/BeforeSpecListener {
+	public fun <init> (Lorg/testcontainers/containers/JdbcDatabaseContainer;Lio/kotest/extensions/testcontainers/options/ContainerExtensionConfig;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lorg/testcontainers/containers/JdbcDatabaseContainer;Lio/kotest/extensions/testcontainers/options/ContainerExtensionConfig;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun afterProject (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun beforeSpec (Lio/kotest/core/spec/Spec;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun mount (Lkotlin/jvm/functions/Function1;)Lio/kotest/core/extensions/LazyMaterialized;
+}
+
+public final class io/kotest/extensions/testcontainers/LazyTestContainerProjectExtension : io/kotest/core/extensions/LazyMountableExtension, io/kotest/core/listeners/AfterProjectListener, io/kotest/core/listeners/BeforeSpecListener {
+	public fun <init> (Lorg/testcontainers/containers/GenericContainer;Lio/kotest/extensions/testcontainers/options/ContainerExtensionConfig;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lorg/testcontainers/containers/GenericContainer;Lio/kotest/extensions/testcontainers/options/ContainerExtensionConfig;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun afterProject (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun beforeSpec (Lio/kotest/core/spec/Spec;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun mount (Lkotlin/jvm/functions/Function1;)Lio/kotest/core/extensions/LazyMaterialized;
+}
+
 public final class io/kotest/extensions/testcontainers/LifecycleMode : java/lang/Enum {
 	public static final field EveryTest Lio/kotest/extensions/testcontainers/LifecycleMode;
 	public static final field Leaf Lio/kotest/extensions/testcontainers/LifecycleMode;
