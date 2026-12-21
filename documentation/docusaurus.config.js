@@ -158,7 +158,7 @@ module.exports = {
             docs: {
                versions: {
                   current: {
-                     label: `6.3 🚧`,
+                     label: `6.4 🚧`,
                   },
                },
                sidebarPath: require.resolve('./sidebars.js'),
