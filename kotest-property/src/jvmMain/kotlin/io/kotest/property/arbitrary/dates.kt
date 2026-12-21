@@ -233,6 +233,12 @@ fun Arb.Companion.localDateTime(
          time?.let { date?.value?.atTime(time.value)?.coerceIn(minLocalDateTime, maxLocalDateTime)?.asSample() }
       },
       sampleFn = {
+         // If even the last whole second is before the lower bound, drawing whole seconds would never end.
+         if (minLocalDateTime <= maxLocalDateTime && maxLocalDateTime.withNano(0) < minLocalDateTime) {
+            val time = localTime(minLocalDateTime.toLocalTime(), maxLocalDateTime.toLocalTime()).single(it)
+            return@arbitrary minLocalDateTime.toLocalDate().atTime(time)
+         }
+
          generateSequence {
             val date = localDate(minLocalDateTime.toLocalDate(), maxLocalDateTime.toLocalDate()).single(it)
             val time = localTime().single(it)
