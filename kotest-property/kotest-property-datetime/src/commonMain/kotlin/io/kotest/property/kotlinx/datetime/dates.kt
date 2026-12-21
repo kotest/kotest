@@ -9,7 +9,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.random.nextInt
@@ -36,7 +35,7 @@ fun Arb.Companion.datesBetween(
    startDate: LocalDate,
    endDate: LocalDate,
 ): Arb<LocalDate> {
-   val daysRange: IntRange = 0..(endDate - startDate).days
+   val daysRange: IntRange = 0..startDate.daysUntil(endDate)
    return arbitrary(
       edgecases = listOf(startDate, endDate),
    ) {
