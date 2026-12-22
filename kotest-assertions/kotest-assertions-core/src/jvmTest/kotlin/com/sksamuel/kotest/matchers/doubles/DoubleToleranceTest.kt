@@ -35,6 +35,13 @@ class DoubleToleranceTest : FunSpec({
       -1.5 shouldNotBe (-2.0 plusOrMinus 10.percent)
    }
 
+   test("Percentage tolerance of a large number should stay finite") {
+      9.5e307 shouldBe (1e308 plusOrMinus 10.percent)
+      -9.5e307 shouldBe (-1e308 plusOrMinus 10.percent)
+      0.0 shouldNotBe (1e308 plusOrMinus 10.percent)
+      0.0 shouldNotBe (-1e308 plusOrMinus 10.percent)
+   }
+
    context("Percentage") {
 
       test("Match equal numbers") {

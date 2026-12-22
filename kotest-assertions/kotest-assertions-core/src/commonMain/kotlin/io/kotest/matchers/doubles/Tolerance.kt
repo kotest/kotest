@@ -39,8 +39,10 @@ data class Percentage(val value: Double)
  * ```
  */
 infix fun Double.plusOrMinus(tolerance: Percentage): ToleranceMatcher {
-   val realValue = (this * tolerance.value / 100).absoluteValue
-   return ToleranceMatcher(this, realValue)
+   val product = this * tolerance.value
+   // Divide first only on overflow to preserve rounding for finite products.
+   val realValue = if (product.isInfinite() && isFinite()) this * (tolerance.value / 100) else product / 100
+   return ToleranceMatcher(this, realValue.absoluteValue)
 }
 
 class ToleranceMatcher(private val expected: Double?, private val tolerance: Double) : Matcher<Double?> {
