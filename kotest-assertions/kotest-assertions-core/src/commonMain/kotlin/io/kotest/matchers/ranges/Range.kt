@@ -14,7 +14,7 @@ internal data class Range<T : Comparable<T>>(
       return "${if (start.edgeType == RangeEdgeType.INCLUSIVE) "[" else "("}${start.value}, ${end.value}${if (end.edgeType == RangeEdgeType.INCLUSIVE) "]" else ")"}"
    }
 
-   fun isEmpty() = start.value == end.value && (
+   fun isEmpty() = start.value.compareTo(end.value) == 0 && (
       start.edgeType == RangeEdgeType.EXCLUSIVE ||
          end.edgeType == RangeEdgeType.EXCLUSIVE
       )
@@ -40,11 +40,11 @@ internal data class Range<T : Comparable<T>>(
 
    fun contains(edge: RangeEdge<T>) = when {
       edge.value < this.start.value                                -> false
-      edge.value == this.start.value                               ->
+      edge.value.compareTo(this.start.value) == 0                  ->
          this.start.edgeType == RangeEdgeType.INCLUSIVE || edge.edgeType == RangeEdgeType.EXCLUSIVE
 
       this.start.value < edge.value && edge.value < this.end.value -> true
-      edge.value == this.end.value                                 ->
+      edge.value.compareTo(this.end.value) == 0                    ->
          this.end.edgeType == RangeEdgeType.INCLUSIVE || edge.edgeType == RangeEdgeType.EXCLUSIVE
 
       else                                                         -> false

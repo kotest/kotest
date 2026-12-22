@@ -16,6 +16,7 @@ maintained and hosted by third parties. For extensions provided directly by the 
 | [Fluentlenium](https://fluentlenium.io/docs/test-runners/#kotest)                                | FluentLenium integration with Kotest                                               |
 | [H2 Database Extension](https://github.com/LeoColman/kotest-extensions-h2)                       | H2 Database integration with Kotest                                                |
 | [Http4k](https://www.http4k.org/guide/reference/kotest/)                                         | Functional toolkit for Kotlin HTTP applications                                    |
+| [Kensa](https://kensa.dev/docs/quickstart/kotest-quickstart)                                     | BDD tests with HTML reports and sequence diagrams                                  |
 | [Kotless](https://github.com/LeoColman/kotest-kotless)                                           | Utilties for kotless and kotest                                                    |
 | [KotlinFaker](https://serpro69.github.io/kotlin-faker/extensions/kotest-property-extension/)     | Kotlin-faker data generation extensions for Kotest Property Testing                |
 | [KotlinFixture](https://github.com/appmattus/kotlinfixture/blob/main/fixture-kotest/README.adoc) | generate well-defined, but essentially random, input                               |

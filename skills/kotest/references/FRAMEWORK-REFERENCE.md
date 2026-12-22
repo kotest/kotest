@@ -90,7 +90,12 @@ Discovery:
   `tasks.withType<Test>().configureEach { systemProperty("kotest.framework.config.fqn", "com.x.MyConfig") }`.
 - **JS / Wasm / Native** — KSP finds any `AbstractProjectConfig` subclass anywhere; only one is allowed.
 - Prefer `class` over `object`: Native requires a class.
-- Spec/test concurrency is JVM only; other platforms always run sequentially.
+- `specExecutionMode` concurrency is JVM only; other platforms always run specs sequentially.
+  `testExecutionMode` works on every platform: on JVM (and Native, 6.3+) tests run on real threads; on JS/Wasm,
+  and on Native ≤ 6.2, they interleave on a single thread at suspension points.
+- Concurrent specs/tests are launched on a dispatcher Kotest picks. To pick the dispatcher yourself,
+  set `override val coroutineDispatcherFactory = FixedCoroutineDispatcherFactory(myDispatcher)`
+  (`io.kotest.engine.coroutines`, 6.3+); a configured factory's dispatcher always wins over Kotest's.
 
 ### Output capture (6.3+, JVM)
 
