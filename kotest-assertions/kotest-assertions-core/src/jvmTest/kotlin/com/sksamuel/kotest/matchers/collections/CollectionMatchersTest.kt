@@ -1,14 +1,17 @@
 package com.sksamuel.kotest.matchers.collections
 
+import io.kotest.assertions.ErrorCollectionMode
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.equals.Equality
 import io.kotest.assertions.equals.byObjectEquality
+import io.kotest.assertions.errorCollector
 import io.kotest.assertions.shouldFail
 import io.kotest.assertions.throwables.shouldNotThrow
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.WordSpec
+import io.kotest.inspectors.forAll
 import io.kotest.matchers.collections.atLeastSize
 import io.kotest.matchers.collections.atMostSize
 import io.kotest.matchers.collections.beLargerThan
@@ -839,6 +842,23 @@ expected:<2> but was:<3>""")
 
                0 => expected:<3> but was:<1>
             """.trimIndent()
+         }
+
+         "keep earlier soft failures when an element assertion uses assertSoftly" {
+            shouldFail {
+               assertSoftly {
+                  100 shouldBe 200
+                  listOf(2, 2).shouldMatchInOrder({ assertSoftly { it shouldBe 2 } })
+               }
+            }.message shouldBe "expected:<200> but was:<100>"
+         }
+
+         "keep the error collection mode of an inspector" {
+            listOf(listOf(1)).forAll { list ->
+               list.shouldMatchInOrder(
+                  { errorCollector.getCollectionMode() shouldBe ErrorCollectionMode.InspectorHard }
+               )
+            }
          }
       }
 

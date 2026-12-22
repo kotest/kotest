@@ -6,6 +6,7 @@ import io.kotest.assertions.ErrorCollectionMode
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
 import io.kotest.assertions.errorCollector
+import io.kotest.assertions.getAndReplace
 import io.kotest.matchers.neverNullMatcher
 
 fun <T> haveSize(size: Int): Matcher<Collection<T>> = haveSizeMatcher(size)
@@ -70,8 +71,11 @@ fun <T> matchInOrder(assertions: List<(T) -> Unit>, allowGaps: Boolean): Matcher
       require(assertions.isNotEmpty()) { "assertions must not be empty" }
 
       val originalMode = errorCollector.getCollectionMode()
+      // a nested assertSoftly in Hard mode throws and clears all collected errors, so the earlier ones are set aside
+      val originalErrors = errorCollector.getAndReplace(emptyList())
       try {
-         errorCollector.setCollectionMode(ErrorCollectionMode.Hard)
+         // InspectorHard throws as well, and creates cheaper errors
+         if (originalMode == ErrorCollectionMode.Soft) errorCollector.setCollectionMode(ErrorCollectionMode.Hard)
 
          data class MatchInOrderSubsetProblem(
             val atIndex: Int,
@@ -156,6 +160,7 @@ fun <T> matchInOrder(assertions: List<(T) -> Unit>, allowGaps: Boolean): Matcher
          )
       } finally {
          errorCollector.setCollectionMode(originalMode)
+         errorCollector.getAndReplace(originalErrors)
       }
    }
 
