@@ -26,5 +26,15 @@ class DatesBetweenTest: StringSpec() {
             .toSet()
             .size shouldBe 11
       }
+      "should generate all dates in a range spanning several months" {
+         val startDate = LocalDate(2020, 1, 1)
+         val endDate = LocalDate(2020, 12, 31)
+         Arb.Companion.datesBetween(startDate, endDate)
+            .samples()
+            .take(100_000)
+            .map { it.value }
+            .toSet()
+            .size shouldBe 366
+      }
    }
 }
