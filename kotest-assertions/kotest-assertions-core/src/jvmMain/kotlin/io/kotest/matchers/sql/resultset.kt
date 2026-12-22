@@ -53,7 +53,7 @@ fun containColumn(columnName: String) = object : Matcher<ResultSet> {
       val metaData = value.metaData
       val colCount = metaData.columnCount
       return MatcherResult(
-         (1..colCount).any { metaData.getColumnLabel(colCount) == columnName },
+         (1..colCount).any { metaData.getColumnLabel(it) == columnName },
          { "$value should have $columnName column" },
          { "$value should not have $columnName column" }
       )
