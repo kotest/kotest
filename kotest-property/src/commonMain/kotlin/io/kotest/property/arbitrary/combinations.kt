@@ -2,6 +2,7 @@ package io.kotest.property.arbitrary
 
 import io.kotest.property.Arb
 import kotlin.jvm.JvmName
+import kotlin.random.Random
 
 /**
  * An alias to [choose] to aid in discoverability for those used to Haskell's QuickCheck.
@@ -25,6 +26,7 @@ fun <A> Arb.Companion.frequency(
 fun <A> Arb.Companion.choose(a: Pair<Int, A>, b: Pair<Int, A>, vararg cs: Pair<Int, A>): Arb<A> {
    val allPairs = listOf(a, b) + cs
    val weights = allPairs.map { it.first }
+   val total = weights.sumOf { it.toLong() }
    require(weights.all { it >= 0 }) { "Negative weights not allowed" }
    require(weights.any { it > 0 }) { "At least one weight must be greater than zero" }
 
@@ -32,15 +34,14 @@ fun <A> Arb.Companion.choose(a: Pair<Int, A>, b: Pair<Int, A>, vararg cs: Pair<I
    // the algorithm from Haskell QuickCheck
    // https://hackage.haskell.org/package/QuickCheck
    // See function frequency in the package Test.QuickCheck
-   tailrec fun pick(n: Int, l: Sequence<Pair<Int, A>>): A {
+   tailrec fun pick(n: Long, l: Sequence<Pair<Int, A>>): A {
       val (w, e) = l.first()
       return if (n <= w) e
       else pick(n - w, l.drop(1))
    }
 
    return arbitrary {
-      val total = weights.sum()
-      val n = it.random.nextInt(1, total + 1)
+      val n = it.random.nextWeight(total)
       pick(n, allPairs.asSequence())
    }
 }
@@ -69,7 +70,7 @@ fun <A> Arb.Companion.choose(a: Pair<Int, Arb<A>>, b: Pair<Int, Arb<A>>, vararg 
    val allPairs = listOf(a, b) + cs
    val allArbs = allPairs.map { it.second }
    val weights = allPairs.map { it.first }
-   val total = weights.sum()
+   val total = weights.sumOf { it.toLong() }
    require(weights.all { it >= 0 }) { "Negative weights not allowed" }
    require(weights.any { it > 0 }) { "At least one weight must be greater than zero" }
 
@@ -77,7 +78,7 @@ fun <A> Arb.Companion.choose(a: Pair<Int, Arb<A>>, b: Pair<Int, Arb<A>>, vararg 
    // the algorithm from Haskell QuickCheck
    // https://hackage.haskell.org/package/QuickCheck
    // See function frequency in the package Test.QuickCheck
-   tailrec fun pick(n: Int, l: List<Pair<Int, Arb<A>>>): Arb<A> {
+   tailrec fun pick(n: Long, l: List<Pair<Int, Arb<A>>>): Arb<A> {
       val (w, e) = l.first()
       return if (n <= w) e
       else pick(n - w, l.drop(1))
@@ -86,12 +87,17 @@ fun <A> Arb.Companion.choose(a: Pair<Int, Arb<A>>, b: Pair<Int, Arb<A>>, vararg 
    return arbitrary(
       edgecaseFn = { allArbs.edgecase(it) },
       sampleFn = { rs ->
-         val n = rs.random.nextInt(1, total + 1)
+         val n = rs.random.nextWeight(total)
          val arb = pick(n, allPairs)
          arb.sample(rs).value
       }
    )
 }
+
+// Preserve seeded sequences when the exclusive upper bound fits in an Int.
+private fun Random.nextWeight(total: Long): Long =
+   if (total < Int.MAX_VALUE) nextInt(1, total.toInt() + 1).toLong()
+   else nextLong(1L, total + 1L)
 
 /**
  * Generates random permutations of a list.
