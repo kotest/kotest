@@ -254,10 +254,13 @@ private fun isCompatible(actual: JsonNode, schema: JsonSchemaElement) =
  * notation such as "1e5" is also an integer. Returns null when the value has a
  * fractional part or does not fit in a [Long].
  */
-private fun integerLongOrNull(content: String): Long? {
+internal fun integerLongOrNull(content: String): Long? {
    content.toLongOrNull()?.let { return it }
    if (content.contains('.')) return null
    val asDouble = content.toDoubleOrNull() ?: return null
    if (asDouble % 1.0 != 0.0) return null
-   return asDouble.takeIf { it >= Long.MIN_VALUE.toDouble() && it < Long.MAX_VALUE.toDouble() }?.toLong()
+   // Strict bounds: values equal in magnitude to the boundaries (e.g.
+   // -9223372036854775809) are rounded by the double conversion and cannot be
+   // trusted to be exact; the exact Long.MIN_VALUE literal is handled above.
+   return asDouble.takeIf { it > Long.MIN_VALUE.toDouble() && it < Long.MAX_VALUE.toDouble() }?.toLong()
 }
