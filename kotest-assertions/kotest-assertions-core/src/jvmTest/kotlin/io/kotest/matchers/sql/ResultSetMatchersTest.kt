@@ -1,5 +1,6 @@
 package io.kotest.matchers.sql
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.annotation.EnabledIf
 import io.kotest.core.annotation.LinuxOnlyGithubCondition
 import io.kotest.core.spec.style.StringSpec
@@ -43,6 +44,21 @@ class ResultSetMatchersTest : StringSpec() {
          resultSet shouldContainColumn TEST_COLUMN
          resultSet.shouldNotContainColumn("WRONG-$TEST_COLUMN")
          resultSet shouldNotContainColumn "WRONG-$TEST_COLUMN"
+      }
+      "ResultSet should contain any of its columns, not only the last one" {
+         val resultSet = mockk<ResultSet>()
+         every { resultSet.metaData.columnCount } returns 3
+         every { resultSet.metaData.getColumnLabel(1) } returns "id"
+         every { resultSet.metaData.getColumnLabel(2) } returns "name"
+         every { resultSet.metaData.getColumnLabel(3) } returns "email"
+
+         resultSet shouldContainColumn "id"
+         resultSet shouldContainColumn "name"
+         resultSet shouldContainColumn "email"
+         resultSet shouldNotContainColumn "age"
+         shouldThrow<AssertionError> {
+            resultSet shouldNotContainColumn "id"
+         }
       }
       "ResultSet should have column" {
          resultSet.shouldHaveColumn<String>(TEST_COLUMN) {
