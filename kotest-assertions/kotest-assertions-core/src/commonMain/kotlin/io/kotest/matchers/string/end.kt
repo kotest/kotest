@@ -39,13 +39,16 @@ infix fun <A : CharSequence?> A.shouldEndWith(regex: Regex): A {
    return this
 }
 
-fun endWith(regex: Regex): Matcher<CharSequence?> = neverNullMatcher { value ->
-   val escapedValue = StringPreprocessor.process(value)
-   MatcherResult(
-      regex.anchoredAtEnd().matchesAt(escapedValue, 0),
-      { "${value.print().value} should end with regex ${regex.pattern}" },
-      { "${value.print().value} should not end with regex ${regex.pattern}" }
-   )
+fun endWith(regex: Regex): Matcher<CharSequence?> {
+   val anchoredRegex = regex.anchoredAtEnd()
+   return neverNullMatcher { value ->
+      val escapedValue = StringPreprocessor.process(value)
+      MatcherResult(
+         anchoredRegex.matchesAt(escapedValue, 0),
+         { "${value.print().value} should end with regex ${regex.pattern}" },
+         { "${value.print().value} should not end with regex ${regex.pattern}" }
+      )
+   }
 }
 
 /**
