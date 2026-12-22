@@ -36,9 +36,17 @@ class FloatToleranceMatcher(private val expected: Float, private val tolerance: 
        if (tolerance == 0.0F)
           println("[WARN] When comparing Float consider using tolerance, eg: a shouldBe b plusOrMinus c")
        val diff = abs(value - expected)
+
+       val passed = diff <= tolerance
+       val low = expected - tolerance
+       val high = expected + tolerance
+       val msg = when (tolerance) {
+          0.0F -> "$value should be equal to $expected"
+          else -> "$value should be equal to $expected within tolerance of $tolerance (lowest acceptable value is $low; highest acceptable value is $high)"
+       }
        MatcherResult(
-          diff <= tolerance,
-          { "$value should be equal to $expected" },
+          passed,
+          { msg },
           { "$value should not be equal to $expected" })
     }
   }
