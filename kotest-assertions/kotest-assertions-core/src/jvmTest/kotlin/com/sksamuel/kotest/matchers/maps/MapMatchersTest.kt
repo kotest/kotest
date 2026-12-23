@@ -1,10 +1,13 @@
 package com.sksamuel.kotest.matchers.maps
 
+import io.kotest.assertions.ErrorCollectionMode
 import io.kotest.assertions.assertSoftly
+import io.kotest.assertions.errorCollector
 import io.kotest.assertions.shouldFail
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.core.spec.style.wordSpec
+import io.kotest.inspectors.forAll
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.and
 import io.kotest.matchers.maps.containAll
@@ -657,6 +660,34 @@ private fun matchMapTests(contextName: String) = wordSpec {
             }
          }.message
          message shouldBe "Expected map to match all assertions. Missing keys were=[], Mismatched values were=[(key, \"hi\" should have length 4, but instead was 2)], Unexpected keys were []."
+      }
+
+      "keep earlier soft failures when a value assertion uses assertSoftly" {
+         shouldFail {
+            assertSoftly {
+               100 shouldBe 200
+               mapOf("a" to 2) should matcher("a" to { assertSoftly { it shouldBe 2 } })
+            }
+         }.message shouldBe "expected:<200> but was:<100>"
+      }
+
+      "keep earlier soft failures and still fail when negated" {
+         val message = shouldFail {
+            assertSoftly {
+               100 shouldBe 200
+               mapOf("a" to 2) shouldNot matcher("a" to { assertSoftly { it shouldBe 2 } })
+            }
+         }.message
+         message shouldContain "expected:<200> but was:<100>"
+         message shouldContain "Expected map to not match all assertions."
+      }
+
+      "keep the error collection mode of an inspector" {
+         listOf(mapOf("a" to 2)).forAll { map ->
+            map should matcher(
+               "a" to { errorCollector.getCollectionMode() shouldBe ErrorCollectionMode.InspectorHard }
+            )
+         }
       }
 
       "empty map is not matched by matcher" {

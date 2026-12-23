@@ -1,9 +1,8 @@
 package io.kotest.matchers.maps
 
-import io.kotest.assertions.collector.runWithMode
+import io.kotest.assertions.collector.runElementChecks
 import io.kotest.assertions.print.print
 import io.kotest.assertions.similarity.possibleMatchesDescription
-import io.kotest.assertions.ErrorCollectionMode
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
 import io.kotest.matchers.MatcherResultBuilder
@@ -275,7 +274,7 @@ class MapMatchesMatcher<K, V>(
       val mismatches = mutableListOf<Pair<K, String?>>()
       val missingKeys = expected.keys - value.keys
 
-      errorCollector.runWithMode(ErrorCollectionMode.Hard) {
+      errorCollector.runElementChecks {
          value.forEach { (k, v) ->
             val matcher = expected[k]
 
