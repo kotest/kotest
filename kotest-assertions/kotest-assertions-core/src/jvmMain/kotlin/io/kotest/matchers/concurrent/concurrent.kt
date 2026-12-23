@@ -43,7 +43,7 @@ fun <A> shouldTimeout(duration: Duration, thunk: () -> A) {
 
 fun <A> shouldTimeout(timeout: Long, unit: TimeUnit, thunk: () -> A) {
 
-   val throwableRef = AtomicReference<Throwable>(null)
+   var throwable: Throwable? = null
 
    val latch = CountDownLatch(1)
 
@@ -51,7 +51,7 @@ fun <A> shouldTimeout(timeout: Long, unit: TimeUnit, thunk: () -> A) {
       try {
          thunk()
       } catch (t: Throwable) {
-         throwableRef.set(t)
+         throwable = t
       } finally {
          latch.countDown()
       }
@@ -63,7 +63,7 @@ fun <A> shouldTimeout(timeout: Long, unit: TimeUnit, thunk: () -> A) {
    if (timedOut) {
       t.interrupt()
    } else {
-      throwableRef.get()?.let { throw it }
+      throwable?.let { throw it }
       AssertionErrorBuilder.fail("Expected test to timeout for $timeout/$unit")
    }
 }
