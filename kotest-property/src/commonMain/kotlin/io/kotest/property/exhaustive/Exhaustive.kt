@@ -44,7 +44,10 @@ fun <A, B : A, C : A> Exhaustive<B>.merge(other: Exhaustive<C>): Exhaustive<A> =
       val a: List<A> = this@merge.values
       val b: List<A> = other.values
       (0 until maxOf(a.size, b.size)).flatMap { i ->
-         listOfNotNull(a.getOrNull(i), b.getOrNull(i))
+         buildList {
+            if (i < a.size) add(a[i])
+            if (i < b.size) add(b[i])
+         }
       }
    }
 }

@@ -31,6 +31,11 @@ class MergeTest : FunSpec({
          listOf(10, 1, 20, 2, 3, 4, 5)
    }
 
+   test("merge keeps null elements") {
+      listOf(1, null, 3).exhaustive().merge(listOf(null, 5).exhaustive()).values shouldBe
+         listOf(1, null, null, 5, 3)
+   }
+
    test("merge two exhaustive gens where neither is a subtype of the other") {
       val firstGen = listOf(Common.Foo(1), Common.Foo(2), Common.Foo(3)).exhaustive()
       val secondGen = listOf(Common.Bar(4), Common.Bar(5), Common.Bar(6)).exhaustive()
