@@ -51,6 +51,30 @@ class ObjectSchemaTest : FunSpec(
          """.trimIndent()
       }
 
+      test("property count includes additional properties and null values") {
+         val schema = parseSchema(
+            """{ "type": "object", "properties": {}, "minProperties": 1, "maxProperties": 2 }"""
+         )
+
+         "{}" shouldNotMatchSchema schema
+         """{ "a": null }""" shouldMatchSchema schema
+         """{ "a": 1, "b": 2 }""" shouldMatchSchema schema
+         """{ "a": 1, "b": 2, "c": null }""" shouldNotMatchSchema schema
+      }
+
+      test("property count failures identify the nested object") {
+         val schema = jsonSchema {
+            obj {
+               withProperty("options") { obj { maxProperties = 0 } }
+            }
+         }
+
+         """{ "options": {} }""" shouldMatchSchema schema
+         shouldFail {
+            """{ "options": { "debug": true } }""" shouldMatchSchema schema
+         }.message shouldBe "$.options => Expected property count to be at most 0, but was 1"
+      }
+
       test("Extra property causes failure") {
          shouldFail {
             """{ "name": "John", "age": 27.2, "profession": "T800" }""" shouldMatchSchema personSchema
