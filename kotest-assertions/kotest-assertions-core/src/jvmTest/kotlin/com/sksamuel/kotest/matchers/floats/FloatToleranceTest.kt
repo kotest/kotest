@@ -1,7 +1,6 @@
 package com.sksamuel.kotest.matchers.floats
 
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -15,13 +14,13 @@ class FloatToleranceTest : FunSpec({
    }
 
    test("float with tolerance should include tolerance in error message") {
-      shouldThrowAny {
+      shouldThrow<AssertionError> {
          1.0f shouldBe (1.5f plusOrMinus 0.4f)
       }.message shouldBe "1.0 should be equal to 1.5 within tolerance of 0.4 (lowest acceptable value is 1.1; highest acceptable value is 1.9)"
    }
 
    test("float with zero tolerance should not mention tolerance in error message") {
-      shouldThrowAny {
+      shouldThrow<AssertionError> {
          1.0f shouldBe (1.5f plusOrMinus 0f)
       }.message shouldBe "1.0 should be equal to 1.5"
    }
