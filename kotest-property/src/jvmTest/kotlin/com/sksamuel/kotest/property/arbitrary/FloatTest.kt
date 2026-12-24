@@ -3,6 +3,7 @@ package com.sksamuel.kotest.property.arbitrary
 import io.kotest.core.annotation.EnabledIf
 import io.kotest.core.annotation.LinuxOnlyGithubCondition
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactly
@@ -74,6 +75,18 @@ class FloatTest : FunSpec({
 
    test("NaNs should not be included regardless of range when includeNaNs is false") {
       Arb.float(0F..100F, includeNaNs = false).edgecases(1000).toList().none { it.isNaN() }
+   }
+
+   test("float should sample finite values from a range with an infinite bound") {
+      listOf(
+         Float.NEGATIVE_INFINITY..Float.POSITIVE_INFINITY,
+         Float.NEGATIVE_INFINITY..0.0f,
+         0.0f..Float.POSITIVE_INFINITY,
+      ).forEach { range ->
+         val values = Arb.float(range, includeNaNs = false).take(1000).toList()
+         values.filter { it.isNaN() }.shouldBeEmpty()
+         values.asSequence().filter { it.isFinite() }.distinct().shouldHaveAtLeastSize(100)
+      }
    }
 
    test("float should support a degenerate range where min == max") {

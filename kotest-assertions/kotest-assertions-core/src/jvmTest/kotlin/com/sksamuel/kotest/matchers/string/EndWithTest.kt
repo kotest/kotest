@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.matchers.string
 
+import io.kotest.assertions.AssertionsConfig
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.should
@@ -79,11 +80,69 @@ class EndWithTest : FreeSpec() {
             shouldThrow<AssertionError> {
                null shouldEndWith "o"
             }.message shouldBe "Expecting actual not to be null"
+
+            shouldThrow<AssertionError> {
+               null shouldEndWith "o".toRegex()
+            }.message shouldBe "Expecting actual not to be null"
+
+            shouldThrow<AssertionError> {
+               null shouldNot endWith("o".toRegex())
+            }.message shouldBe "Expecting actual not to be null"
          }
          "should show should end with regex in error message" {
             shouldThrow<AssertionError> {
                "hello" should endWith("(e|ol)".toRegex())
             }.message shouldBe "\"hello\" should end with regex (e|ol)"
+         }
+         "should show should not end with regex in error message" {
+            shouldThrow<AssertionError> {
+               "hello" shouldNot endWith("l?o".toRegex())
+            }.message shouldBe "\"hello\" should not end with regex l?o"
+         }
+         "keep the options of the regex" {
+            "HELLO" shouldEndWith Regex("lo", RegexOption.IGNORE_CASE)
+            shouldThrow<AssertionError> {
+               "HELLO" shouldNot endWith(Regex("lo", RegexOption.IGNORE_CASE))
+            }
+            "hello" shouldEndWith Regex("l o # the end", RegexOption.COMMENTS)
+            "hello" shouldNot endWith(Regex("x y # not this", RegexOption.COMMENTS))
+            "a.c" shouldEndWith Regex.fromLiteral(".c")
+            "abc" shouldNot endWith(Regex.fromLiteral(".c"))
+         }
+         "keep the flags that the pattern turns on where they are" {
+            "xAB" shouldEndWith Regex("A(?i)b")
+            "xab" shouldNot endWith(Regex("A(?i)b"))
+            "HELLO" shouldEndWith "(?i)lo".toRegex()
+         }
+         "match a value with line breaks" {
+            "line one\nline two" shouldEndWith "two".toRegex()
+            shouldThrow<AssertionError> {
+               "line one\nline two" shouldNot endWith("two".toRegex())
+            }
+            "line one\nline two" shouldNot endWith("one".toRegex())
+            "hello\n" shouldNot endWith("lo".toRegex())
+            "hello\n" shouldEndWith "lo\n".toRegex()
+         }
+         "match an alternation outside a group" {
+            "hello" shouldEndWith "sa|lo".toRegex()
+            shouldThrow<AssertionError> {
+               "hello" shouldNot endWith("sa|lo".toRegex())
+            }
+            "hello" shouldNot endWith("he|sa".toRegex())
+         }
+         "keep matching plain, anchored and empty patterns" {
+            "hello" shouldEndWith "l+o".toRegex()
+            "hello" shouldNot endWith("l+".toRegex())
+            "abab" shouldEndWith "(ab)\\1".toRegex()
+            "hello" shouldEndWith "^hello$".toRegex()
+            "say hello" shouldNot endWith("^hello".toRegex())
+            "hello" shouldEndWith "".toRegex()
+            "" shouldEndWith "a*".toRegex()
+         }
+         "handle windows line endings with a regex when mapFileEndingsToUnix is set to true" {
+            AssertionsConfig.mapFileEndingsToUnix.withValue(true) {
+               "hello\r\nworld" shouldEndWith "o\nworld".toRegex()
+            }
          }
       }
    }

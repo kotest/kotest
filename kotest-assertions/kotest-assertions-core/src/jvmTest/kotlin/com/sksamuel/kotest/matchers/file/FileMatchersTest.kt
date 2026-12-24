@@ -325,6 +325,28 @@ class FileMatchersTest : FunSpec() {
          shouldThrow<AssertionError> { expectDir shouldHaveSameStructureAndContentAs actualDir }
       }
 
+      test("shouldHaveSameStructureAs and shouldHaveSameStructureAndContentAs should compare the names of directories") {
+         val testDir = Files.createTempDirectory("testdir")
+
+         val expectDir = File("$testDir/expect").apply { File("$this/foo").mkdirs() }
+         val actualDir = File("$testDir/actual").apply { File("$this/bar").mkdirs() }
+
+         shouldThrow<AssertionError> { expectDir shouldHaveSameStructureAs actualDir }
+         shouldThrow<AssertionError> { expectDir shouldHaveSameStructureAndContentAs actualDir }
+
+         expectDir.shouldHaveSameStructureAs(actualDir, filterLhs = { it.name == "foo" })
+      }
+
+      test("shouldHaveSameStructureAs should not accept a directory in place of a file") {
+         val testDir = Files.createTempDirectory("testdir")
+
+         val expectDir = File("$testDir/expect").apply { File("$this/foo").createWithContent("foo") }
+         val actualDir = File("$testDir/actual").apply { File("$this/foo").mkdirs() }
+
+         shouldThrow<AssertionError> { expectDir shouldHaveSameStructureAs actualDir }
+         shouldThrow<AssertionError> { actualDir shouldHaveSameStructureAs expectDir }
+      }
+
       test("shouldHaveSameStructureAs with filter should check if two file trees are the same and files have the same content") {
          val testDir = Files.createTempDirectory("testdir")
 

@@ -43,11 +43,18 @@ fun <A> shouldTimeout(duration: Duration, thunk: () -> A) {
 
 fun <A> shouldTimeout(timeout: Long, unit: TimeUnit, thunk: () -> A) {
 
+   var throwable: Throwable? = null
+
    val latch = CountDownLatch(1)
 
    val t = thread {
-      thunk()
-      latch.countDown()
+      try {
+         thunk()
+      } catch (t: Throwable) {
+         throwable = t
+      } finally {
+         latch.countDown()
+      }
    }
 
    // if the latch didn't complete in the time period then we did timeout
@@ -56,6 +63,7 @@ fun <A> shouldTimeout(timeout: Long, unit: TimeUnit, thunk: () -> A) {
    if (timedOut) {
       t.interrupt()
    } else {
+      throwable?.let { throw it }
       AssertionErrorBuilder.fail("Expected test to timeout for $timeout/$unit")
    }
 }
