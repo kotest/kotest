@@ -48,6 +48,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.hours
 
 @EnabledIf(LinuxOnlyGithubCondition::class)
@@ -267,6 +268,31 @@ class DateTest : WordSpec({
          checkAll(1000, arb) {
             it shouldNotBeBefore minLocalDateTime
             it shouldNotBeAfter maxLocalDateTime
+         }
+      }
+
+      "generate samples within a range of one day that holds no whole second" {
+         val random = object : Random() {
+            private val delegate = Random(42)
+            private var draws = 0
+
+            override fun nextBits(bitCount: Int): Int {
+               check(++draws <= 1000) { "Exceeded 1000 random draws" }
+               return delegate.nextBits(bitCount)
+            }
+         }
+         val rs = RandomSource(random, 42)
+         val t = LocalDateTime.of(2020, 1, 1, 0, 0, 0, 1)
+         Arb.localDateTime(t, t).sample(rs).value shouldBe t
+
+         val ranges = listOf(
+            t..t.plusNanos(1),
+            t.withHour(10).withNano(100_000_000)..t.withHour(10).withNano(900_000_000),
+            t.toLocalDate().atTime(23, 59, 59, 1)..t.toLocalDate().atTime(LocalTime.MAX)
+         )
+         ranges.forEach { range ->
+            val arb = Arb.localDateTime(range.start, range.endInclusive)
+            repeat(100) { arb.sample(rs).value shouldBeIn range }
          }
       }
 
