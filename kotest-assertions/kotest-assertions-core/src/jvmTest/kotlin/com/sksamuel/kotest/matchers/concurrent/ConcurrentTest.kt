@@ -52,4 +52,12 @@ class ConcurrentTest : FunSpec({
          }
       }
    }
+
+   test("should rethrow the exception if given lambda throws within given time") {
+      shouldThrow<IllegalStateException> {
+         shouldTimeout(1000, TimeUnit.MILLISECONDS) {
+            error("boom")
+         }
+      }.message shouldBe "boom"
+   }
 })

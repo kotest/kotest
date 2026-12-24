@@ -75,7 +75,11 @@ fun Arb.Companion.double(
    doubleShrinker(range)
 ) {
    if (range.start == range.endInclusive) range.start
-   else it.random.nextDouble(range.start, range.endInclusive)
+   // nextDouble returns NaN or a constant when a bound is infinite, so sample between the finite bounds
+   else it.random.nextDouble(
+      range.start.coerceAtLeast(-Double.MAX_VALUE),
+      range.endInclusive.coerceAtMost(Double.MAX_VALUE)
+   )
 }
 
 /**

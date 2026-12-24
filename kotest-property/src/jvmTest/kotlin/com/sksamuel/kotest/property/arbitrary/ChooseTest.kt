@@ -22,6 +22,16 @@ import io.kotest.property.random
 @EnabledIf(LinuxOnlyGithubCondition::class)
 class ChooseTest : FunSpec({
 
+   test("Arb.choose should accept weights that sum to Int.MAX_VALUE") {
+      val arb = Arb.choose(Int.MAX_VALUE to 'A', 0 to 'B')
+      arb.sample(RandomSource.seeded(42L)).value shouldBe 'A'
+   }
+
+   test("Arb.choose(arbs) should accept weights that sum to more than Int.MAX_VALUE") {
+      val arb = Arb.choose(Int.MAX_VALUE to Arb.constant('A'), Int.MAX_VALUE to Arb.constant('A'))
+      arb.sample(RandomSource.seeded(42L)).value shouldBe 'A'
+   }
+
    test("Arb.choose should honour seed") {
       val seedListA =
          Arb.choose(1 to 'A', 3 to 'B', 4 to 'C', 5 to 'D').samples(684658365846L.random()).take(500).toList()

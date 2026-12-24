@@ -279,8 +279,14 @@ fun File.shouldHaveSameStructureAs(
    expectFiles.zip(actualFiles) { expect, actual ->
       when {
          compare(expect, actual) -> {}
-         expect.isDirectory -> actual.shouldBeADirectory()
+         expect.isDirectory -> {
+            actual.shouldBeADirectory()
+            expect.path.removePrefix(expectParentPath)
+               .shouldBe(actual.path.removePrefix(actualParentPath))
+         }
+
          expect.isFile -> {
+            actual.shouldBeAFile()
             expect.path.removePrefix(expectParentPath)
                .shouldBe(actual.path.removePrefix(actualParentPath))
          }
@@ -319,8 +325,14 @@ fun File.shouldHaveSameStructureAndContentAs(
    expectFiles.zip(actualFiles) { expect, actual ->
       when {
          compare(expect, actual) -> {}
-         expect.isDirectory -> actual.shouldBeADirectory()
+         expect.isDirectory -> {
+            actual.shouldBeADirectory()
+            expect.path.removePrefix(expectParentPath)
+               .shouldBe(actual.path.removePrefix(actualParentPath))
+         }
+
          expect.isFile -> {
+            actual.shouldBeAFile()
             expect.path.removePrefix(expectParentPath)
                .shouldBe(actual.path.removePrefix(actualParentPath))
             expect.shouldHaveSameContentAs(actual)
