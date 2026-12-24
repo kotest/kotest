@@ -1,6 +1,5 @@
 package io.kotest.engine.spec
 
-import io.kotest.common.reflection.annotation
 import io.kotest.core.extensions.SpecExecutionOrderExtension
 import io.kotest.core.spec.Order
 import io.kotest.core.spec.SpecExecutionOrder
@@ -37,7 +36,7 @@ internal class DefaultSpecExecutionOrderExtension(
     * If any specs have @Order and SpecExecutionOrder.Undefined is the sort mode, throw an error.
     */
    private fun checkAnnotatedStatus(specs: List<SpecRef>) {
-      val annotatedSpec = specs.find { it.kclass.annotation<Order>() != null }
+      val annotatedSpec = specs.find { it.kclass.specAnnotation<Order>() != null }
       if (annotatedSpec != null) error("Spec ${annotatedSpec.kclass} is annotated with @Order but SpecExecutionOrder is using the default Undefined. In order for @Order to be used, you must configure the SpecExecutionOrder inside project configuration.")
    }
 }

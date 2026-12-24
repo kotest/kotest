@@ -1,11 +1,10 @@
 package io.kotest.engine.spec
 
-import io.kotest.core.spec.Order
 import io.kotest.core.spec.SpecRef
-import io.kotest.common.reflection.annotation
 import io.kotest.common.reflection.bestName
 import java.nio.file.Paths
 
+// TODO Kotest 7: make internal like the expect declaration; public only to keep the JVM ABI
 actual val FailureFirstSorter: SpecSorter = object : SpecSorter {
 
    private val path = Paths.get(".kotest").resolve("spec_failures")
@@ -31,8 +30,5 @@ actual val FailureFirstSorter: SpecSorter = object : SpecSorter {
    }
 }
 
-actual val AnnotatedSpecSorter: SpecSorter = object : SpecSorter {
-   override fun sort(specs: List<SpecRef>): List<SpecRef> {
-      return specs.sortedBy { ref -> ref.kclass.annotation<Order>()?.value ?: Int.MAX_VALUE }
-   }
-}
+// TODO Kotest 7: make internal like the expect declaration; public only to keep the JVM ABI
+actual val AnnotatedSpecSorter: SpecSorter = OrderAnnotationSpecSorter

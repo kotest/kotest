@@ -24,8 +24,9 @@ import kotlinx.coroutines.sync.withPermit
  * A [TestSuiteScheduler] schedules specs for execution using a [SpecRefExecutor].
  * The scheduler handles concurrency depending on the [io.kotest.engine.concurrency.SpecExecutionMode].
  *
- * Additionally, on JVM targets, it will recognize the [Isolate] and [Parallel]
- * annotations to ensure those specs are never/always scheduled concurrently.
+ * Additionally, it will recognize the [Isolate] and [Parallel] annotations to ensure those specs are
+ * never/always scheduled concurrently. Specs only run concurrently on the JVM, so on other platforms
+ * the annotated specs are still scheduled in their own group, but one at a time.
  */
 internal class TestSuiteScheduler(private val context: TestEngineContext) {
 
@@ -49,7 +50,7 @@ internal class TestSuiteScheduler(private val context: TestEngineContext) {
             schedule(isolated, 1)
             logger.log { "Isolated specs have completed" }
 
-            schedule(parallel, Int.MAX_VALUE)
+            schedule(parallel, parallelConcurrency())
             logger.log { "Parallelized specs have completed" }
 
             schedule(default, concurrency())
@@ -60,7 +61,7 @@ internal class TestSuiteScheduler(private val context: TestEngineContext) {
             schedule(default, concurrency())
             logger.log { "Remaining specs have completed" }
 
-            schedule(parallel, Int.MAX_VALUE)
+            schedule(parallel, parallelConcurrency())
             logger.log { "Parallelized specs have completed" }
 
             schedule(isolated, 1)
@@ -108,6 +109,19 @@ internal class TestSuiteScheduler(private val context: TestEngineContext) {
             logger.log { LogLine(ref.fqn, "Unhandled error during spec execution $t") }
             throw t
          }
+      }
+   }
+
+   /**
+    * Returns the max concurrent specs annotated with [Parallel] to execute.
+    *
+    * On non-JVM platforms, this is 1, as for [concurrency], since the engine does not support running
+    * specs concurrently there.
+    */
+   private fun parallelConcurrency(): Int {
+      return when (platform) {
+         Platform.JVM -> Int.MAX_VALUE
+         else -> 1
       }
    }
 
