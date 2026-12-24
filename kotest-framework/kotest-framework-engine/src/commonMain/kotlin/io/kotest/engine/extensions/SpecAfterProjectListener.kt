@@ -4,8 +4,8 @@ import io.kotest.core.listeners.AfterProjectListener
 import io.kotest.core.listeners.ContextAwareListener
 
 /**
- * Promotes the [AfterProjectListener] callback of an extension registered on a spec, eg through `install`, to the
- * project, without promoting the rest of the extension.
+ * Promotes the [AfterProjectListener] callback of an extension registered on a spec, eg through `install` or
+ * `@ApplyExtension`, to the project, without promoting the rest of the extension.
  *
  * An extension registered on a spec often implements other listeners too, such as `BeforeSpecListener`, which must
  * only apply to the specs that registered it. Adding the extension itself to the global [ExtensionRegistry] would
@@ -28,3 +28,16 @@ internal class SpecAfterProjectListener(
  */
 internal fun AfterProjectListener.unwrapSpecListener(): AfterProjectListener =
    if (this is SpecAfterProjectListener) delegate else this
+
+/**
+ * Adds the afterProject callback of a [listener] registered on the spec [specName] to the project, see
+ * [SpecAfterProjectListener].
+ *
+ * A listener already added, by this or another spec, is skipped. Only listeners added here count, as the listener
+ * itself can also be in the registry just for the duration of a spec. Specs are executed concurrently, so two specs
+ * can still both add the same instance; [ProjectExtensions.afterProject] invokes each instance once regardless.
+ */
+internal fun ExtensionRegistry.addSpecAfterProjectListener(listener: AfterProjectListener, specName: String) {
+   val added = all().any { it is SpecAfterProjectListener && it.delegate === listener }
+   if (!added) add(SpecAfterProjectListener(listener, specName))
+}
