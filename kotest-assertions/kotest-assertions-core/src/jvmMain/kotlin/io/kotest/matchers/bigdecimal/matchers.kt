@@ -12,7 +12,11 @@ import io.kotest.matchers.shouldNot
 import io.kotest.matchers.shouldNotBe
 import java.math.BigDecimal
 
-fun BigDecimal.shouldBeZero() = this shouldBe BigDecimal.ZERO
+fun BigDecimal.shouldBeZero(): BigDecimal {
+   this should beEqualIgnoringScale(BigDecimal.ZERO)
+   return this
+}
+
 fun BigDecimal.shouldBePositive() = this shouldBe gt(BigDecimal.ZERO)
 fun BigDecimal.shouldBeNegative() = this shouldBe lt(BigDecimal.ZERO)
 fun BigDecimal.shouldNotBePositive() = this shouldNotBe gt(BigDecimal.ZERO)
