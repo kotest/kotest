@@ -3,6 +3,7 @@ package io.kotest.assertions.json
 import com.jayway.jsonpath.InvalidPathException
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.PathNotFoundException
+import com.jayway.jsonpath.spi.mapper.MappingException
 import io.kotest.assertions.json.ExtractValueOutcome.ExtractedValue
 import io.kotest.assertions.json.ExtractValueOutcome.JsonPathNotFound
 import io.kotest.assertions.print.print
@@ -78,14 +79,41 @@ fun <T, C: Class<out T>> containJsonKeyValue(path: String, t: T, tClass: C) = ob
 internal fun extractByPath(json: String?, path: String, tClass: Class<*>): ExtractValueOutcome {
    val parsedJson = JsonPath.parse(json)
    return try {
-      val extractedValue = parsedJson.read(path, tClass)
-      ExtractedValue(extractedValue)
+      // read only once, because a path with append() changes the document
+      val extractedValue = parsedJson.read<Any?>(path)
+      val configuration = parsedJson.configuration()
+      val rawValue = configuration.jsonProvider().unwrap(extractedValue)
+      val convertedValue = try {
+         configuration.mappingProvider().map(extractedValue, tClass, configuration)
+      } catch (e: MappingException) {
+         if (isJsonType(tClass)) rawValue else throw e
+      } catch (e: IncompatibleClassChangeError) { // json-smart, when it maps a JSON object to a class such as Integer
+         if (isJsonType(tClass)) rawValue else throw e
+      }
+      ExtractedValue(if (isNarrowed(rawValue, convertedValue)) rawValue else convertedValue)
    } catch (_: PathNotFoundException) {
       JsonPathNotFound
    } catch (_: InvalidPathException) {
       throw AssertionError("$path is not a valid JSON path")
    }
 }
+
+/**
+ * A value that cannot be read as one of these types is a mismatch. For other types, JsonPath may just not know how to
+ * create them, so its error is kept.
+ */
+private fun isJsonType(tClass: Class<*>): Boolean =
+   Number::class.java.isAssignableFrom(tClass) || tClass == String::class.java ||
+      tClass == Boolean::class.javaObjectType || tClass == List::class.java || tClass == Map::class.java ||
+      tClass == Nothing::class.java
+
+/**
+ * By default, JsonPath reads 8.95 as the Int 8 and 4294967297 as the Int 1.
+ * A Float is skipped because 3.14f and 3.14 are different as doubles.
+ */
+private fun isNarrowed(rawValue: Any?, convertedValue: Any?): Boolean =
+   rawValue is Number && convertedValue is Number && convertedValue !is Float &&
+      rawValue.toDouble() != convertedValue.toDouble()
 
 internal fun removeLastPartFromPath(path: String): String {
    var inSingleQuote = false
