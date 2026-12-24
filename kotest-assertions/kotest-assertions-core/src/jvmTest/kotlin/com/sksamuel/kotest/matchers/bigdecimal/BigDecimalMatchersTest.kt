@@ -31,6 +31,14 @@ class BigDecimalMatchersTest : StringSpec() {
          BigDecimal(0).shouldBeZero()
          0.toBigDecimal().shouldBeZero()
       }
+      "shouldBeZero should ignore the scale" {
+         BigDecimal("0.00").shouldBeZero()
+         BigDecimal("0E+3").shouldBeZero()
+         (BigDecimal("1.50") - BigDecimal("1.50")).shouldBeZero()
+         shouldThrowAny {
+            BigDecimal("0.01").shouldBeZero()
+         }
+      }
       "shouldHavePrecision" {
          BigDecimal(10).setScale(3) shouldHavePrecision 5
          BigDecimal(10.1) shouldHavePrecision 51

@@ -176,6 +176,14 @@ private fun validate(
 
       is JsonNode.ObjectNode -> {
          if (expected is JsonSchema.JsonObject) {
+            val count = tree.elements.size
+            val sizeViolation = when {
+               count < expected.minProperties ->
+                  violation("Expected property count to be at least ${expected.minProperties}, but was $count")
+               expected.maxProperties != null && count > expected.maxProperties ->
+                  violation("Expected property count to be at most ${expected.maxProperties}, but was $count")
+               else -> emptyList()
+            }
             val extraKeyViolations =
                if (!expected.additionalProperties)
                   tree.elements.keys
@@ -185,7 +193,7 @@ private fun validate(
                      }
                else emptyList()
 
-            extraKeyViolations + expected.properties.flatMap { (propertyName, schema) ->
+            sizeViolation + extraKeyViolations + expected.properties.flatMap { (propertyName, schema) ->
                val actual = tree.elements[propertyName]
 
                if (actual == null) {

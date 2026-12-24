@@ -40,7 +40,11 @@ fun Arb.Companion.float(range: ClosedFloatingPointRange<Float> = -Float.MAX_VALU
       floatShrinker(range)
    ) {
       if (range.start == range.endInclusive) range.start
-      else it.random.nextDouble(range.start.toDouble(), range.endInclusive.toDouble()).toFloat()
+      // nextDouble returns NaN or a constant when a bound is infinite, so sample between the finite bounds
+      else it.random.nextDouble(
+         range.start.coerceAtLeast(-Float.MAX_VALUE).toDouble(),
+         range.endInclusive.coerceAtMost(Float.MAX_VALUE).toDouble()
+      ).toFloat()
    }
 
 /**
