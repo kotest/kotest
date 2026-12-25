@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.tests.json
 
+import com.jayway.jsonpath.spi.mapper.MappingException
 import io.kotest.assertions.asClue
 import io.kotest.assertions.json.shouldContainJsonKeyValue
 import io.kotest.assertions.json.shouldNotContainJsonKeyValue
@@ -10,6 +11,7 @@ import io.kotest.core.annotation.LinuxOnlyGithubCondition
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import org.intellij.lang.annotations.Language
+import java.util.Date
 
 @EnabledIf(LinuxOnlyGithubCondition::class)
 class ContainJsonKeyValueTest : StringSpec({
@@ -147,5 +149,49 @@ class ContainJsonKeyValueTest : StringSpec({
         {"v": {"a": "b"}}
     """.trimIndent()
       jsonString.shouldContainJsonKeyValue("$.v", mapOf("a" to "b"))
+   }
+
+   "should not match a number that only equals the expected integer after narrowing" {
+      """{ "value": 8.95 }""".shouldNotContainJsonKeyValue("$.value", 8)
+      """{ "value": 8.95 }""".shouldNotContainJsonKeyValue("$.value", 8L)
+      """{ "value": 4294967297 }""".shouldNotContainJsonKeyValue("$.value", 1)
+      """{ "value": 18446744073709551617 }""".shouldNotContainJsonKeyValue("$.value", 1L)
+
+      shouldFail {
+         """{ "value": 8.95 }""".shouldContainJsonKeyValue("$.value", 8)
+      }.message shouldBe """
+         Value mismatch at '$.value'
+         expected:kotlin.Int<8> but was:kotlin.Double<8.95>
+      """.trimIndent()
+   }
+
+   "should match numbers with the same value but a different type" {
+      """{ "value": 8.0 }""".shouldContainJsonKeyValue("$.value", 8)
+      """{ "value": 8 }""".shouldContainJsonKeyValue("$.value", 8.0)
+      """{ "value": 4294967297 }""".shouldContainJsonKeyValue("$.value", 4294967297L)
+   }
+
+   "should report a mismatch when the value has another type than expected" {
+      """{ "value": "abc" }""".shouldNotContainJsonKeyValue("$.value", 5)
+      """{ "value": true }""".shouldNotContainJsonKeyValue("$.value", 5)
+      """{ "value": { "a": 5 } }""".shouldNotContainJsonKeyValue("$.value", 5)
+      """{ "value": "abc" }""".shouldNotContainJsonKeyValue("$.value", listOf("abc"))
+
+      shouldFail {
+         """{ "value": "abc" }""".shouldContainJsonKeyValue("$.value", 5)
+      }.message shouldBe """
+         Value mismatch at '$.value'
+         expected:kotlin.Int<5> but was:kotlin.String<"abc">
+      """.trimIndent()
+   }
+
+   "should keep the error when the value cannot be read as a type that is not a JSON type" {
+      shouldThrow<MappingException> {
+         """{ "value": "abc" }""".shouldNotContainJsonKeyValue("$.value", Date(0))
+      }
+   }
+
+   "should apply a path function that changes the document only once" {
+      """{ "value": [1, 2, 3] }""".shouldContainJsonKeyValue("$.value.append(9)", listOf(1, 2, 3, 9))
    }
 })
