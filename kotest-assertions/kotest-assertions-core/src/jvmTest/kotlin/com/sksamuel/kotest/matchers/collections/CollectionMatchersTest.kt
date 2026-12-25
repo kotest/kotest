@@ -46,6 +46,7 @@ import io.kotest.matchers.collections.shouldHaveAtMostSize
 import io.kotest.matchers.collections.shouldHaveElementAt
 import io.kotest.matchers.collections.shouldHaveSingleElement
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldMatchEach
 import io.kotest.matchers.collections.shouldNotHaveSingleElement
 import io.kotest.matchers.collections.shouldMatchInOrder
 import io.kotest.matchers.collections.shouldMatchInOrderSubset
@@ -68,6 +69,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldHave
 import io.kotest.matchers.shouldNot
 import io.kotest.matchers.shouldNotHave
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldContainInOrder
 import io.kotest.matchers.throwable.shouldHaveMessage
 
@@ -1062,6 +1064,34 @@ expected:<2> but was:<3>""")
                4 => Element has no corresponding assertion. Only 3 assertions provided
                5 => Element has no corresponding assertion. Only 3 assertions provided
             """.trimIndent()
+         }
+
+         "keep earlier soft failures when an element assertion uses assertSoftly" {
+            shouldFail {
+               assertSoftly {
+                  100 shouldBe 200
+                  listOf(2).shouldMatchEach({ assertSoftly { it shouldBe 2 } })
+               }
+            }.message shouldBe "expected:<200> but was:<100>"
+         }
+
+         "keep earlier soft failures and still fail when negated" {
+            val message = shouldFail {
+               assertSoftly {
+                  100 shouldBe 200
+                  listOf(2).shouldNotMatchEach({ assertSoftly { it shouldBe 2 } })
+               }
+            }.message
+            message shouldContain "expected:<200> but was:<100>"
+            message shouldContain "Expected some element to fail its assertion, but all passed."
+         }
+
+         "keep the error collection mode of an inspector" {
+            listOf(listOf(1)).forAll { list ->
+               list.shouldMatchEach(
+                  { errorCollector.getCollectionMode() shouldBe ErrorCollectionMode.InspectorHard }
+               )
+            }
          }
       }
 
