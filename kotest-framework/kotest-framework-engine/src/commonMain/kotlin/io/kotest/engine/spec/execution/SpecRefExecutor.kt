@@ -11,11 +11,13 @@ import io.kotest.core.Logger
 import io.kotest.core.config.AbstractProjectConfig
 import io.kotest.core.extensions.ApplyExtension
 import io.kotest.core.extensions.SpecRefExtension
+import io.kotest.core.listeners.AfterProjectListener
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.Spec
 import io.kotest.core.spec.SpecRef
 import io.kotest.core.test.TestCase
 import io.kotest.engine.TestEngineContext
+import io.kotest.engine.extensions.addSpecAfterProjectListener
 import io.kotest.engine.flatMap
 import io.kotest.engine.listener.TestEngineListener
 import io.kotest.engine.spec.SpecExtensions
@@ -84,6 +86,8 @@ internal class SpecRefExecutor(
    /**
     * Applies any extensions that have been annotated with [ApplyExtension] by adding them to the context
     * registry, and removes them after the spec has been executed.
+    *
+    * The afterProject callback of an [AfterProjectListener] is not removed, as it runs after all specs have completed.
     */
    private suspend fun applyExtensions(ref: SpecRef) {
       try {
@@ -95,6 +99,7 @@ internal class SpecRefExecutor(
          extensions.forEach {
             logger.log { LogLine(ref.fqn, "Registering extension $it") }
             context.registry.add(it, ref.kclass)
+            if (it is AfterProjectListener) context.registry.addSpecAfterProjectListener(it, ref.fqn)
          }
 
          // the registered extensions must always be removed, even if invoking the spec ref extensions

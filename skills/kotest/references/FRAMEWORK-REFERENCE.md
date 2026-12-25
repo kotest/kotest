@@ -381,11 +381,13 @@ class MySpec : FunSpec({
 Other interfaces: `BeforeTestListener`, `AfterTestListener`, `BeforeProjectListener`, `AfterProjectListener`,
 `SpecExtension`, `ProjectExtension`, `TagExtension`, `EnabledExtension`, and `MountableExtension` (used with `install`).
 `@AutoScan` was removed in 6.0, so register every extension explicitly.
-An `AfterProjectListener` registered on a spec (`extension(...)`, `install(...)` or `override val extensions`) runs
-once after the project, even when many specs register the same instance, and after every spec's `afterProject { }`
-block, so those blocks can still use the resources (eg a container) that it owns. In 6.3.0 and earlier it never ran
-(#6387): there, register it in project config or use the `afterProject { }` DSL. A `BeforeProjectListener` registered
-on a spec never runs, since the project has already started by the time a spec is created.
+An `AfterProjectListener` registered on a spec (`extension(...)`, `install(...)`, `override val extensions` or
+`@ApplyExtension`) runs once after the project, even when many specs register the same instance, and after every
+spec's `afterProject { }` block, so those blocks can still use the resources (eg a container) that it owns.
+`@ApplyExtension` creates a new instance of a class for each spec, and each instance runs; use an `object` to share
+one. In 6.3.0 and earlier it never ran (#6387, #6406): there, register it in project config or use the
+`afterProject { }` DSL. A `BeforeProjectListener` registered on a spec never runs, since the project has already
+started by the time a spec is created.
 
 ### Testcontainers (`io.kotest.extensions:kotest-extensions-testcontainers`, JVM)
 
