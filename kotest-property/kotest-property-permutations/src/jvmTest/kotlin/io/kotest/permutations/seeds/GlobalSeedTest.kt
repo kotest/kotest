@@ -87,6 +87,35 @@ class GlobalSeedTest : FunSpec({
       }
    }
 
+   test("a saved failed seed should be replayed when only permutations write failed seeds") {
+      val seedFile = seedDirectory().resolve("${FailingSpec::class.qualifiedName}_fails")
+      try {
+         val (first, _) = runFailing(globalSeed = 789L, writeFailedSeed = true, propertyWriteFailedSeed = false)
+         seedFile.readText() shouldBe "789"
+
+         val (fromSavedSeed, _) = runFailing(globalSeed = null, writeFailedSeed = true, propertyWriteFailedSeed = false)
+         fromSavedSeed shouldBe first
+      } finally {
+         seedFile.deleteIfExists()
+      }
+   }
+
+   test("a saved failed seed should not be replayed when the permutation test does not write failed seeds") {
+      val seedFile = seedDirectory().resolve("${FailingSpec::class.qualifiedName}_fails")
+      try {
+         val (first, _) = runFailing(globalSeed = 789L, writeFailedSeed = true)
+         seedFile.readText() shouldBe "789"
+
+         // the permutation block turns the failed seed off for this test
+         blockWriteFailedSeed = false
+         val (notReplayed, _) = runFailing(globalSeed = null, writeFailedSeed = true)
+         notReplayed shouldNotBe first
+      } finally {
+         blockWriteFailedSeed = null
+         seedFile.deleteIfExists()
+      }
+   }
+
    test("a failure with an explicit seed should not save a seed") {
       // a saved seed is read back as a global seed, so saving the explicit seed would derive an unrelated seed
       // from it once the explicit seed is removed
@@ -141,11 +170,18 @@ private suspend fun run(globalSeed: Long?, vararg specs: KClass<out FunSpec>): M
 
 /**
  * Runs [FailingSpec] and returns the seed of its failing permutation test and the failure message.
+ *
+ * @param writeFailedSeed sets [PermutationTesting.writeFailedSeed], the default of the permutation test
+ * @param propertyWriteFailedSeed sets [PropertyTesting.writeFailedSeed]; by default the same value
  */
-private suspend fun runFailing(globalSeed: Long?, writeFailedSeed: Boolean = false): Pair<Long, String> {
+private suspend fun runFailing(
+   globalSeed: Long?,
+   writeFailedSeed: Boolean = false,
+   propertyWriteFailedSeed: Boolean = writeFailedSeed,
+): Pair<Long, String> {
    recorded.clear()
    PermutationTesting.writeFailedSeed = writeFailedSeed
-   PropertyTesting.writeFailedSeed = writeFailedSeed
+   PropertyTesting.writeFailedSeed = propertyWriteFailedSeed
    PermutationTesting.defaultSeed = globalSeed
    val collector = CollectingTestEngineListener()
    TestEngineLauncher()
@@ -181,10 +217,15 @@ private class MixedSpec : FunSpec({
 })
 
 @OptIn(ExperimentalKotest::class)
+/** When not null, the value [FailingSpec] sets for `writeFailedSeed` inside its permutation block. */
+@Volatile
+private var blockWriteFailedSeed: Boolean? = null
+
 private class FailingSpec : FunSpec({
    test("fails") {
       permutations {
          iterations = 1
+         blockWriteFailedSeed?.let { writeFailedSeed = it }
          check {
             recorded["Failing.fails"] = rs.seed
             error("boom")
