@@ -15,7 +15,6 @@ import io.kotest.matchers.longs.beGreaterThanOrEqualTo
 import io.kotest.matchers.longs.beLessThan
 import io.kotest.matchers.longs.beLessThanOrEqualTo
 import io.kotest.matchers.longs.beMultipleOf
-import io.kotest.matchers.sequences.beUnique
 import io.kotest.matchers.string.contain
 import io.kotest.matchers.string.haveMaxLength
 import io.kotest.matchers.string.haveMinLength
@@ -98,7 +97,7 @@ internal object JsonSchemaArraySerializer : KSerializer<JsonSchema.JsonArray> {
       val minItems = obj["minItems"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0
       val maxItems = obj["maxItems"]?.jsonPrimitive?.content?.toIntOrNull() ?: Int.MAX_VALUE
       val uniqueItems = obj["uniqueItems"]?.jsonPrimitive?.booleanOrNull ?: false
-      val matcher: Matcher<Sequence<JsonNode>>? = if (uniqueItems) beUnique() else null
+      val matcher: Matcher<Sequence<JsonNode>>? = if (uniqueItems) beUniqueJsonNodes() else null
       val elementType = obj["elementType"]?.let { decoder.json.decodeFromJsonElement(SchemaDeserializer, it) }
       val containsSpec = obj["contains"]?.let { decoder.json.decodeFromJsonElement(ContainsSpecSerializer, it) }
       val prefixItems = obj["prefixItems"]?.jsonArray?.map {

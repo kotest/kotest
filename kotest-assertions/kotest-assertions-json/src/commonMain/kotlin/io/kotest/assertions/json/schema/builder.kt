@@ -6,7 +6,7 @@ import io.kotest.assertions.json.ContainsSpec
 import io.kotest.assertions.json.JsonNode
 import io.kotest.common.ExperimentalKotest
 import io.kotest.matchers.Matcher
-import io.kotest.matchers.sequences.beUnique
+import io.kotest.matchers.MatcherResult
 import kotlinx.serialization.Serializable
 
 @DslMarker
@@ -312,8 +312,40 @@ fun JsonSchema.Builder.array(
    prefixItems: List<JsonSchemaElement> = emptyList(),
    typeBuilder: (() -> JsonSchemaElement?)? = null
 ): JsonSchema.JsonArray {
-   val matcher: Matcher<Sequence<JsonNode>>? = if (uniqueItems) beUnique() else null
+   val matcher: Matcher<Sequence<JsonNode>>? = if (uniqueItems) beUniqueJsonNodes() else null
    return JsonSchema.JsonArray(minItems, maxItems, matcher, contains, typeBuilder?.invoke(), prefixItems)
+}
+
+/**
+ * A matcher that fails when a sequence of [JsonNode]s contains duplicates under JSON equality:
+ * JSON Schema considers two numbers equal when they are numerically equal, so `[1, 1.0]`,
+ * `[0, -0]` and `[1e3, 1000]` are not unique, while a number and its string form are distinct.
+ */
+internal fun beUniqueJsonNodes(): Matcher<Sequence<JsonNode>> = object : Matcher<Sequence<JsonNode>> {
+   override fun test(value: Sequence<JsonNode>): MatcherResult {
+      val groups = mutableListOf<Pair<JsonNode, MutableList<Int>>>()
+      value.forEachIndexed { index, node ->
+         val group = groups.firstOrNull { (representative, _) -> jsonEquals(representative, node) }
+         if (group == null) groups.add(node to mutableListOf(index))
+         else group.second.add(index)
+      }
+      val duplicates = groups.filter { (_, indexes) -> indexes.size > 1 }
+      return MatcherResult(
+         duplicates.isEmpty(),
+         { "Sequence should be unique, but has:\n${duplicates.joinToString(separator = "\n") { (node, indexes) -> "$node at indexes: $indexes" }}" },
+         { "Sequence should contain duplicates, but all elements are unique" }
+      )
+   }
+}
+
+private fun jsonEquals(a: JsonNode, b: JsonNode): Boolean = when {
+   a is JsonNode.NumberNode && b is JsonNode.NumberNode -> a.lenientEquals(b)
+   a is JsonNode.ObjectNode && b is JsonNode.ObjectNode ->
+      a.elements.keys == b.elements.keys &&
+         a.elements.all { (name, value) -> b.elements[name]?.let { jsonEquals(value, it) } == true }
+   a is JsonNode.ArrayNode && b is JsonNode.ArrayNode ->
+      a.elements.size == b.elements.size && a.elements.zip(b.elements).all { (x, y) -> jsonEquals(x, y) }
+   else -> a == b
 }
 
 /**

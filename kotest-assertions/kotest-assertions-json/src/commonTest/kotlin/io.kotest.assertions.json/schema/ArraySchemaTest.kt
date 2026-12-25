@@ -102,6 +102,46 @@ class ArraySchemaTest : FunSpec(
             .message shouldBe "$ => Sequence should be unique, but has:\nNumberNode(content=1) at indexes: [0, 1]"
       }
 
+      test("Array with numerically equal numbers is not unique") {
+         val schema = jsonSchema { array(uniqueItems = true) { number() } }
+         "[1, 1.0]" shouldNotMatchSchema schema
+         shouldFail { "[1, 1.0]" shouldMatchSchema schema }
+            .message shouldBe "$ => Sequence should be unique, but has:\nNumberNode(content=1) at indexes: [0, 1]"
+      }
+
+      test("Array with zero and negative zero is not unique") {
+         val schema = jsonSchema { array(uniqueItems = true) { number() } }
+         "[0, -0]" shouldNotMatchSchema schema
+      }
+
+      test("Array with exponent and plain notation is not unique") {
+         val schema = parseSchema(
+            """
+               { "type": "array", "uniqueItems": true, "elementType": {"type": "number"} }
+            """
+         )
+         "[1e3, 1000]" shouldNotMatchSchema schema
+      }
+
+      test("Array with numerically equal objects is not unique") {
+         val schema = jsonSchema {
+            array(uniqueItems = true) { obj { withProperty("a") { number() } } }
+         }
+         """[{"a": 1}, {"a": 1.0}]""" shouldNotMatchSchema schema
+      }
+
+      test("Array with numerically distinct numbers stays unique") {
+         val schema = jsonSchema { array(uniqueItems = true) { number() } }
+         "[1, 1.1]" shouldMatchSchema schema
+         "[1, 2]" shouldMatchSchema schema
+      }
+
+      test("Array with a number and its string form stays unique") {
+         // no elementType: only uniqueness is under test, so the string must not violate the schema
+         val schema = jsonSchema { array(uniqueItems = true) }
+         "[1, \"1\"]" shouldMatchSchema schema
+      }
+
       test("Array not contains string") {
          val array = "[1,1]"
          val containsStringArray = jsonSchema {
