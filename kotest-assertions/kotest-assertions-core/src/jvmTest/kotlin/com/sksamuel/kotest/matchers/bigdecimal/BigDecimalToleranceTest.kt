@@ -38,6 +38,13 @@ class BigDecimalToleranceTest : FunSpec({
       BigDecimal("1.9") shouldNotBe (BigDecimal("1") plusOrMinus 60.percent)
    }
 
+   test("A fractional percentage tolerance includes its exact boundaries") {
+      BigDecimal("1.003") shouldBe (BigDecimal("1") plusOrMinus 0.3.percent)
+      BigDecimal("0.997") shouldBe (BigDecimal("1") plusOrMinus 0.3.percent)
+      BigDecimal("1.004") shouldNotBe (BigDecimal("1") plusOrMinus 0.3.percent)
+      BigDecimal("10.5315") shouldBe (BigDecimal("10.5") plusOrMinus 0.3.percent)
+   }
+
    context("Percentage") {
 
       test("Match equal numbers") {

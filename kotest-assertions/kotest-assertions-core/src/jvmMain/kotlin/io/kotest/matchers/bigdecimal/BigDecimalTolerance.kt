@@ -34,7 +34,7 @@ infix fun BigDecimal.plusOrMinus(tolerance: BigDecimal): ToleranceMatcher {
  */
 infix fun BigDecimal.plusOrMinus(tolerance: Percentage): ToleranceMatcher {
    // movePointLeft(2) divides by 100 exactly; the / operator would round to the scale of the dividend
-   val realValue = (this * BigDecimal(tolerance.value)).movePointLeft(2).abs()
+   val realValue = (this * tolerance.value.toBigDecimal()).movePointLeft(2).abs()
    return ToleranceMatcher(this, realValue)
 }
 
