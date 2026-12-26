@@ -401,8 +401,16 @@ fun JsonSchema.Builder.oneOf(vararg schemas: JsonSchemaElement): JsonSchema.Json
    return JsonSchema.JsonOneOf(schemas.toList())
 }
 
+/**
+ * Builds a [ContainsSpec] for the [JsonSchema.Builder.array] `contains` keyword.
+ *
+ * As in the JSON Schema spec, [minContains] defaults to 1: without it, at least one item must match
+ * the contains schema. A value of 0 makes `contains` pass even when no item matches.
+ *
+ * https://json-schema.org/understanding-json-schema/reference/array.html#contains
+ */
 fun JsonSchema.Builder.containsSpec(
-   minContains: Int = 0,
+   minContains: Int = 1,
    maxContains: Int = Int.MAX_VALUE,
    schema: JsonSchema.Builder.() -> JsonSchemaElement
 ) = ContainsSpec(schema(), minContains = minContains, maxContains = maxContains)

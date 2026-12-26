@@ -95,8 +95,11 @@ private fun validate(
          validate("\t$currentPath[$i]", node, schema)
       }
       return when (val foundElements = schemaViolations.count { it.isEmpty() }) {
-         0 -> violation("Expected some item to match contains-specification:") + schemaViolations.flatten()
-         !in minContains..maxContains -> violation("Expected items of type ${schema.typeName()} between $minContains and $maxContains, but found $foundElements")
+         !in minContains..maxContains ->
+            if (foundElements == 0)
+               violation("Expected some item to match contains-specification:") + schemaViolations.flatten()
+            else
+               violation("Expected items of type ${schema.typeName()} between $minContains and $maxContains, but found $foundElements")
          else -> emptyList()
       }
 

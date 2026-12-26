@@ -1,5 +1,6 @@
 package io.kotest.assertions.json.schema
 
+import io.kotest.assertions.json.ContainsSpec
 import io.kotest.assertions.json.ContainsSpecSerializer
 import io.kotest.assertions.json.JsonNode
 import io.kotest.common.ExperimentalKotest
@@ -99,7 +100,16 @@ internal object JsonSchemaArraySerializer : KSerializer<JsonSchema.JsonArray> {
       val uniqueItems = obj["uniqueItems"]?.jsonPrimitive?.booleanOrNull ?: false
       val matcher: Matcher<Sequence<JsonNode>>? = if (uniqueItems) beUniqueJsonNodes() else null
       val elementType = obj["elementType"]?.let { decoder.json.decodeFromJsonElement(SchemaDeserializer, it) }
-      val containsSpec = obj["contains"]?.let { decoder.json.decodeFromJsonElement(ContainsSpecSerializer, it) }
+      val containsSpec = obj["contains"]?.let { contains ->
+         // minContains / maxContains are array-level keywords per the JSON Schema spec, but are also
+         // read from the contains schema itself for backwards compatibility. Array-level wins.
+         val spec = decoder.json.decodeFromJsonElement(ContainsSpecSerializer, contains)
+         ContainsSpec(
+            spec.schema,
+            obj["minContains"]?.jsonPrimitive?.content?.toIntOrNull() ?: spec.minContains,
+            obj["maxContains"]?.jsonPrimitive?.content?.toIntOrNull() ?: spec.maxContains,
+         )
+      }
       val prefixItems = obj["prefixItems"]?.jsonArray?.map {
          decoder.json.decodeFromJsonElement(SchemaDeserializer, it)
       } ?: emptyList()
