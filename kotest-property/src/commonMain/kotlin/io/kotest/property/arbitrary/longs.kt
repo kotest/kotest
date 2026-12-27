@@ -13,7 +13,8 @@ class LongShrinker(private val range: LongRange) : Shrinker<Long> {
       0L -> emptyList()
       1L, -1L -> listOf(0L).filter { it in range }
       else -> {
-         val a = listOf(0, 1, -1, abs(value), value / 3, value / 2, value * 2 / 3)
+         // value * 2 overflows for large magnitudes, so compute 2/3 via quotient/remainder
+         val a = listOf(0, 1, -1, abs(value), value / 3, value / 2, value / 3 * 2 + value % 3 * 2 / 3)
          // Only include value-1..value-5 when the subtraction is safe. The previous
          // `(1..5).map { value - it }.filter { it > 0 }` underflowed for values near
          // Long.MIN_VALUE and surfaced wrapped Long.MAX_VALUE-area numbers as shrink candidates.
@@ -83,7 +84,7 @@ class ULongShrinker(val range: ULongRange) : Shrinker<ULong> {
       0uL -> emptyList()
       1uL -> listOf(0uL).filter { it in range }
       else -> {
-         val a = listOf(0uL, 1uL, value / 3u, value / 2u, value * 2u / 3u)
+         val a = listOf(0uL, 1uL, value / 3u, value / 2u, value / 3u * 2u + value % 3u * 2u / 3u)
          // Only include value-1..value-5 when the subtraction is safe. ULong subtraction
          // underflows silently, wrapping into the upper ULong range, which the `> 0u` filter
          // then surfaced as bogus shrink candidates.
