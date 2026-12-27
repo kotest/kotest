@@ -61,6 +61,38 @@ class ArraySchemaTest : FunSpec(
          "[1]" shouldNotMatchSchema schema
       }
 
+      test("Should parse schema with items") {
+         val schema = parseSchema("""{ "type": "array", "items": { "type": "string" } }""")
+         """["a", "b"]""" shouldMatchSchema schema
+         "[]" shouldMatchSchema schema
+         shouldFail { """[1, "a", 2]""" shouldMatchSchema schema }.message shouldBe """
+            $[0] => Expected string, but was number
+            $[2] => Expected string, but was number
+         """.trimIndent()
+      }
+
+      test("Should parse schema with items after prefixItems") {
+         val schema = parseSchema(
+            """
+            {
+               "type": "array",
+               "prefixItems": [{ "type": "number" }],
+               "items": { "type": "object", "properties": { "name": { "type": "string" } } }
+            }
+            """.trimIndent()
+         )
+         """[1, { "name": "bob" }]""" shouldMatchSchema schema
+         shouldFail { """[1, { "name": 2 }, 3]""" shouldMatchSchema schema }.message shouldBe """
+            $[1].name => Expected string, but was number
+            $[2] => Expected object, but was number
+         """.trimIndent()
+      }
+
+      test("Should not constrain elements when items is an empty or a boolean schema") {
+         """[1, "a"]""" shouldMatchSchema parseSchema("""{ "type": "array", "items": {} }""")
+         """[1, "a"]""" shouldMatchSchema parseSchema("""{ "type": "array", "items": true }""")
+      }
+
       test("Array size smaller than minItems") {
          val array = "[1]"
          val sizeBoundedArray = jsonSchema {
