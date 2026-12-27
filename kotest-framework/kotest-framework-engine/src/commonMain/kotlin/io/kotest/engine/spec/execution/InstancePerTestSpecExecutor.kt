@@ -109,7 +109,7 @@ internal class InstancePerTestSpecExecutor(
          pipeline.execute(seed, ref) {
             launchRootTests(seed, ref, specContext)
             Result.success(results.toMap())
-         }.map { results.toMap() }
+         }.let { results.toSpecResult(it) }
       }
    }
 
@@ -170,7 +170,7 @@ internal class InstancePerTestSpecExecutor(
             val result = executeTest(root, testCase.descriptor, specContext, ref)
             Result.success(mapOf(testCase to result))
          }
-      }
+      }.onFailure { results.instanceFailed(it) } // recorded, not thrown, so that the other tests still run
    }
 
    /**

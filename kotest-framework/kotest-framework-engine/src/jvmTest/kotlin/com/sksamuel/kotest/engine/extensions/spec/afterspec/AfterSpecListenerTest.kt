@@ -15,6 +15,7 @@ import io.kotest.core.spec.SpecRef
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withTests
 import io.kotest.engine.TestEngineLauncher
+import io.kotest.engine.errors.ExtensionExceptionExtractor
 import io.kotest.engine.extensions.ExtensionException
 import io.kotest.engine.listener.CollectingTestEngineListener
 import io.kotest.engine.listener.NoopTestEngineListener
@@ -116,9 +117,9 @@ class AfterSpecListenerTest : FunSpec() {
 
       context("after spec function overrides with errors should mark the spec as failed") {
          withTests(
-            IsolationMode.SingleInstance,
-            IsolationMode.InstancePerRoot,
-         ) { isolationMode ->
+            Pair(IsolationMode.SingleInstance, 1),
+            Pair(IsolationMode.InstancePerRoot, 3),
+         ) { (isolationMode, instances) ->
             val listener = CollectingTestEngineListener()
             val config = object : AbstractProjectConfig() {
                override val isolationMode = isolationMode
@@ -129,7 +130,9 @@ class AfterSpecListenerTest : FunSpec() {
                .execute()
             listener.specs.size shouldBe 1
             listener.specs.values.first().isError.shouldBeTrue()
-            listener.specs.values.first().errorOrNull!!.message shouldBe "java.lang.IllegalStateException: zam!"
+            // every spec instance fails, so there is one error per instance
+            ExtensionExceptionExtractor.flatten(listener.specs.values.first().errorOrNull!!).map { it.message } shouldBe
+               List(instances) { "java.lang.IllegalStateException: zam!" }
          }
       }
 
