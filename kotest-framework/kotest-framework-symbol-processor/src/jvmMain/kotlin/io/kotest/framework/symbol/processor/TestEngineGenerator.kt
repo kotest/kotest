@@ -18,14 +18,6 @@ import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.UNIT
 
-/**
- * Annotations that the engine needs at runtime but cannot read via reflection on non-JVM platforms,
- * so the generated code passes them to [io.kotest.core.spec.SpecRef.Function].
- */
-private val CAPTURED_ANNOTATIONS = setOf(
-   "io.kotest.core.annotation.DoNotDiscover",
-)
-
 class TestEngineGenerator(private val environment: SymbolProcessorEnvironment) {
 
    fun generate(
@@ -92,13 +84,9 @@ val specs = listOf(
       specs.forEachIndexed { index, spec ->
          val sn = spec.simpleName.asString() + "_" + index
          val fqn = spec.qualifiedName?.asString() ?: spec.simpleName.asString()
-         val annotations = capturedAnnotations(spec)
-         if (annotations.isEmpty()) {
-            function.addCode("""SpecRef.Function ({ `${sn}`() }, `${sn}`::class, "$fqn"), """)
-         } else {
-            val instances = annotations.joinToString(", ") { "$it()" }
-            function.addCode("""SpecRef.Function ({ `${sn}`() }, `${sn}`::class, "$fqn", listOf($instances)), """)
-         }
+         val captured = SpecAnnotationCapture(environment.logger).capture(spec)
+         // passed as an argument, since captured annotation arguments may contain KotlinPoet format characters
+         function.addCode("%L", """SpecRef.Function ({ `${sn}`() }, `${sn}`::class, "$fqn"${captured.arguments()}), """)
          function.addCode("\n")
       }
       function
@@ -110,18 +98,6 @@ val specs = listOf(
 
       return function.build()
    }
-
-   /**
-    * Returns the fully qualified names of the annotations on [spec] that must be passed to the engine at runtime,
-    * because platforms without reflection cannot read them. Each one must have a no-arg constructor, as the
-    * generated code instantiates it.
-    */
-   internal fun capturedAnnotations(spec: KSClassDeclaration): List<String> =
-      spec.annotations
-         .mapNotNull { it.annotationType.resolve().declaration.qualifiedName?.asString() }
-         .filter { it in CAPTURED_ANNOTATIONS }
-         .distinct()
-         .toList()
 
    internal fun createFileSpec(
       specs: List<KSClassDeclaration>,

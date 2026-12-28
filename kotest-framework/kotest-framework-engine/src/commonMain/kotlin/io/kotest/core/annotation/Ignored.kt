@@ -5,5 +5,4 @@ package io.kotest.core.annotation
  */
 // @Inherited TODO Not supported by Kotlin yet https://youtrack.jetbrains.com/issue/KT-22265
 @Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-annotation class Ignored(val reason: String = "")
+expect annotation class Ignored(val reason: String = "")

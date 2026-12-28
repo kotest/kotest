@@ -30,7 +30,7 @@ For Kotlin Multiplatform test targets, the plugin wires the Kotest framework sym
 
 Because the plugin adds the Kotest symbol processor through KSP, projects that apply `io.kotest` for Kotlin Multiplatform targets should also apply the `com.google.devtools.ksp` Gradle plugin.
 
-The symbol processor added by the plugin uses the same Kotest version as the plugin itself. That version is available as `kotest.kotestVersion`, so other Kotest modules can use it instead of declaring the version again:
+The symbol processor added by the plugin uses the same Kotest version as the plugin itself. The code it generates needs an engine of that version, so keep the plugin and your Kotest dependencies on the same version. That version is available as `kotest.kotestVersion`, so other Kotest modules can use it instead of declaring the version again:
 
 ```kotlin
 kotlin {
@@ -144,8 +144,9 @@ Tests can be placed in either `commonTest` or `jsTest`.
 Run your tests using the `jsTest` gradle task.
 
 :::note
-The JS test engine is feature limited when compared to the JVM test engine. The major restriction is that annotation
-based configuration will not work as Kotlin does not expose annotations at runtime to JS code.
+The JS test engine is feature limited when compared to the JVM test engine. Features that rely on reflection, such as
+[package-level config](package_level_config.md), are JVM only. Spec annotations such as `@Ignored` or `@Tags` do
+work, as the Kotest symbol processor passes them to the engine at compile time.
 :::
 
    </TabItem>
@@ -227,8 +228,9 @@ Tests can be placed in either `commonTest` or a specific native sourceset.
       Run your tests using the standard test tasks, for example `linuxX86Test`.
 
 :::note
-The native test engine is feature limited when compared to the JVM test engine. The major restriction is that annotation
-based configuration will not work as Kotlin does not expose annotations at runtime to native code.
+The native test engine is feature limited when compared to the JVM test engine. Features that rely on reflection, such as
+[package-level config](package_level_config.md), are JVM only. Spec annotations such as `@Ignored` or `@Tags` do
+work, as the Kotest symbol processor passes them to the engine at compile time.
 :::
 
    </TabItem>
@@ -340,8 +342,9 @@ Tests can be placed in either `commonTest` or a platform specific directory such
 Run your tests using the gradle `check` task, or a platform specific test task such as `macosX64Test`
 
 :::note
-The JS, Wasm and native test engines are feature limited when compared to the JVM test engine. The major restriction is that annotation
-based configuration will not work as Kotlin does not expose annotations at runtime to non-JVM platforms.
+The JS, Wasm and native test engines are feature limited when compared to the JVM test engine. Features that rely on reflection, such as
+[package-level config](package_level_config.md), are JVM only. Spec annotations such as `@Ignored` or `@Tags` do
+work, as the Kotest symbol processor passes them to the engine at compile time.
 :::
 
    </TabItem>

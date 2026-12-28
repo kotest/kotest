@@ -16,6 +16,5 @@ import kotlin.reflect.KClass
  * how many times the class is instantiated.
  */
 @Repeatable
-@Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.CLASS)
-annotation class ApplyExtension(vararg val extensions: KClass<out Extension>)
+expect annotation class ApplyExtension(vararg val extensions: KClass<out Extension>)

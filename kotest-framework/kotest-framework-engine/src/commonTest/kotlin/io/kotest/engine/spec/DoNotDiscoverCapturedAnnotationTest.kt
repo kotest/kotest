@@ -14,7 +14,7 @@ import io.kotest.matchers.shouldBe
 
 /**
  * Covers the non-reflective path used on JS, Wasm and Native, where the Kotest symbol processor passes
- * a spec's [DoNotDiscover] annotation through [SpecRef.Function.annotations]. The specs below are not
+ * a spec's [DoNotDiscover] annotation to [SpecRef.Function] (see [CapturedAnnotations]). The specs below are not
  * annotated, so this runs the same way on every platform, including the JVM.
  */
 class DoNotDiscoverCapturedAnnotationTest : FunSpec({
