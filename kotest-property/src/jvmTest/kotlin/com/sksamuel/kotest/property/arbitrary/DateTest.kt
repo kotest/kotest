@@ -10,6 +10,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.concurrent.shouldCompleteWithin
 import io.kotest.matchers.date.shouldNotBeAfter
 import io.kotest.matchers.date.shouldNotBeBefore
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
@@ -48,6 +49,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.hours
 
@@ -171,6 +173,35 @@ class DateTest : WordSpec({
          arb.edgecases().toList() shouldContainExactlyInAnyOrder listOf(
             LocalDate.of(2025, 1, 1),
             LocalDate.of(2025, 12, 31),
+         )
+      }
+
+      "include the only change of daylight saving time within the range in edge cases" {
+         val arb = shouldCompleteWithin(10, TimeUnit.SECONDS) {
+            Arb.localDate(
+               minDate = LocalDate.of(2025, 1, 1),
+               maxDate = LocalDate.of(2025, 6, 30),
+               zoneId = ZoneId.of("America/Chicago")
+            )
+         }
+         arb.edgecases().toList() shouldContainExactlyInAnyOrder listOf(
+            LocalDate.of(2025, 1, 1),
+            LocalDate.of(2025, 3, 9),
+            LocalDate.of(2025, 6, 30),
+         )
+      }
+
+      "work when the range holds no change of daylight saving time" {
+         val arb = shouldCompleteWithin(10, TimeUnit.SECONDS) {
+            Arb.localDate(
+               minDate = LocalDate.of(2025, 6, 1),
+               maxDate = LocalDate.of(2025, 8, 31),
+               zoneId = ZoneId.of("America/Chicago")
+            )
+         }
+         arb.edgecases().toList() shouldContainExactlyInAnyOrder listOf(
+            LocalDate.of(2025, 6, 1),
+            LocalDate.of(2025, 8, 31),
          )
       }
    }

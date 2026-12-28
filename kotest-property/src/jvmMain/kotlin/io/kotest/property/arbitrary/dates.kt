@@ -80,6 +80,8 @@ fun Arb.Companion.localDate(
       edgeCases.addAll(
          zoneId.localDateTimeChanges(minDate.atStartOfDay())
          .map { it.dateTimeBefore.toLocalDate() }
+         // the changes are in order and a zone with recurring rules never runs out of them, so stop after maxDate
+         .takeWhile { it <= maxDate }
          .filter { it in minDate..maxDate }
          .take(2)
       )
