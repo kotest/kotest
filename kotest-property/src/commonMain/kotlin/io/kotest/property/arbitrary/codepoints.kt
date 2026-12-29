@@ -76,7 +76,7 @@ fun Codepoint.Companion.hebrew(): Arb<Codepoint> {
 }
 
 fun Codepoint.Companion.arabic(): Arb<Codepoint> {
-   val empty = listOf(0x062D)
+   val empty = listOf(0x061D)
    val codepoints = (0x0600..0x06FF).filterNot { it in empty }.map(::Codepoint)
    return Arb.of(codepoints).withEdgecases(Codepoint(0x0627))
 }
