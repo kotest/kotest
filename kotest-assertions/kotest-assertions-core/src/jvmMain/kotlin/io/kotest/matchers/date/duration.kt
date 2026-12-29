@@ -16,19 +16,20 @@ internal fun dateTimeToleranceResult(
 ): MatcherResult {
    val limit = tolerance.absoluteValue.toJavaDuration()
 
-   fun bounds(prefix: String): String {
-      if (tolerance.isInfinite()) return ""
+   fun describeExpected(range: String): String {
+      val fallback = "$expected plusOrMinus $tolerance"
+      if (tolerance.isInfinite()) return fallback
       return try {
-         " ($prefix${expected.minus(limit)} and ${expected.plus(limit)})"
+         "$expected with tolerance $tolerance ($range ${expected.minus(limit)} and ${expected.plus(limit)})"
       } catch (_: DateTimeException) {
          // One of the bounds falls outside the representable date range.
-         ""
+         fallback
       }
    }
 
    return MatcherResult(
       difference.abs() <= limit,
-      { "$value should be equal to $expected with tolerance $tolerance${bounds("between ")}" },
-      { "$value should not be equal to $expected with tolerance $tolerance${bounds("not between ")}" }
+      { "$value should be equal to ${describeExpected("between")}" },
+      { "$value should not be equal to ${describeExpected("not between")}" }
    )
 }

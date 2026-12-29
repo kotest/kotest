@@ -1,5 +1,6 @@
 package com.sksamuel.kotest.matchers.date
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.date.and
@@ -14,12 +15,20 @@ import kotlin.time.Duration.Companion.seconds
 class LocalDateTimeToleranceMatcherTest : WordSpec() {
    init {
       "shouldBe" should {
+         "compare near the start of the date range without overflowing the lower bound" {
+            val outside = LocalDateTime.MIN.plusSeconds(2)
+            LocalDateTime.MIN shouldBe (LocalDateTime.MIN plusOrMinus 1.seconds)
+            shouldThrow<AssertionError> {
+               outside shouldBe (LocalDateTime.MIN plusOrMinus 1.seconds)
+            }.message shouldBe "$outside should be equal to ${LocalDateTime.MIN} plusOrMinus 1s"
+         }
+
          "compare near the end of the date range without overflowing the upper bound" {
             val outside = LocalDateTime.MAX.minusSeconds(2)
             LocalDateTime.MAX shouldBe (LocalDateTime.MAX plusOrMinus 1.seconds)
-            shouldThrowAny {
+            shouldThrow<AssertionError> {
                outside shouldBe (LocalDateTime.MAX plusOrMinus 1.seconds)
-            }.message shouldBe "$outside should be equal to ${LocalDateTime.MAX} with tolerance 1s"
+            }.message shouldBe "$outside should be equal to ${LocalDateTime.MAX} plusOrMinus 1s"
          }
 
          "keep tolerances larger than Long.MAX_VALUE nanoseconds" {
@@ -72,6 +81,12 @@ class LocalDateTimeToleranceMatcherTest : WordSpec() {
       }
 
       "shouldNot" should {
+         "describe an infinite tolerance without computing bounds" {
+            shouldThrow<AssertionError> {
+               LocalDateTime.MIN shouldNotBe (LocalDateTime.MAX plusOrMinus Duration.INFINITE)
+            }.message shouldBe "${LocalDateTime.MIN} should not be equal to ${LocalDateTime.MAX} plusOrMinus Infinity"
+         }
+
          "match below lower bound" {
             LocalDateTime.of(2023, 11, 14, 0, 59) shouldNotBe
                (LocalDateTime.of(2023, 11, 14, 1, 30) plusOrMinus 30.minutes)
