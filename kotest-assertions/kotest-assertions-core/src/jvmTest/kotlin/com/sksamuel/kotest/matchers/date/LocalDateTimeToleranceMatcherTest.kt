@@ -7,12 +7,30 @@ import io.kotest.matchers.date.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.time.LocalDateTime
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class LocalDateTimeToleranceMatcherTest : WordSpec() {
    init {
       "shouldBe" should {
+         "compare near the end of the date range without overflowing the upper bound" {
+            val outside = LocalDateTime.MAX.minusSeconds(2)
+            LocalDateTime.MAX shouldBe (LocalDateTime.MAX plusOrMinus 1.seconds)
+            shouldThrowAny {
+               outside shouldBe (LocalDateTime.MAX plusOrMinus 1.seconds)
+            }.message shouldBe "$outside should be equal to ${LocalDateTime.MAX} with tolerance 1s"
+         }
+
+         "keep tolerances larger than Long.MAX_VALUE nanoseconds" {
+            val expected = LocalDateTime.parse("2000-01-01T00:00:00")
+            val boundary = expected.plusSeconds(10_000_000_000)
+            val tolerance = 10_000_000_000.seconds
+            boundary shouldBe (expected plusOrMinus tolerance)
+            boundary.plusNanos(1) shouldNotBe (expected plusOrMinus tolerance)
+            boundary.plusNanos(1) shouldBe (expected plusOrMinus Duration.INFINITE)
+         }
+
          "mismatch below lower bound" {
             shouldThrowAny {
                LocalDateTime.of(2023, 11, 14, 0, 59) shouldBe

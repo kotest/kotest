@@ -110,15 +110,8 @@ class LocalDateTimeToleranceMatcher(
    private val tolerance: Duration
 ): Matcher<LocalDateTime> {
    override fun test(value: LocalDateTime): MatcherResult {
-      val positiveTolerance = tolerance.absoluteValue
-      val lowerBound = expected.minusNanos(positiveTolerance.inWholeNanoseconds)
-      val upperBound = expected.plusNanos(positiveTolerance.inWholeNanoseconds)
-      val insideToleranceInterval = (lowerBound <= value) && (value <= upperBound)
-      return MatcherResult(
-         insideToleranceInterval,
-         { "$value should be equal to $expected with tolerance $tolerance (between $lowerBound and $upperBound)" },
-         { "$value should not be equal to $expected with tolerance $tolerance (not between $lowerBound and $upperBound)" }
-      )
+      val difference = java.time.Duration.between(expected, value)
+      return dateTimeToleranceResult(value, expected, tolerance, difference)
    }
 
    infix fun plusOrMinus(tolerance: Duration): LocalDateTimeToleranceMatcher =
