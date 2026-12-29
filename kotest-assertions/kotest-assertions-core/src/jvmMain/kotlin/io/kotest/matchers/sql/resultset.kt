@@ -1,5 +1,6 @@
 package io.kotest.matchers.sql
 
+import io.kotest.assertions.AssertionErrorBuilder
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
 import io.kotest.matchers.should
@@ -74,7 +75,10 @@ fun ResultSet.shouldHaveRow(rowNum: Int, next: (List<Any>) -> Unit) {
    val metaData = this.metaData
    val colCount = metaData.columnCount
    val row = mutableListOf<Any>()
-   this.absolute(rowNum)
+   if (!this.absolute(rowNum)) {
+      AssertionErrorBuilder.failSoftly("$this should have row $rowNum")
+      return
+   }
    (1..colCount).forEach { colNum ->
       row += this.getObject(colNum)
    }

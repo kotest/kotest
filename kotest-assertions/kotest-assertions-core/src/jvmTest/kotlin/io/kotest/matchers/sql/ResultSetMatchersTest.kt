@@ -1,5 +1,6 @@
 package io.kotest.matchers.sql
 
+import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.annotation.EnabledIf
 import io.kotest.core.annotation.LinuxOnlyGithubCondition
@@ -9,10 +10,12 @@ import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import java.sql.ResultSet
+import java.sql.SQLException
 
 @EnabledIf(LinuxOnlyGithubCondition::class)
 class ResultSetMatchersTest : StringSpec() {
@@ -80,6 +83,7 @@ class ResultSetMatchersTest : StringSpec() {
       "ResultSet should have row" {
          val resultSet = mockk<ResultSet>(relaxed = true)
          every { resultSet.metaData.columnCount } returns TEST_ROW_VALUES.size
+         every { resultSet.absolute(1) } returns true
          every { resultSet.getObject(any<Int>()) } returnsMany TEST_ROW_VALUES
 
          resultSet.shouldHaveRow(1) {
@@ -90,6 +94,31 @@ class ResultSetMatchersTest : StringSpec() {
             it shouldContainExactly TEST_ROW_VALUES
             it shouldNotContain "RANDOM_ROW_VALUE"
          }
+      }
+      "ResultSet should fail for missing row" {
+         val resultSet = mockk<ResultSet>()
+         every { resultSet.metaData.columnCount } returns 1
+         every { resultSet.absolute(2) } returns false
+         every { resultSet.getObject(any<Int>()) } throws SQLException("No data is available")
+
+         shouldThrow<AssertionError> {
+            resultSet.shouldHaveRow(2) { }
+         }.message shouldBe "$resultSet should have row 2"
+      }
+      "ResultSet should fail for missing row in assertSoftly" {
+         val resultSet = mockk<ResultSet>()
+         every { resultSet.metaData.columnCount } returns 1
+         every { resultSet.absolute(2) } returns false
+         every { resultSet.getObject(any<Int>()) } throws SQLException("No data is available")
+
+         val message = shouldThrow<AssertionError> {
+            assertSoftly {
+               1 shouldBe 2
+               resultSet.shouldHaveRow(2) { }
+            }
+         }.message
+         message shouldContain "The following 2 assertions failed"
+         message shouldContain "$resultSet should have row 2"
       }
    }
 
