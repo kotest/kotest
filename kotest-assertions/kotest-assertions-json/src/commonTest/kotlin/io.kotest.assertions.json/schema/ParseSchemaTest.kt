@@ -26,6 +26,20 @@ class ParseSchemaTest : FunSpec(
          """"release-12-rc"""" shouldNotMatchSchema schema
       }
 
+      test("minLength counts a surrogate pair as one character") {
+         val schema = parseSchema("""{ "type": "string", "minLength": 2 }""")
+         shouldFail {
+            """"\uD83D\uDE80"""" shouldMatchSchema schema
+         }.message shouldBe """$ => "🚀" should have minimum length of 2"""
+         """"e\u0301"""" shouldMatchSchema schema
+      }
+
+      test("maxLength counts Unicode code points") {
+         val schema = parseSchema("""{ "type": "string", "maxLength": 2 }""")
+         """"🚀🚀"""" shouldMatchSchema schema
+         """"a🚀b"""" shouldNotMatchSchema schema
+      }
+
       context("sample schema") {
          // Sample from https://json-schema.org/understanding-json-schema/about.html
          val schema = parseSchema(
