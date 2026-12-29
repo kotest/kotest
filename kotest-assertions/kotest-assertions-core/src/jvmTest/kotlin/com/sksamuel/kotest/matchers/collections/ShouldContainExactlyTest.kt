@@ -583,6 +583,25 @@ class ShouldContainExactlyTest : WordSpec() {
             }
          }
 
+         "reject an extra null with an explicit equality" {
+            val actual = listOf(1, null, null)
+            val expected = listOf(1, null)
+            shouldThrow<AssertionError> {
+               actual should containExactlyInAnyOrder(expected, Equality.default())
+            }.shouldHaveMessage(
+               """
+                  Collection should contain [1, <null>] in any order, but was [1, <null>, <null>]
+                  Collection should have size 2 but has size 3
+               """.trimIndent()
+            )
+         }
+
+         "reject a missing null with an explicit equality" {
+            val expected = listOf(1, null, null)
+            listOf(1, null) shouldNot containExactlyInAnyOrder(expected, Equality.default())
+            listOf(null, 1, null) should containExactlyInAnyOrder(expected, Equality.default())
+         }
+
          "use custom verifier correctly" {
             val caseInsensitiveStringEquality: Equality<String> = object : Equality<String> {
                override fun name() = "Case Insensitive String Matcher"

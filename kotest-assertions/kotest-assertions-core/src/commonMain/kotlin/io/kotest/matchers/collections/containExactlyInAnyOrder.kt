@@ -128,7 +128,9 @@ fun <T, C : Collection<T>> containExactlyInAnyOrder(
       expected.any { verifier?.verify(it, t)?.areEqual() ?: (t == it) }
    }
    val countMismatch = countMismatch(expectedGroupedCounts, valueGroupedCounts, verifier)
-   val passed = missing.isEmpty() && extra.isEmpty() && countMismatch.isEmpty()
+   val elementsMatch = missing.isEmpty() && extra.isEmpty() && countMismatch.isEmpty()
+   val sameSize = actual.size == expected.size
+   val passed = elementsMatch && sameSize
 
    val failureMessage = {
       val possibleMatches = missing
@@ -139,6 +141,9 @@ fun <T, C : Collection<T>> containExactlyInAnyOrder(
       buildString {
          append("Collection should contain ${expected.print().value} in any order, but was ${actual.print().value}")
          appendLine()
+         if (elementsMatch && !sameSize) {
+            append("Collection should have size ${expected.size} but has size ${actual.size}")
+         }
          appendMissingAndExtra(missing, extra)
          if(missing.isNotEmpty() || extra.isNotEmpty()) {
             appendLine()
