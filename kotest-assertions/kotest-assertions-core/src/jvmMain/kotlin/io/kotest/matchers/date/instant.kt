@@ -7,7 +7,7 @@ import io.kotest.matchers.shouldNot
 import io.kotest.matchers.shouldNotBe
 import java.time.Instant
 import kotlin.time.Duration
-import kotlin.time.toKotlinDuration
+import kotlin.time.toJavaDuration
 
 fun before(anotherInstant: Instant) = object : Matcher<Instant> {
    override fun test(value: Instant): MatcherResult {
@@ -41,10 +41,9 @@ fun between(fromInstant: Instant, toInstant: Instant) = object : Matcher<Instant
 
 fun closeTo(anotherInstant: Instant, duration: Duration) = object : Matcher<Instant> {
    override fun test(value: Instant): MatcherResult {
-      val diff = java.time.Duration.between(value, anotherInstant).toKotlinDuration().absoluteValue
-      val closeDuration = diff.minus(duration)
+      val diff = java.time.Duration.between(value, anotherInstant).abs()
       return MatcherResult(
-         closeDuration.isNegative() || closeDuration == Duration.ZERO,
+         diff <= duration.toJavaDuration(),
          { "Expected $value to be close to $anotherInstant in range by $duration but it's not." },
          { "$value is not close to $anotherInstant in range by $duration" }
       )
