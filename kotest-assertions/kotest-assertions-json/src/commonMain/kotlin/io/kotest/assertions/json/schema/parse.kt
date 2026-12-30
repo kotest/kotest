@@ -42,6 +42,8 @@ import org.intellij.lang.annotations.Language
 
 private val schemaJsonConfig = Json {
    ignoreUnknownKeys = true
+   // Lets the standard `required` keyword decode into JsonObject.requiredProperties (see @JsonNames there)
+   useAlternativeNames = true
    classDiscriminator = "type"
 }
 

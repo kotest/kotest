@@ -91,6 +91,34 @@ class ObjectSchemaTest : FunSpec(
          """.trimIndent()
       }
 
+      context("standard required keyword") {
+         val schemaWithStandardRequired = parseSchema(
+            """
+            {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "age": { "type": "number" }
+              },
+              "required": [ "name", "age" ],
+              "additionalProperties": false
+            }
+            """
+         )
+
+         test("missing required property causes failure") {
+            shouldFail {
+               """{ "name": "John" }""" shouldMatchSchema schemaWithStandardRequired
+            }.message shouldBe """
+               $.age => Expected number, but was undefined
+            """.trimIndent()
+         }
+
+         test("document with all required properties passes") {
+            """{ "name": "John", "age": 27.2 }""" shouldMatchSchema schemaWithStandardRequired
+         }
+      }
+
       test("Extra property causes failure for scheam disallowing it") {
          shouldFail {
             """{ "name": "John", "favorite_pet": "Cat", "age": 2 }""" shouldMatchSchema personSchema
