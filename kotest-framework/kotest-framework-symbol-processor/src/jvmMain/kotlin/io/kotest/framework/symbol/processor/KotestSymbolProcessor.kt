@@ -85,7 +85,7 @@ class KotestSymbolProcessor(private val environment: SymbolProcessorEnvironment)
 
    override fun finish() {
       validateProjectConfigs()
-      val files = visitor.specs.mapNotNull { it.containingFile }
+      val files = (visitor.specs + visitor.configs).mapNotNull { it.containingFile }
       TestEngineGenerator(environment).generate(files, visitor.specs, visitor.configs)
    }
 
