@@ -1,0 +1,46 @@
+public final class io/kotest/extensions/kubernetes/IsolatedNamespace : io/kotest/core/listeners/AfterSpecListener, io/kotest/core/listeners/BeforeSpecListener {
+	public fun afterSpec (Lio/kotest/core/spec/Spec;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun beforeSpec (Lio/kotest/core/spec/Spec;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getName ()Ljava/lang/String;
+}
+
+public final class io/kotest/extensions/kubernetes/IsolatedNamespaceKt {
+	public static final fun isolatedNamespace (Lio/fabric8/kubernetes/client/KubernetesClient;Ljava/lang/String;)Lio/kotest/extensions/kubernetes/IsolatedNamespace;
+	public static synthetic fun isolatedNamespace$default (Lio/fabric8/kubernetes/client/KubernetesClient;Ljava/lang/String;ILjava/lang/Object;)Lio/kotest/extensions/kubernetes/IsolatedNamespace;
+}
+
+public final class io/kotest/extensions/kubernetes/KubernetesDiffMatchersKt {
+	public static final fun haveNoDiffTo (Lio/fabric8/kubernetes/api/model/HasMetadata;[Lkotlin/jvm/functions/Function1;)Lio/kotest/matchers/Matcher;
+	public static final fun ignore ([Ljava/lang/String;)Lkotlin/jvm/functions/Function1;
+	public static final fun ignoreGeneratedFields ()Lkotlin/jvm/functions/Function1;
+	public static final fun ignoreStatus ()Lkotlin/jvm/functions/Function1;
+}
+
+public final class io/kotest/extensions/kubernetes/KubernetesEventuallyMatchersKt {
+	public static final fun shouldEventually-VTINZ0E (Lio/fabric8/kubernetes/client/dsl/Resource;Lio/kotest/matchers/Matcher;JJ)Lio/fabric8/kubernetes/api/model/HasMetadata;
+	public static synthetic fun shouldEventually-VTINZ0E$default (Lio/fabric8/kubernetes/client/dsl/Resource;Lio/kotest/matchers/Matcher;JJILjava/lang/Object;)Lio/fabric8/kubernetes/api/model/HasMetadata;
+	public static final fun shouldEventuallyNot-VTINZ0E (Lio/fabric8/kubernetes/client/dsl/Resource;Lio/kotest/matchers/Matcher;JJ)Lio/fabric8/kubernetes/api/model/HasMetadata;
+	public static synthetic fun shouldEventuallyNot-VTINZ0E$default (Lio/fabric8/kubernetes/client/dsl/Resource;Lio/kotest/matchers/Matcher;JJILjava/lang/Object;)Lio/fabric8/kubernetes/api/model/HasMetadata;
+}
+
+public final class io/kotest/extensions/kubernetes/KubernetesMetadataMatchersKt {
+	public static final fun haveMetadata (Lio/kotest/matchers/Matcher;)Lio/kotest/matchers/Matcher;
+	public static final fun haveMetadata (Lkotlin/jvm/functions/Function1;)Lio/kotest/matchers/Matcher;
+	public static final fun haveName (Ljava/lang/String;)Lio/kotest/matchers/Matcher;
+	public static final fun haveNamespace (Ljava/lang/String;)Lio/kotest/matchers/Matcher;
+	public static final fun haveNamespacedName (Ljava/lang/String;)Lio/kotest/matchers/Matcher;
+	public static final fun haveOwnerReferences ([Lio/fabric8/kubernetes/api/model/OwnerReference;)Lio/kotest/matchers/Matcher;
+}
+
+public final class io/kotest/extensions/kubernetes/KubernetesSpecStatusMatchersKt {
+	public static final fun haveSpec (Lio/kotest/matchers/Matcher;)Lio/kotest/matchers/Matcher;
+	public static final fun haveStatus (Lio/kotest/matchers/Matcher;)Lio/kotest/matchers/Matcher;
+}
+
+public final class io/kotest/extensions/kubernetes/KubernetesWatchMatchersKt {
+	public static final fun awaitWatchEvent-8Mi8wO0 (Lio/fabric8/kubernetes/client/Watcher$Action;JLkotlin/jvm/functions/Function1;)Lio/fabric8/kubernetes/api/model/HasMetadata;
+	public static synthetic fun awaitWatchEvent-8Mi8wO0$default (Lio/fabric8/kubernetes/client/Watcher$Action;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/fabric8/kubernetes/api/model/HasMetadata;
+	public static final fun awaitWatchEvent-exY8QGI (Lio/fabric8/kubernetes/client/Watcher$Action;Lio/kotest/matchers/Matcher;JLkotlin/jvm/functions/Function1;)Lio/fabric8/kubernetes/api/model/HasMetadata;
+	public static synthetic fun awaitWatchEvent-exY8QGI$default (Lio/fabric8/kubernetes/client/Watcher$Action;Lio/kotest/matchers/Matcher;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/fabric8/kubernetes/api/model/HasMetadata;
+}
+
