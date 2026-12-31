@@ -16,6 +16,10 @@ private fun File.safeList(): List<String> = this.list()?.toList() ?: emptyList()
 private fun File.safeListFiles(): List<File> = this.listFiles()?.toList() ?: emptyList()
 private fun File.safeListFiles(filter: FileFilter): List<File> = this.listFiles(filter)?.toList() ?: emptyList()
 
+// The order of File.listFiles is unspecified, so two equal trees could otherwise be walked in different orders
+private fun File.walkInPathOrder(): List<File> =
+   walkTopDown().sortedBy { it.relativeTo(this).invariantSeparatorsPath }.toList()
+
 fun File.shouldBeEmptyDirectory() = this should beEmptyDirectory()
 fun File.shouldNotBeEmptyDirectory() = this shouldNot beEmptyDirectory()
 fun beEmptyDirectory(): Matcher<File> = object : Matcher<File> {
@@ -268,8 +272,8 @@ fun File.shouldHaveSameStructureAs(
    file: File,
    compare: (expect: File, actual: File) -> Boolean,
 ) {
-   val expectFiles = this.walkTopDown().toList()
-   val actualFiles = file.walkTopDown().toList()
+   val expectFiles = this.walkInPathOrder()
+   val actualFiles = file.walkInPathOrder()
 
    val expectParentPath = this.path
    val actualParentPath = file.path
@@ -314,8 +318,8 @@ fun File.shouldHaveSameStructureAndContentAs(
    file: File,
    compare: (expect: File, actual: File) -> Boolean,
 ) {
-   val expectFiles = this.walkTopDown().toList()
-   val actualFiles = file.walkTopDown().toList()
+   val expectFiles = this.walkInPathOrder()
+   val actualFiles = file.walkInPathOrder()
 
    val expectParentPath = this.path
    val actualParentPath = file.path

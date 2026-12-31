@@ -347,6 +347,29 @@ class FileMatchersTest : FunSpec() {
          shouldThrow<AssertionError> { actualDir shouldHaveSameStructureAs expectDir }
       }
 
+      test("shouldHaveSameStructureAs and shouldHaveSameStructureAndContentAs should not depend on the order in which files are listed") {
+         val testDir = Files.createTempDirectory("testdir")
+
+         val expectDir = File("$testDir/expect")
+         val actualDir = File("$testDir/actual")
+         listOf(expectDir, actualDir).forEach {
+            File("$it/a.txt").createWithContent("a")
+            File("$it/b.txt").createWithContent("b")
+            File("$it/subfolder/c.txt").createWithContent("c")
+         }
+
+         val ascending = ListedInOrder(expectDir, compareBy { it.name })
+         val descending = ListedInOrder(actualDir, compareByDescending { it.name })
+
+         ascending shouldHaveSameStructureAs descending
+         ascending shouldHaveSameStructureAndContentAs descending
+
+         File("$actualDir/b.txt").writeText("changed")
+
+         ascending shouldHaveSameStructureAs descending
+         shouldThrow<AssertionError> { ascending shouldHaveSameStructureAndContentAs descending }
+      }
+
       test("shouldHaveSameStructureAs with filter should check if two file trees are the same and files have the same content") {
          val testDir = Files.createTempDirectory("testdir")
 
@@ -408,6 +431,11 @@ private fun File.createWithContent(content: ByteArray) {
    this.parentFile.mkdirs()
    createNewFile()
    writeBytes(content)
+}
+
+/** A directory whose files are always listed in the given [order], since [File.listFiles] does not guarantee any. */
+private class ListedInOrder(dir: File, private val order: Comparator<File>) : File(dir.path) {
+   override fun listFiles(): Array<File>? = super.listFiles()?.sortedWith(order)?.toTypedArray()
 }
 
 private fun isNotWindowsOrIsWindowsElevated(): Boolean {
