@@ -1,6 +1,7 @@
 package com.sksamuel.kotest.framework.symbol.processor
 
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
+import com.google.devtools.ksp.symbol.ClassKind
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.framework.symbol.processor.TestEngineGenerator
 import io.kotest.matchers.string.shouldContain
@@ -55,6 +56,27 @@ class TestEngineGeneratorTest : FunSpec({
       ).toString()
 
       file.shouldContain("val config = com.sksamuel.MyConfig()")
+   }
+
+   test("should use an object config without calling a constructor") {
+      val env = SymbolProcessorEnvironment(
+         options = emptyMap(),
+         kotlinVersion = KotlinVersion.CURRENT,
+         apiVersion = KotlinVersion.CURRENT,
+         compilerVersion = KotlinVersion.CURRENT,
+         codeGenerator = SimpleCodeGenerator(),
+         logger = NoOpKSPLogger,
+         platforms = listOf(DefaultJsPlatformInfo),
+      )
+      val file = TestEngineGenerator(env).createFileSpec(
+         specs = listOf(
+            SimpleKSClassDeclaration("com.sksamuel.a.MyTestSpec",),
+         ),
+         configs = listOf(SimpleKSClassDeclaration("com.sksamuel.MyConfig", classKind = ClassKind.OBJECT)),
+      ).toString()
+
+      file.shouldContain("val config = com.sksamuel.MyConfig\n")
+      file.shouldNotContain("MyConfig()")
    }
 
    // see https://github.com/kotest/kotest/issues/5621

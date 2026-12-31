@@ -136,7 +136,7 @@ Rules:
 | `TestContainerExtension(...)` / `ContainerExtension(...)` | `install(TestContainerSpecExtension(container))` (old ones removed in 6.3)     |
 | `forAll(row(...))` table tests from core               | `kotest-assertions-table` (`io.kotest.data`), or prefer data-driven tests        |
 | `import io.kotest.assertions.nondeterministic.retry`    | `import io.kotest.assertions.retry`; `retry(maxRetry, timeout, delay)`           |
-| `object ProjectConfig` everywhere                       | `class ProjectConfig : AbstractProjectConfig()` (Native requires a class)        |
+| `object ProjectConfig` everywhere                       | `class ProjectConfig : AbstractProjectConfig()` (≤ 6.3.0 on JS / Wasm / Native)  |
 | `kotest-assertions-api`                                 | `kotest-assertions-shared`                                                       |
 | Constructor-injected Spring spec using `extension(SpringExtension())` | `@ApplyExtension(SpringExtension::class)` on the class            |
 

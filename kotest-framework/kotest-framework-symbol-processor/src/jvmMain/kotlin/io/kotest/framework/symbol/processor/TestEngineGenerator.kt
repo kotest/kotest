@@ -4,6 +4,7 @@ import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.JsPlatformInfo
 import com.google.devtools.ksp.processing.NativePlatformInfo
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
+import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFile
 import com.squareup.kotlinpoet.ARRAY
@@ -85,7 +86,7 @@ class TestEngineGenerator(private val environment: SymbolProcessorEnvironment) {
          .addCode("\n")
          .addCode(
             """
-val config = ${if (configs.isEmpty()) "null" else (configs.first().qualifiedName?.asString() + "()")}
+val config = ${if (configs.isEmpty()) "null" else configInstance(configs.first())}
 val specs = listOf(
     """.trim()
          ).addCode("\n")
@@ -109,6 +110,15 @@ val specs = listOf(
       ).addCode("\n")
 
       return function.build()
+   }
+
+   /**
+    * Returns the code for the project config instance. The docs show both `class ProjectConfig` and
+    * `object ProjectConfig`, and an object has no constructor to call.
+    */
+   private fun configInstance(config: KSClassDeclaration): String {
+      val name = config.qualifiedName?.asString()
+      return if (config.classKind == ClassKind.OBJECT) "$name" else "$name()"
    }
 
    /**

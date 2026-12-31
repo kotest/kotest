@@ -39,10 +39,9 @@ class SimpleKSClassDeclaration(
    override val modifiers: Set<Modifier> = emptySet(),
    annotationNames: List<String> = emptyList(),
    override val containingFile: KSFile? = null,
+   override val classKind: ClassKind = ClassKind.CLASS,
 ) : KSClassDeclaration {
 
-   override val classKind: ClassKind
-      get() = TODO("Not yet implemented")
    override val isCompanionObject: Boolean
       get() = TODO("Not yet implemented")
    override val primaryConstructor: KSFunctionDeclaration?

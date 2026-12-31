@@ -17,7 +17,7 @@ Use after setting up Kotest or migrating from another framework.
 - [ ] `com.google.devtools.ksp` and `io.kotest` plugins applied (KSP first)
 - [ ] `kotest-framework-engine` in `commonTest`
 - [ ] Data tests end in a leaf scope (e.g. `withTests`) on JS / Wasm / Native
-- [ ] ProjectConfig on Native is a `class`, not an `object`
+- [ ] ProjectConfig on JS / Wasm / Native is a `class`, not an `object` (6.3.0 and earlier)
 
 ## Test Discovery
 - [ ] Specs extend a Kotest style and are not abstract
