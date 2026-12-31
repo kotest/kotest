@@ -7,7 +7,9 @@ import io.kotest.assertions.json.JsonNode
 import io.kotest.common.ExperimentalKotest
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 @DslMarker
 annotation class JsonSchemaMarker
@@ -169,7 +171,13 @@ data class JsonSchema(
 
       /**
        * https://json-schema.org/understanding-json-schema/reference/object.html#required-properties
+       *
+       * The JSON Schema keyword for this is `required`. [JsonNames] lets [parseSchema] accept that
+       * standard spelling, while keeping the DSL's `requiredProperties` name working for schemas
+       * already written with it.
        */
+      @OptIn(ExperimentalSerializationApi::class)
+      @JsonNames("required")
       val requiredProperties: List<String> = emptyList(),
    ) : JsonSchemaElement {
       operator fun get(name: String): JsonSchemaElement? = properties[name]
