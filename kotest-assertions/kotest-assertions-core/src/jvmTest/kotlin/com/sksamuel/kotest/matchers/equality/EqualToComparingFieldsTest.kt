@@ -475,6 +475,15 @@ Fields that differ:
  - map[foo]  =>  Expected null but actual was "bar""""
       }
 
+      test("should fail on different map keys when the values are null") {
+         val a = NullableValueMapContainer(mapOf("foo" to null))
+         val b = NullableValueMapContainer(mapOf("bar" to null))
+         shouldThrowAny {
+            a shouldBeEqualUsingFields b
+         }.message shouldContain """Fields that differ:
+ - map[foo]  =>  Key was not found in the expected map"""
+      }
+
       test("should handle nullable maps") {
          val a = NullableMapContainer(null)
          val b = NullableMapContainer(mapOf())
