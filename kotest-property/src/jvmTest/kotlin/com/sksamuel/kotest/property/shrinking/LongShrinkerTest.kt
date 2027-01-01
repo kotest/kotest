@@ -65,6 +65,10 @@ class LongShrinkerTest : WordSpec() {
          // regression: subtracting 1..5 from a value near Long.MIN_VALUE underflowed silently
          // and the wrapped-positive results survived the `> 0` filter, so the shrinker proposed
          // values ~Long.MAX_VALUE as "shrinks" of values ~Long.MIN_VALUE.
+         "include 2/3 without overflow for large values" {
+            shrinker.shrink(6_000_000_000_000_000_000L).shouldContain(4_000_000_000_000_000_000L)
+            shrinker.shrink(-6_000_000_000_000_000_000L).shouldContain(-4_000_000_000_000_000_000L)
+         }
          "not propose subtract-underflowed candidates when shrinking values near Long.MIN_VALUE" {
             // abs(value) is allowed (legitimate sign-flip candidate). We check the specific
             // wrapped values from the bug. For value = Long.MIN_VALUE + 4, the buggy code

@@ -13,7 +13,8 @@ class IntShrinker(val range: IntRange) : Shrinker<Int> {
       0 -> emptyList()
       1, -1 -> listOf(0).filter { it in range }
       else -> {
-         val a = intArrayOf(0, 1, -1, abs(value), value / 3, value / 2, value * 2 / 3)
+         // value * 2 overflows for large magnitudes, so compute 2/3 via quotient/remainder
+         val a = intArrayOf(0, 1, -1, abs(value), value / 3, value / 2, value / 3 * 2 + value % 3 * 2 / 3)
          // Only include value-1..value-5 when the subtraction is safe AND yields a positive
          // number. The previous `(1..5).map { value - it }.filter { it > 0 }` underflowed for
          // values near Int.MIN_VALUE, wrapping into the positive Int.MAX_VALUE range, and the
@@ -91,7 +92,7 @@ class UIntShrinker(val range: UIntRange) : Shrinker<UInt> {
       0u -> emptyList()
       1u -> listOf(0u).filter { it in range }
       else -> {
-         val a = listOf(0u, 1u, value / 3u, value / 2u, value * 2u / 3u)
+         val a = listOf(0u, 1u, value / 3u, value / 2u, value / 3u * 2u + value % 3u * 2u / 3u)
          // Only include value-1..value-5 when the subtraction is safe. UInt subtraction
          // underflows silently for small values (e.g. 2u - 5u wraps to UInt.MAX_VALUE - 2),
          // which then survived the `> 0u` filter and ended up as bogus shrink candidates.
