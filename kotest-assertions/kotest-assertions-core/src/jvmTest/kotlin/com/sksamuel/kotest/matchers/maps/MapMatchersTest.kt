@@ -423,6 +423,13 @@ expected:kotlin.Double<1.5> but was:java.math.BigDecimal<1.5>"""
           |
             """.trimMargin()
          }
+         "test that extra entries in a nested map are ignored" {
+            val map = mapOf("a" to mapOf("b" to 2, "c" to mapOf("d" to 3, "e" to 4)), "f" to 5)
+            map should containAll(mapOf("a" to mapOf("b" to 2)))
+            map should containAll(mapOf("a" to mapOf("c" to mapOf("d" to 3))))
+            map.shouldNotContainAll(mapOf("a" to mapOf("b" to 2, "z" to 6)))
+            map shouldNot containExactly(mapOf("a" to mapOf("b" to 2), "f" to 5))
+         }
          "test shouldNot assertion" {
             val e = shouldThrow<AssertionError> {
                mapOf("a" to 1, "b" to 2) shouldNot containAll(mapOf("a" to 1))

@@ -38,6 +38,7 @@ class SimpleKSClassDeclaration(
    supers: List<KSTypeReference> = emptyList(),
    override val modifiers: Set<Modifier> = emptySet(),
    annotationNames: List<String> = emptyList(),
+   override val containingFile: KSFile? = null,
 ) : KSClassDeclaration {
 
    override val classKind: ClassKind
@@ -69,8 +70,6 @@ class SimpleKSClassDeclaration(
       TODO("Not yet implemented")
    }
 
-   override val containingFile: KSFile?
-      get() = TODO("Not yet implemented")
    override val docString: String?
       get() = TODO("Not yet implemented")
 
