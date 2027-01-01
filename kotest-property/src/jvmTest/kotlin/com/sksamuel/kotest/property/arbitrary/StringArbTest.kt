@@ -3,8 +3,11 @@ package com.sksamuel.kotest.property.arbitrary
 import io.kotest.core.annotation.EnabledIf
 import io.kotest.core.annotation.LinuxOnlyGithubCondition
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.property.Arb
+import io.kotest.property.RandomSource
 import io.kotest.property.arbitrary.Codepoint
 import io.kotest.property.arbitrary.alphanumeric
 import io.kotest.property.arbitrary.arabic
@@ -20,6 +23,7 @@ import io.kotest.property.arbitrary.katakana
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.printableAscii
 import io.kotest.property.arbitrary.string
+import io.kotest.property.arbitrary.take
 import io.kotest.property.arbitrary.whitespace
 import io.kotest.property.checkAll
 import io.kotest.property.forAll
@@ -145,6 +149,12 @@ class StringArbTest : FunSpec() {
                Character.isValidCodePoint(it)
             }
          }
+      }
+
+      test("arabic codepoints should include the letter hah and exclude U+061D") {
+         val codepoints = Codepoint.arabic().take(10_000, RandomSource.seeded(1)).map { it.value }.toSet()
+         codepoints shouldContain 0x062D
+         codepoints shouldNotContain 0x061D
       }
 
       test("all strings generated with cyrillic Codepoints should be valid code codepoints") {
