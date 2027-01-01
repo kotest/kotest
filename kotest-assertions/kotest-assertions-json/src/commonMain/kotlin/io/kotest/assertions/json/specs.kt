@@ -13,7 +13,7 @@ import kotlinx.serialization.encoding.decodeStructure
 @ExperimentalKotest
 class ContainsSpec(
    val schema: JsonSchemaElement,
-   val minContains: Int = 0,
+   val minContains: Int = 1,
    val maxContains: Int = Int.MAX_VALUE,
 )
 
@@ -28,7 +28,7 @@ object ContainsSpecSerializer : KSerializer<ContainsSpec> {
    override fun deserialize(decoder: Decoder): ContainsSpec =
       decoder.decodeStructure(descriptor) {
          val minContains =
-            runCatching { decodeIntElement(descriptor, 1) }.getOrDefault(0)
+            runCatching { decodeIntElement(descriptor, 1) }.getOrDefault(1)
          val maxContains =
             runCatching { decodeIntElement(descriptor, 2) }.getOrDefault(Int.MAX_VALUE)
          ContainsSpec(JsonSchemaElement.serializer().deserialize(decoder), minContains, maxContains)

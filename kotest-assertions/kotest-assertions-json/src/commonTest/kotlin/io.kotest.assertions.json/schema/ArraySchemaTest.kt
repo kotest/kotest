@@ -233,7 +233,7 @@ class ArraySchemaTest : FunSpec(
             array(contains = containsSpec(maxContains = 4) { number() })
          }
          shouldFail { array shouldMatchSchema maxContains }.message shouldBe """
-            $ => Expected items of type number between 0 and 4, but found 6
+            $ => Expected items of type number between 1 and 4, but found 6
             """.trimIndent()
       }
 
@@ -245,6 +245,50 @@ class ArraySchemaTest : FunSpec(
          shouldFail { array shouldMatchSchema minContains }.message shouldBe """
             $ => Expected items of type number between 4 and 2147483647, but found 2
             """.trimIndent()
+      }
+
+      test("minContains zero accepts an array with no matching items (dsl)") {
+         val schema = jsonSchema {
+            array(contains = containsSpec(minContains = 0) { string() })
+         }
+         "[1, 2]" shouldMatchSchema schema
+      }
+
+      test("minContains zero accepts an empty array (dsl)") {
+         val schema = jsonSchema {
+            array(contains = containsSpec(minContains = 0) { string() })
+         }
+         "[]" shouldMatchSchema schema
+      }
+
+      test("minContains zero accepts an array with no matching items (parsed schema)") {
+         val schema = parseSchema(
+            """{ "type": "array", "contains": {"type": "string"}, "minContains": 0 }"""
+         )
+         "[1, 2]" shouldMatchSchema schema
+      }
+
+      test("minContains zero still enforces maxContains") {
+         val schema = parseSchema(
+            """{ "type": "array", "contains": {"type": "string"}, "minContains": 0, "maxContains": 1 }"""
+         )
+         shouldFail { """["a", "b"]""" shouldMatchSchema schema }.message shouldBe """
+            $ => Expected items of type string between 0 and 1, but found 2
+         """.trimIndent()
+      }
+
+      test("minContains zero inside the contains schema is honored") {
+         val schema = parseSchema(
+            """{ "type": "array", "contains": {"type": "string", "minContains": 0} }"""
+         )
+         "[1, 2]" shouldMatchSchema schema
+      }
+
+      test("array-level maxContains takes precedence over the contains schema value") {
+         val schema = parseSchema(
+            """{ "type": "array", "contains": {"type": "string", "maxContains": 1}, "maxContains": 2 }"""
+         )
+         """["a", "b"]""" shouldMatchSchema schema
       }
 
       test("Array without contains and elementType") {
