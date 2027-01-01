@@ -181,6 +181,45 @@ Alternative, if our docker compose file is in the resources folder of our projec
 val container = install(ComposeContainerSpecExtension.fromResource("docker-compose.yml"))
 ```
 
+## Sharing containers between concurrent specs
+
+The project extensions above start the container inside `install`, which runs in the spec's constructor. Constructors
+cannot suspend, so `install` blocks its thread until the container has started and passed its wait strategy. When specs
+run concurrently, every other spec that installs the same extension meanwhile blocks a thread too, waiting for the
+first one. Once those blocked threads use up the dispatcher's threads, nothing else runs until the container is up,
+including the tests of specs that don't use the container.
+
+For concurrent specs, use the lazy variants instead: `LazyTestContainerProjectExtension`,
+`LazyJdbcDatabaseContainerProjectExtension` and `LazyComposeContainerProjectExtension`. Installing one does not start
+the container. Instead, `install` returns a `LazyMaterialized`, and the container is started once, on
+`Dispatchers.IO`, the first time `get()` is called. Specs that need the container while it is starting suspend rather
+than block a thread, and a run in which no test calls `get()`, such as a tag-filtered run or a single unit test run
+from the IDE, never starts the container.
+
+```kotlin
+private val redis = LazyTestContainerProjectExtension(GenericContainer("redis:7-alpine"))
+
+class RedisSpec : FunSpec() {
+   init {
+      val container = install(redis) {
+         withExposedPorts(6379)
+      }
+
+      test("writes to redis") {
+         val started = container.get()
+         val jedis = JedisPool(started.host, started.firstMappedPort)
+         // ...
+      }
+   }
+}
+```
+
+As the container is not started yet when the constructor runs, read its host, ports or JDBC URL by calling `get()`
+inside tests or callbacks, not in the constructor. The configure block of the first `install` is applied to the
+container (or, for `LazyJdbcDatabaseContainerProjectExtension`, to the Hikari pool), and the container is stopped
+after the test suite has completed. As the container starts inside the first test or callback that calls `get()`, the
+startup counts towards that test's duration and timeout.
+
 ## Container Logs
 
 Kotest provides the option to capture the logs from the containers that are started by the extensions and output

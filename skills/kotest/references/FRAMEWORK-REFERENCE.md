@@ -403,6 +403,12 @@ val compose = install(ComposeContainerSpecExtension.fromResource("docker-compose
 
 - Use the `*ProjectExtension` variants (`TestContainerProjectExtension`, `JdbcDatabaseContainerProjectExtension`,
   `ComposeContainerProjectExtension`) to share one container across specs.
+- The `*ProjectExtension`s start the container inside `install` (the constructor), blocking a thread for the whole
+  startup, and so does every concurrent spec waiting on the same one. With concurrent specs, use the lazy variants
+  (newer than 6.3.0): `LazyTestContainerProjectExtension`, `LazyJdbcDatabaseContainerProjectExtension`,
+  `LazyComposeContainerProjectExtension`. `install` returns a `LazyMaterialized<T>`; call the suspending `get()` in
+  tests or callbacks, never in the constructor. The container starts once, on `Dispatchers.IO`, on the first `get()`
+  (so not at all if no test needs it), and that startup counts towards the calling test's timeout.
 - `TestContainerExtension`, `ContainerExtension`, `JdbcTestContainerExtension`, `SharedTestContainerExtension`, and
   `DockerComposeContainersExtension` are deprecated and will be removed in 6.3.
 
