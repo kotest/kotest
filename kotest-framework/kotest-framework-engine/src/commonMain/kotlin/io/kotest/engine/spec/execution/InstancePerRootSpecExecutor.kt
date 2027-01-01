@@ -54,7 +54,7 @@ internal class InstancePerRootSpecExecutor(
          pipeline.execute(seed, ref) {
             materializeAndInvokeRootTests(seed, ref, specContext)
             Result.success(results.toMap())
-         }.map { results.toMap() } // we only use the test results if the pipeline completes successfully
+         }.let { results.toSpecResult(it) } // we only use the test results if all instances complete successfully
       }
    }
 
@@ -127,7 +127,7 @@ internal class InstancePerRootSpecExecutor(
             val result = executeTest(freshRoot, specContext)
             Result.success(mapOf(freshRoot to result))
          }
-      }
+      }.onFailure { results.instanceFailed(it) } // recorded, not thrown, so that the other tests still run
    }
 
    /**
