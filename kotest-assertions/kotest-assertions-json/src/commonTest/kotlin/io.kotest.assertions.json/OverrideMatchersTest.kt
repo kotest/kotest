@@ -3,6 +3,7 @@ package io.kotest.assertions.json
 import io.kotest.assertions.shouldFail
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.MatcherResult
+import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.throwable.shouldHaveMessage
 
 class OverrideMatchersTest : FunSpec(
@@ -46,6 +47,32 @@ class OverrideMatchersTest : FunSpec(
             overrideMatchers = mapOf("users" to matchArraysContainingAll())
             """{ "users": [ { "name": "sam" }, { "name": "jill" } ] }"""
          }
+      }
+
+      test("matchArraysContainingAll can reassign a match when expected objects overlap") {
+         """{ "users": [ { "team": "red", "role": "admin" }, { "team": "red", "role": "member" }, { "team": "blue" } ] }""" shouldEqualJson {
+            fieldComparison = FieldComparison.Lenient
+            overrideMatchers = mapOf("users" to matchArraysContainingAll())
+            """{ "users": [ { "team": "red" }, { "role": "admin" } ] }"""
+         }
+      }
+
+      test("matchArraysContainingAll can move more than one earlier match") {
+         """[{"a":1,"b":2}, {"b":2,"c":3}, {"a":1}]""" shouldEqualJson {
+            fieldComparison = FieldComparison.Lenient
+            overrideMatchers = mapOf("" to matchArraysContainingAll())
+            """[{"a":1}, {"b":2}, {"c":3}]"""
+         }
+      }
+
+      test("matchArraysContainingAll cannot use one actual element for both expected objects") {
+         shouldFail {
+            """{ "users": [ { "team": "red", "role": "admin" }, { "team": "blue" } ] }""" shouldEqualJson {
+               fieldComparison = FieldComparison.Lenient
+               overrideMatchers = mapOf("users" to matchArraysContainingAll())
+               """{ "users": [ { "team": "red" }, { "role": "admin" } ] }"""
+            }
+         }.message.shouldStartWith("""At 'users' expected element(s) {"role": admin} not found in""")
       }
 
       test("matchArraysContainingAll fails when an expected element is missing") {

@@ -74,16 +74,7 @@ fun matchArraysContainingAll(): JsonSubtreeMatcher = JsonSubtreeMatcher { expect
          options.numberFormat,
          options.typeCoercion,
       )
-      val remaining = actual.elements.toMutableList()
-      val missing = expected.elements.filter { expectedElement ->
-         val index = remaining.indexOfFirst { actualElement ->
-            compare(listOf(), expectedElement, actualElement, elementOptions).isEmpty()
-         }
-         if (index == -1) true else {
-            remaining.removeAt(index)
-            false
-         }
-      }
+      val missing = missingElements(expected.elements, actual.elements, elementOptions)
 
       if (missing.isEmpty()) {
          MatcherResult(
@@ -99,6 +90,61 @@ fun matchArraysContainingAll(): JsonSubtreeMatcher = JsonSubtreeMatcher { expect
          )
       }
    }
+}
+
+private fun missingElements(
+   expected: List<JsonNode>,
+   actual: List<JsonNode>,
+   options: CompareJsonOptions,
+): List<JsonNode> {
+   val remaining = actual.indices.toMutableList()
+   val paired = mutableMapOf<Int, Int>()
+   val revisited = mutableSetOf<Int>()
+   val matches = mutableMapOf<Int, BooleanArray>()
+
+   fun pair(index: Int): Boolean {
+      if (remaining.isEmpty()) return false
+      val queue = ArrayDeque<Int>()
+      val previous = mutableMapOf<Int, Int>()
+      queue.add(index)
+      while (queue.isNotEmpty()) {
+         var current = queue.removeFirst()
+
+         // Cache comparisons only when we repeatedly search for a replacement for the same element.
+         fun accepts(candidate: Int) = compare(emptyList(), expected[current], actual[candidate], options).isEmpty()
+         val cached = if (current != index && !revisited.add(current)) {
+            matches.getOrPut(current) { BooleanArray(actual.size, ::accepts) }
+         } else null
+
+         fun matchesCandidate(candidate: Int) = cached?.get(candidate) ?: accepts(candidate)
+         val free = remaining.indexOfFirst(::matchesCandidate)
+         if (free != -1) {
+            // Move the free element back along the path until the new expectation has a match.
+            var value = remaining.removeAt(free)
+            while (true) {
+               value = paired.put(current, value) ?: return true
+               current = previous.getValue(current)
+            }
+         }
+
+         // An earlier expectation may have taken the only match for this one.
+         // See if it can use another element instead.
+         if (previous.size == paired.size) continue
+         for ((other, value) in paired) {
+            if (other !in previous && matchesCandidate(value)) {
+               previous[other] = current
+               queue.add(other)
+            }
+         }
+      }
+
+      // None of the visited pairs can reach a free element. They must stay matched
+      // among themselves, so later expectations need not search them again.
+      paired.keys.removeAll(previous.keys)
+      return false
+   }
+
+   return expected.filterIndexed { index, _ -> !pair(index) }
 }
 
 /**
