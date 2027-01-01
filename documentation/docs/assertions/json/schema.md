@@ -87,6 +87,19 @@ val uniqueArray = jsonSchema {
 }
 ```
 
+#### Element type (items)
+
+All elements of an array can be checked against one schema. In a parsed schema, use the `items` keyword:
+```kotlin
+val stringArray = parseSchema("""{ "type": "array", "items": { "type": "string" } }""")
+```
+In the DSL, pass the schema as the last argument:
+```kotlin
+val stringArray = jsonSchema {
+  array { string() }
+}
+```
+
 ## Validating
 
 Once a schema has been defined, you can validate `String` and `kotlinx.serialization.JsonElement` against it:

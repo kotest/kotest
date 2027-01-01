@@ -31,6 +31,7 @@ import kotlinx.serialization.json.JsonContentPolymorphicSerializer
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -87,6 +88,7 @@ internal object JsonSchemaArraySerializer : KSerializer<JsonSchema.JsonArray> {
       element<Int>("minItems", isOptional = true)
       element<Int>("maxItems", isOptional = true)
       element<Boolean>("uniqueItems", isOptional = true)
+      element<JsonElement>("items", isOptional = true)
       element<String>("elementType", isOptional = true)
       element<String>("contains", isOptional = true)
       element<JsonElement>("prefixItems", isOptional = true)
@@ -100,7 +102,12 @@ internal object JsonSchemaArraySerializer : KSerializer<JsonSchema.JsonArray> {
       val maxItems = obj["maxItems"]?.jsonPrimitive?.content?.toIntOrNull() ?: Int.MAX_VALUE
       val uniqueItems = obj["uniqueItems"]?.jsonPrimitive?.booleanOrNull ?: false
       val matcher: Matcher<Sequence<JsonNode>>? = if (uniqueItems) beUniqueJsonNodes() else null
-      val elementType = obj["elementType"]?.let { decoder.json.decodeFromJsonElement(SchemaDeserializer, it) }
+      // `items` is the JSON Schema keyword, `elementType` is kept for backwards compatibility.
+      // Boolean schemas are not supported, and an empty schema accepts every element.
+      val items = (obj["items"] as? JsonObject)?.takeIf { it.isNotEmpty() }
+      val elementType = (items ?: obj["elementType"])?.let {
+         decoder.json.decodeFromJsonElement(SchemaDeserializer, it)
+      }
       val containsSpec = obj["contains"]?.let { decoder.json.decodeFromJsonElement(ContainsSpecSerializer, it) }
       val prefixItems = obj["prefixItems"]?.jsonArray?.map {
          decoder.json.decodeFromJsonElement(SchemaDeserializer, it)
