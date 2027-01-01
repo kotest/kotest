@@ -1,12 +1,10 @@
 package io.kotest.matchers.collections
 
-import io.kotest.assertions.collector.runWithMode
+import io.kotest.assertions.collector.runElementChecks
 import io.kotest.assertions.print.print
-import io.kotest.assertions.ErrorCollectionMode
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.MatcherResult
 import io.kotest.assertions.errorCollector
-import io.kotest.assertions.getAndReplace
 import io.kotest.matchers.neverNullMatcher
 
 fun <T> haveSize(size: Int): Matcher<Collection<T>> = haveSizeMatcher(size)
@@ -70,13 +68,7 @@ fun <T> matchInOrder(assertions: List<(T) -> Unit>, allowGaps: Boolean): Matcher
    neverNullMatcher { actual ->
       require(assertions.isNotEmpty()) { "assertions must not be empty" }
 
-      val originalMode = errorCollector.getCollectionMode()
-      // a nested assertSoftly in Hard mode throws and clears all collected errors, so the earlier ones are set aside
-      val originalErrors = errorCollector.getAndReplace(emptyList())
-      try {
-         // InspectorHard throws as well, and creates cheaper errors
-         if (originalMode == ErrorCollectionMode.Soft) errorCollector.setCollectionMode(ErrorCollectionMode.Hard)
-
+      errorCollector.runElementChecks {
          data class MatchInOrderSubsetProblem(
             val atIndex: Int,
             val problem: String,
@@ -158,9 +150,6 @@ fun <T> matchInOrder(assertions: List<(T) -> Unit>, allowGaps: Boolean): Matcher
             },
             { "Expected some assertion to fail but all passed" }
          )
-      } finally {
-         errorCollector.setCollectionMode(originalMode)
-         errorCollector.getAndReplace(originalErrors)
       }
    }
 
@@ -183,7 +172,7 @@ fun <T> matchEach(expected: List<T>, asserter: (T, T) -> Unit): Matcher<Collecti
 fun <T> matchEach(assertions: List<(T) -> Unit>): Matcher<Collection<T>?> = neverNullMatcher { actual ->
    data class MatchEachProblem(val atIndex: Int, val problem: String?)
 
-   val problems = errorCollector.runWithMode(ErrorCollectionMode.Hard) {
+   val problems = errorCollector.runElementChecks {
       actual.mapIndexedNotNull { index, element ->
          if (index !in assertions.indices) {
             MatchEachProblem(
