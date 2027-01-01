@@ -142,7 +142,7 @@ private fun compareMaps(
          val entryName = "$field[$key]"
          when {
             // a missing key also reads as null, so it must not be taken for a null value
-            a == null && b == null && !expected.containsKey(key) -> CompareResult.single(
+            a == null && !expected.containsKey(key) -> CompareResult.single(
                entryName,
                AssertionErrorBuilder.create().withMessage("Key was not found in the expected map").build()
             )
