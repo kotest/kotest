@@ -79,6 +79,7 @@ mockserver = "6.1.0"
 mockserver-netty-patch = "4.2.22.Final"
 mockserver-jackson-patch = "2.22.3"
 mockserver-bouncycastle-patch = "1.86"
+fabric8 = "7.3.1"
 fuel = "2.3.1"
 konform = "0.11.1"
 jsoup = "1.21.1"
@@ -156,6 +157,8 @@ decoroutinator = { module = "dev.reformator.stacktracedecoroutinator:stacktrace-
 diffutils = { module = "io.github.java-diff-utils:java-diff-utils", version.ref = "java-diff-utils" }
 
 fuel = { module = "com.github.kittinunf.fuel:fuel", version.ref = "fuel" }
+
+fabric8-kubernetes-client-api = { module = "io.fabric8:kubernetes-client-api", version.ref = "fabric8" }
 
 jayway-json-path = { module = "com.jayway.jsonpath:json-path", version.ref = "json-path" }
 jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom2" }

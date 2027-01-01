@@ -180,6 +180,7 @@ Assertion modules are listed in [ASSERTIONS-REFERENCE.md](ASSERTIONS-REFERENCE.m
 |----------------|-----------------------------------------------------------|
 | Spring         | `kotest-extensions-spring`                                |
 | Testcontainers | `kotest-extensions-testcontainers`                        |
+| Kubernetes     | `kotest-extensions-kubernetes` (fabric8 matchers)         |
 | Koin           | `kotest-extensions-koin`                                  |
 | Allure         | `kotest-extensions-allure`                                |
 | WireMock       | `kotest-extensions-wiremock`                              |

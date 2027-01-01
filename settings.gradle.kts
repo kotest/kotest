@@ -249,6 +249,9 @@ if (shouldRunLinuxOnlyModules) {
       // adds support for mockserver - see more https://www.mock-server.com/
       ":kotest-extensions:kotest-extensions-mockserver",
 
+      // adds matchers and extensions for the fabric8 kubernetes client - see more https://github.com/fabric8io/kubernetes-client
+      ":kotest-extensions:kotest-extensions-kubernetes",
+
       ":kotest-extensions:kotest-extensions-pitest",
 
       ":kotest-extensions:kotest-extensions-spring",

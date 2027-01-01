@@ -40,6 +40,7 @@ module.exports = {
      "extensions/instant",
      "extensions/junit_xml",
      "extensions/koin",
+     "extensions/kubernetes",
      "extensions/ktor",
      "extensions/html_reporter",
      "extensions/mockserver",

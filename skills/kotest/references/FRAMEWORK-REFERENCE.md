@@ -406,6 +406,23 @@ val compose = install(ComposeContainerSpecExtension.fromResource("docker-compose
 - `TestContainerExtension`, `ContainerExtension`, `JdbcTestContainerExtension`, `SharedTestContainerExtension`, and
   `DockerComposeContainersExtension` are deprecated and will be removed in 6.3.
 
+### Kubernetes (`kotest-extensions-kubernetes`, package `io.kotest.extensions.kubernetes`, JVM)
+
+Matchers over fabric8 `kubernetes-client-api` resource types (bring your own `KubernetesClient`):
+
+```kotlin
+configMap.metadata should haveName("app")
+configMap.metadata should haveOwnerReferences(ownerRef)
+configMap should haveMetadata(haveName("app"))
+pod should haveSpec(matcher)      // spec/status read via the resource's JavaBean accessor
+client.resource(configMap).shouldEventually(haveNoDiffTo(expected, ignoreGeneratedFields()))
+```
+
+- `shouldEventually` / `shouldEventuallyNot` poll the live `Resource<T>` until the matcher passes / stops passing.
+- `awaitWatchEvent(Watcher.Action.MODIFIED, timeout) { it -> resource.watch(it) }` waits for a watch event.
+- `isolatedNamespace(client)` gives a spec its own generated namespace; register with `extension(...)` and use
+  the returned `name`.
+
 ### Koin (`kotest-extensions-koin`, package `io.kotest.koin`)
 
 ```kotlin
