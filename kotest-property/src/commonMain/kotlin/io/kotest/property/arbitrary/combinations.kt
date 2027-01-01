@@ -62,13 +62,15 @@ fun <A> Arb.Companion.frequency(
  * For example: Arb.choose(1 to arbA, 2 to arbB) will generate values from arbA and arb2 with the
  * ratio approximately 1:2
  *
+ * An arb with a weight of zero is never used, neither for samples nor for edge cases.
+ *
  * @throws IllegalArgumentException If any negative weight is given or only
  * weights of zero are given.
  */
 @JvmName("chooseArbs")
 fun <A> Arb.Companion.choose(a: Pair<Int, Arb<A>>, b: Pair<Int, Arb<A>>, vararg cs: Pair<Int, Arb<A>>): Arb<A> {
    val allPairs = listOf(a, b) + cs
-   val allArbs = allPairs.map { it.second }
+   val allArbs = allPairs.filter { it.first > 0 }.map { it.second }
    val weights = allPairs.map { it.first }
    val total = weights.sumOf { it.toLong() }
    require(weights.all { it >= 0 }) { "Negative weights not allowed" }
