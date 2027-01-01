@@ -844,6 +844,27 @@ expected:<2> but was:<3>""")
             """.trimIndent()
          }
 
+         "count an exception without a message as a failed assertion" {
+            listOf(null, "a", "b").shouldMatchInOrder(
+               { it!!.length shouldBe 1 },
+               { it shouldBe "b" },
+            )
+            listOf(null, "a").shouldNotMatchInOrder(
+               { it!!.length shouldBe 1 },
+               { it shouldBe "b" },
+            )
+
+            shouldFail {
+               listOf(1).shouldMatchInOrder({ throw AssertionError() })
+            }.message shouldBe """
+               Expected a sequence of elements to pass the assertions, but failed to match all assertions
+
+               Best result when comparing from index [0], where 0 elements passed, but the following elements failed:
+
+               0 => java.lang.AssertionError
+            """.trimIndent()
+         }
+
          "keep earlier soft failures when an element assertion uses assertSoftly" {
             shouldFail {
                assertSoftly {
@@ -938,6 +959,10 @@ expected:<2> but was:<3>""")
                { it shouldBe 2 },
                { it shouldBe 3 }
             )
+         }
+
+         "skip an element whose assertion throws an exception without a message" {
+            listOf(null, "a").shouldMatchInOrderSubset({ it!!.length shouldBe 1 })
          }
 
          "work inside assertSoftly" {
