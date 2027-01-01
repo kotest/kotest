@@ -395,12 +395,15 @@ fun beEqualIgnoringCase(other: String) = neverNullMatcher<String> { value ->
 enum class UUIDVersion(
    val uuidRegex: Regex
 ) {
-   ANY("[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
+   ANY("[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
    V1("[0-9a-f]{8}-[0-9a-f]{4}-[1][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
    V2("[0-9a-f]{8}-[0-9a-f]{4}-[2][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
    V3("[0-9a-f]{8}-[0-9a-f]{4}-[3][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
    V4("[0-9a-f]{8}-[0-9a-f]{4}-[4][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
-   V5("[0-9a-f]{8}-[0-9a-f]{4}-[5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE));
+   V5("[0-9a-f]{8}-[0-9a-f]{4}-[5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
+   V6("[0-9a-f]{8}-[0-9a-f]{4}-[6][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
+   V7("[0-9a-f]{8}-[0-9a-f]{4}-[7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE)),
+   V8("[0-9a-f]{8}-[0-9a-f]{4}-[8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}".toRegex(IGNORE_CASE));
 }
 
 /**
@@ -408,8 +411,8 @@ enum class UUIDVersion(
  *
  * Opposite of [shouldNotBeUUID]
  *
- * Verifies that this string is a valid UUID as per RFC4122. Version depends on [version]. By default, all versions
- * (v1 through v5) are matched. A special attention is necessary for the NIL UUID (an UUID with all zeros),
+ * Verifies that this string is a valid UUID as per RFC 9562. Version depends on [version]. By default, all versions
+ * (v1 through v8) are matched. A special attention is necessary for the NIL UUID (an UUID with all zeros),
  * which is considered a valid UUID. By default, it's matched as valid.
  *
  * ```
@@ -420,7 +423,7 @@ enum class UUIDVersion(
  *
  * ```
  *
- * See [RFC4122](https://tools.ietf.org/html/rfc4122)
+ * See [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html)
  */
 fun String.shouldBeUUID(
    version: UUIDVersion = ANY,
@@ -435,8 +438,8 @@ fun String.shouldBeUUID(
  *
  * Opposite of [shouldBeUUID]
  *
- * Verifies that this string is a NOT valid UUID as per RFC4122. Version depends on [version]. By default, all versions
- * (v1 through v5) are matched. A special attention is necessary for the NIL UUID (an UUID with all zeros),
+ * Verifies that this string is a NOT valid UUID as per RFC 9562. Version depends on [version]. By default, all versions
+ * (v1 through v8) are matched. A special attention is necessary for the NIL UUID (an UUID with all zeros),
  * which is considered a valid UUID. By default it's matched as valid.
  *
  * ```
@@ -446,7 +449,7 @@ fun String.shouldBeUUID(
  *
  * ```
  *
- * See [RFC4122](https://tools.ietf.org/html/rfc4122)
+ * See [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html)
  */
 fun String.shouldNotBeUUID(
    version: UUIDVersion = ANY,
@@ -460,12 +463,12 @@ fun String.shouldNotBeUUID(
  * Matcher that verifies if a String is an UUID
  *
  *
- * Verifies that a string is a valid UUID as per RFC4122. Version depends on [version]. By default, all versions
- * (v1 through v5) are matched. A special attention is necessary for the NIL UUID (an UUID with all zeros),
+ * Verifies that a string is a valid UUID as per RFC 9562. Version depends on [version]. By default, all versions
+ * (v1 through v8) are matched. A special attention is necessary for the NIL UUID (an UUID with all zeros),
  * which is considered a valid UUID. By default it's matched as valid.
  *
  *
- * See [RFC4122](https://tools.ietf.org/html/rfc4122)
+ * See [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html)
  *
  * @see shouldBeUUID
  * @see shouldNotBeUUID

@@ -23,6 +23,19 @@ class ShouldBeUUIDTest : FreeSpec({
          }
       }
 
+      "Should pass for the versions 6, 7 and 8 of RFC 9562" {
+         // test vectors from the appendices A and B of the RFC
+         mapOf(
+            UUIDVersion.V6 to "1EC9414C-232A-6B00-B3C8-9F6BDECED846",
+            UUIDVersion.V7 to "017F22E2-79B0-7CC3-98C4-DC0C0C07398F",
+            UUIDVersion.V8 to "2489E9AD-2EE2-8E00-8EC9-32D5F69181C0",
+         ).forAll { (version, uuid) ->
+            uuid.shouldBeUUID()
+            uuid.shouldBeUUID(version)
+            uuid.shouldNotBeUUID(UUIDVersion.V4)
+         }
+      }
+
       "Should pass for nil UUID" {
          "00000000-0000-0000-0000-000000000000".shouldBeUUID()
          shouldThrow<AssertionError> { "00000000-0000-0000-0000-000000000000".shouldNotBeUUID() }
