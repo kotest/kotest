@@ -8,6 +8,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -17,6 +18,15 @@ class OffsetDateTimeToleranceMatcherTest : WordSpec() {
 
    init {
       "shouldBe" should {
+         "keep tolerances larger than Long.MAX_VALUE nanoseconds" {
+            val expected = OffsetDateTime.parse("2000-01-01T00:00:00Z")
+            val boundary = expected.plusSeconds(10_000_000_000)
+            val tolerance = 10_000_000_000.seconds
+            boundary shouldBe (expected plusOrMinus tolerance)
+            boundary.plusNanos(1) shouldNotBe (expected plusOrMinus tolerance)
+            boundary.plusNanos(1) shouldBe (expected plusOrMinus Duration.INFINITE)
+         }
+
          "mismatch below lower bound, same offset" {
             shouldThrowAny {
                OffsetDateTime.of(2023, 11, 14, 0, 59, 0, 0, plusHour) shouldBe

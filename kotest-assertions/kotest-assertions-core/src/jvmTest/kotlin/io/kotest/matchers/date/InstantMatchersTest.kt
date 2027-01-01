@@ -1,13 +1,24 @@
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.date.plusOrMinus
 import io.kotest.matchers.date.shouldBeAfter
 import io.kotest.matchers.date.shouldBeBefore
 import io.kotest.matchers.date.shouldNotBeAfter
 import io.kotest.matchers.date.shouldNotBeBefore
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import java.time.Instant
+import kotlin.time.Duration.Companion.seconds
 
 class InstantMatchersTest : StringSpec( {
+   "plusOrMinus keeps nanosecond precision beyond the Kotlin duration nanosecond range" {
+      val boundary = Instant.EPOCH.plusSeconds(5_000_000_000)
+      val tolerance = 5_000_000_000.seconds
+      boundary shouldBe (Instant.EPOCH plusOrMinus tolerance)
+      boundary.plusNanos(1) shouldNotBe (Instant.EPOCH plusOrMinus tolerance)
+      Instant.EPOCH shouldNotBe (boundary.plusNanos(1) plusOrMinus tolerance)
+   }
+
    "0 shouldBeBefore 1 should succeed" {
       Instant.ofEpochSecond(0) shouldBeBefore Instant.ofEpochSecond(1)
    }

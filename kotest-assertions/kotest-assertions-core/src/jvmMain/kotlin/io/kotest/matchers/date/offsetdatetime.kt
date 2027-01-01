@@ -134,16 +134,8 @@ class OffsetDateTimeToleranceMatcher(
    private val tolerance: Duration
 ): Matcher<OffsetDateTime> {
    override fun test(value: OffsetDateTime): MatcherResult {
-      val positiveTolerance = tolerance.absoluteValue
-      val lowerBound = expected.minusNanos(positiveTolerance.inWholeNanoseconds)
-      val upperBound = expected.plusNanos(positiveTolerance.inWholeNanoseconds)
-      val valueAsInstant = value.toInstant()
-      val insideToleranceInterval = (lowerBound.toInstant() <= valueAsInstant) && (valueAsInstant <= upperBound.toInstant())
-      return MatcherResult(
-         insideToleranceInterval,
-         { "$value should be equal to $expected with tolerance $tolerance (between $lowerBound and $upperBound)" },
-         { "$value should not be equal to $expected with tolerance $tolerance (not between $lowerBound and $upperBound)" }
-      )
+      val difference = java.time.Duration.between(expected.toInstant(), value.toInstant())
+      return dateTimeToleranceResult(value, expected, tolerance, difference)
    }
 
    infix fun plusOrMinus(tolerance: Duration): OffsetDateTimeToleranceMatcher =
