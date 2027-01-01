@@ -2,8 +2,10 @@ package io.kotest.assertions.json.schema
 
 import io.kotest.assertions.json.ContainsSpecSerializer
 import io.kotest.assertions.json.JsonNode
+import io.kotest.assertions.print.print
 import io.kotest.common.ExperimentalKotest
 import io.kotest.matchers.Matcher
+import io.kotest.matchers.MatcherResult
 import io.kotest.matchers.and
 import io.kotest.matchers.doubles.beGreaterThan
 import io.kotest.matchers.doubles.beGreaterThanOrEqualTo
@@ -16,8 +18,6 @@ import io.kotest.matchers.longs.beLessThan
 import io.kotest.matchers.longs.beLessThanOrEqualTo
 import io.kotest.matchers.longs.beMultipleOf
 import io.kotest.matchers.string.contain
-import io.kotest.matchers.string.haveMaxLength
-import io.kotest.matchers.string.haveMinLength
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.buildClassSerialDescriptor
@@ -152,8 +152,8 @@ internal object JsonSchemaStringSerializer : KSerializer<JsonSchema.JsonString> 
 
          while (true) {
             when (val index = decodeElementIndex(descriptor)) {
-               1 -> matcher = matcher.and(haveMinLength(decodeIntElement(descriptor, index)))
-               2 -> matcher = matcher.and(haveMaxLength(decodeIntElement(descriptor, index)))
+               1 -> matcher = matcher.and(minLength(decodeIntElement(descriptor, index)))
+               2 -> matcher = matcher.and(maxLength(decodeIntElement(descriptor, index)))
                3 -> matcher = matcher.and(contain(decodeStringElement(descriptor, index).toRegex()))
                // Formats: https://json-schema.org/understanding-json-schema/reference/string.html#built-in-formats
                // TODO: Map formats to matchers
@@ -164,6 +164,31 @@ internal object JsonSchemaStringSerializer : KSerializer<JsonSchema.JsonString> 
 
          JsonSchema.JsonString(matcher)
       }
+
+   // JSON Schema counts Unicode code points. A surrogate pair occupies two UTF-16 code units.
+   private fun String.codePointLength(): Int {
+      var count = length
+      for (i in 1 until length) {
+         if (this[i - 1].isHighSurrogate() && this[i].isLowSurrogate()) count--
+      }
+      return count
+   }
+
+   private fun minLength(length: Int) = Matcher<String> { value ->
+      MatcherResult(
+         value.codePointLength() >= length,
+         { "${value.print().value} should have minimum length of $length" },
+         { "${value.print().value} should have maximum length of ${length - 1}" },
+      )
+   }
+
+   private fun maxLength(length: Int) = Matcher<String> { value ->
+      MatcherResult(
+         value.codePointLength() <= length,
+         { "${value.print().value} should have maximum length of $length" },
+         { "${value.print().value} should have minimum length of ${length + 1}" },
+      )
+   }
 
    override val descriptor = buildClassSerialDescriptor("JsonSchema.JsonString") {
       element<String>("type")
