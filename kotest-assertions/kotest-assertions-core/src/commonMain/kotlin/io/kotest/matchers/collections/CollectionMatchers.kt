@@ -117,10 +117,11 @@ fun <T> matchInOrder(assertions: List<(T) -> Unit>, allowGaps: Boolean): Matcher
                      break
                   }
                } else {
+                  val failure = elementResult.exceptionOrNull()!!
                   currentProblems.add(
                      MatchInOrderSubsetProblem(
                         startIndex + elementsTested,
-                        elementResult.exceptionOrNull()!!.message!!
+                        failure.message ?: failure.toString()
                      )
                   )
                }
