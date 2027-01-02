@@ -89,7 +89,8 @@ Discovery:
   specs (6.2), or the FQN in the `kotest.framework.config.fqn` system property **set on the test task**:
   `tasks.withType<Test>().configureEach { systemProperty("kotest.framework.config.fqn", "com.x.MyConfig") }`.
 - **JS / Wasm / Native** — KSP finds any `AbstractProjectConfig` subclass anywhere; only one is allowed.
-- Prefer `class` over `object`: Native requires a class.
+- In 6.3.0 and earlier, JS / Wasm / Native need a `class`: the generated launcher calls the config's constructor,
+  so an `object` doesn't compile.
 - `specExecutionMode` concurrency is JVM only; other platforms always run specs sequentially.
   `testExecutionMode` works on every platform: on JVM (and Native, 6.3+) tests run on real threads; on JS/Wasm,
   and on Native ≤ 6.2, they interleave on a single thread at suspension points.

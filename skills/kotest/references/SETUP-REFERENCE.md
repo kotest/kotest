@@ -199,7 +199,7 @@ Usage: [FRAMEWORK-REFERENCE.md#extensions](FRAMEWORK-REFERENCE.md#extensions).
 |------------------------------------------|-----|-------------|--------|----------|
 | All spec styles, assertions, data tests  | ✅   | ✅           | ✅      | ✅        |
 | Property testing                         | ✅   | ✅           | ✅      | ✅        |
-| ProjectConfig discovery                  | fixed FQN / sysprop / common package | anywhere (KSP) | anywhere (KSP), must be a `class` | anywhere (KSP) |
+| ProjectConfig discovery                  | fixed FQN / sysprop / common package | anywhere (KSP), a `class` in ≤ 6.3.0 | anywhere (KSP), a `class` in ≤ 6.3.0 | anywhere (KSP), a `class` in ≤ 6.3.0 |
 | Annotation-based config (`@Tags`, `@EnabledIf`, `@ApplyExtension` …) | ✅ | ❌ | ❌ | ❌ |
 | Container data tests without a leaf      | ✅   | ❌           | ❌      | ❌        |
 | `blockingTest`, coroutine debug probes   | ✅   | ❌           | ❌      | ❌        |
