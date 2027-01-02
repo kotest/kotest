@@ -8,6 +8,7 @@ import io.kotest.matchers.collections.shouldNotContainOnly
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldNot
 import io.kotest.matchers.string.shouldContainInOrder
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.throwable.shouldHaveMessage
 
 class ShouldContainOnlyTest : WordSpec() {
@@ -133,6 +134,21 @@ class ShouldContainOnlyTest : WordSpec() {
                "The following fields did not match:",
                """"name" expected: <"apple">, but was: <"cherry">""",
                )
+         }
+
+         "look for similar elements in the actual collection, not in the expected one" {
+            val message = shouldThrow<AssertionError> {
+               listOf(sweetGreenApple) shouldContainOnly listOf(sweetRedApple, sweetRedCherry)
+            }.message
+            message.shouldContainInOrder(
+               "Possible matches:",
+               "expected: Fruit(name=apple, color=red, taste=sweet),",
+               "but was: Fruit(name=apple, color=green, taste=sweet),",
+               "The following fields did not match:",
+               """"color" expected: <"red">, but was: <"green">""",
+            )
+            message shouldNotContain "but was: Fruit(name=apple, color=red, taste=sweet)"
+            message shouldNotContain "but was: Fruit(name=cherry, color=red, taste=sweet)"
          }
       }
    }
